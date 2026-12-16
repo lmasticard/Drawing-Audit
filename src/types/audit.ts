@@ -1,3 +1,5 @@
+import type { SheetFacts } from '../lib/sheetFacts.ts';
+
 export type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 
 export type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -79,6 +81,17 @@ export interface AuditFinding {
   category: string;
   auditScope?: AuditFindingScope;
   boundingBox?: AuditBoundingBox;
+  /** 'valid' = in the active rulebook, 'unknown' = cited ID not in any active rulebook. */
+  citationStatus?: 'valid' | 'unknown' | 'none';
+  /** 'text-layer' findings come from deterministic title block / notes checks, not the model. */
+  source?: 'model' | 'text-layer';
+  /** Why the post-pass changed this finding's priority, e.g. "P0 → P1: …". */
+  policyNote?: string;
+}
+
+export interface SuppressedAuditFinding {
+  finding: AuditFinding;
+  reason: string;
 }
 
 export interface DrawingAuditReport {
@@ -95,6 +108,10 @@ export interface DrawingAuditReport {
   isAssembly?: boolean;
   isWelded?: boolean;
   weldingStandard?: WeldingStandard | null;
+  /** Findings removed because the drawing meets the cited rule's pass condition. */
+  suppressedFindings?: SuppressedAuditFinding[];
+  /** Title block / notes facts read from the PDF text layer, one per sheet. */
+  sheetFacts?: SheetFacts[];
 }
 
 export interface ExecutiveVerdict {
@@ -104,22 +121,32 @@ export interface ExecutiveVerdict {
   findingsCount: number;
 }
 
+/**
+ * REVISE only when a P0 or P1 finding remains. P2/P3 findings are clarity and
+ * best-practice items that do not block release, so they PASS with a count.
+ */
 export function getExecutiveVerdict(findings: Pick<AuditFinding, 'priority'>[]): ExecutiveVerdict {
   const count = findings.length;
-  if (count > 0) {
-    const hasCritical = findings.some((f) => f.priority === 'P0');
+  const p0 = findings.filter((f) => f.priority === 'P0').length;
+  const p1 = findings.filter((f) => f.priority === 'P1').length;
+
+  if (p0 + p1 > 0) {
+    const parts = [p0 > 0 ? `${p0} P0` : null, p1 > 0 ? `${p1} P1` : null].filter(Boolean);
     return {
       status: 'revise',
-      severityTone: hasCritical ? 'red' : 'amber',
-      label: `REVISE (${count} ${count === 1 ? 'finding' : 'findings'})`,
+      severityTone: p0 > 0 ? 'red' : 'amber',
+      label: `REVISE (${parts.join(', ')})`,
       findingsCount: count,
     };
   }
   return {
     status: 'pass',
     severityTone: 'green',
-    label: 'PASS (only p2 and p3 findings)',
-    findingsCount: 0,
+    label:
+      count > 0
+        ? `PASS (${count} P2/P3 ${count === 1 ? 'finding' : 'findings'})`
+        : 'PASS (no findings)',
+    findingsCount: count,
   };
 }
 
@@ -225,7 +252,10 @@ export function formatFindingLine(finding: AuditFinding): string {
     ? ` (${finding.asmeCitation.trim()})`
     : '';
   const costPrefix = finding.costImpact ? '[High Cost Impact] ' : '';
-  return `**${finding.location}:** ${costPrefix}${finding.description}${citationSuffix} -> ${finding.impact} -> ${finding.recommendedFix}`;
+  const sourcePrefix = finding.source === 'text-layer' ? '[Text-layer check] ' : '';
+  const citationWarning = finding.citationStatus === 'unknown' ? ' [citation not in rulebook]' : '';
+  const policySuffix = finding.policyNote ? ` _(Priority ${finding.policyNote})_` : '';
+  return `**${finding.location}:** ${sourcePrefix}${costPrefix}${finding.description}${citationSuffix}${citationWarning} -> ${finding.impact} -> ${finding.recommendedFix}${policySuffix}`;
 }
 
 function appendPrioritySections(lines: string[], items: AuditFinding[]): void {
@@ -243,6 +273,19 @@ function appendPrioritySections(lines: string[], items: AuditFinding[]): void {
   }
 }
 
+function appendSuppressedSection(lines: string[], suppressed: SuppressedAuditFinding[] | undefined): void {
+  if (!suppressed || suppressed.length === 0) return;
+  lines.push(
+    '',
+    '## Removed by rulebook pass conditions',
+    '',
+    'These model findings were removed because the drawing meets the cited rule\'s pass condition. They are listed so nothing disappears silently.',
+  );
+  for (const item of suppressed) {
+    lines.push(`- ${formatFindingLine(item.finding)} — **Removed:** ${item.reason}`);
+  }
+}
+
 export function formatAuditReportToMarkdown(
   drawingName: string,
   executiveSummary: string,
@@ -250,6 +293,7 @@ export function formatAuditReportToMarkdown(
   options?: {
     isWelded?: boolean;
     weldingStandard?: WeldingStandard | null;
+    suppressedFindings?: SuppressedAuditFinding[];
   },
 ): string {
   const verdict = getExecutiveVerdict(findings);
@@ -270,17 +314,17 @@ export function formatAuditReportToMarkdown(
 
   if (!includeWeldingSection) {
     appendPrioritySections(lines, findings);
-    return lines.join('\n');
+  } else {
+    const gdtFindings = findings.filter((item) => !isWeldingFinding(item));
+    appendPrioritySections(lines, gdtFindings);
+
+    lines.push('', '## Welding standard Audit');
+    if (options?.weldingStandard) {
+      lines.push('', `**Welding Standard:** ${options.weldingStandard}`);
+    }
+    appendPrioritySections(lines, weldingFindings);
   }
 
-  const gdtFindings = findings.filter((item) => !isWeldingFinding(item));
-  appendPrioritySections(lines, gdtFindings);
-
-  lines.push('', '## Welding standard Audit');
-  if (options?.weldingStandard) {
-    lines.push('', `**Welding Standard:** ${options.weldingStandard}`);
-  }
-  appendPrioritySections(lines, weldingFindings);
-
+  appendSuppressedSection(lines, options?.suppressedFindings);
   return lines.join('\n');
 }

@@ -902,6 +902,14 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
                                                   <span className="font-mono text-blue-700 dark:text-sky-400">
                                                     {finding.asmeCitation}
                                                   </span>
+                                                  {finding.citationStatus === 'unknown' && (
+                                                    <span
+                                                      className="font-medium text-amber-700 dark:text-amber-400"
+                                                      title="This clause ID is not in the active rulebook. Check it before relying on it."
+                                                    >
+                                                      not in rulebook
+                                                    </span>
+                                                  )}
                                                 </>
                                               )}
                                               {finding.boundingBox && (
@@ -939,8 +947,18 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
                                             {/* Issue -> Impact -> Recommended Fix */}
                                             <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed">
                                               <p className="text-slate-900 dark:text-slate-100">
+                                                {finding.source === 'text-layer' && (
+                                                  <span className="mr-1.5 font-medium text-slate-500 dark:text-slate-400">
+                                                    [Text-layer check]
+                                                  </span>
+                                                )}
                                                 {finding.description}
                                               </p>
+                                              {finding.policyNote && (
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+                                                  Priority {finding.policyNote}
+                                                </p>
+                                              )}
                                               <p className="text-slate-600 dark:text-slate-400">
                                                 <span className="font-medium text-slate-700 dark:text-slate-300">
                                                   Impact:{' '}

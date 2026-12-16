@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { AuditRunState, AuditStandard, WeldingStandard } from '../types/audit';
+import { runBatchChecks, type BatchIssue } from '../lib/batchChecks';
 import { exportAuditReportToPdf } from '../utils/exportAuditPdf';
 import {
   formatFileSize,
@@ -114,6 +115,25 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
 
   const currentConfigLabel = formatBatchConfigLabel(currentConfig);
 
+  // Cross-drawing checks from title block text (duplicate P/N + revision, reused titles, missing sheets)
+  const batchIssues: BatchIssue[] = React.useMemo(
+    () =>
+      runBatchChecks(
+        items.flatMap((item) =>
+          item.auditState.status === 'complete' && item.auditState.report.sheetFacts?.length
+            ? [
+                {
+                  fileName: item.file.name,
+                  pageCount: item.auditState.report.pageCount,
+                  sheets: item.auditState.report.sheetFacts,
+                },
+              ]
+            : [],
+        ),
+      ),
+    [items],
+  );
+
   const handleExportCombinedMarkdown = () => {
     const reports = completedItems
       .map((item) =>
@@ -132,8 +152,16 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
       `- **Total Findings:** P0 (${totals.P0}) · P1 (${totals.P1}) · P2 (${totals.P2}) · P3 (${totals.P3})`,
       `- **Generated:** ${new Date().toISOString()}`,
       '',
-      '---',
     ];
+
+    if (batchIssues.length > 0) {
+      sections.push('## Cross-drawing checks', '');
+      for (const issue of batchIssues) {
+        sections.push(`- **${issue.priority}:** ${issue.message} Files: ${issue.files.join('; ')}`);
+      }
+      sections.push('');
+    }
+    sections.push('---');
 
     reports.forEach(({ fileName, report }, idx) => {
       sections.push(
@@ -494,6 +522,29 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
           );
         })}
       </ul>
+
+      {batchIssues.length > 0 && (
+        <section
+          aria-label="Cross-drawing checks"
+          className="border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/30 rounded-lg p-3 space-y-2"
+        >
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+            <AlertCircle className="w-3.5 h-3.5" />
+            Cross-drawing checks ({batchIssues.length})
+          </h3>
+          <ul className="space-y-1.5">
+            {batchIssues.map((issue, idx) => (
+              <li key={`${issue.kind}-${idx}`} className="text-xs text-slate-700 dark:text-slate-300">
+                <span className="font-mono font-semibold mr-1.5">{issue.priority}</span>
+                {issue.message}
+                <span className="block text-slate-500 dark:text-slate-400 truncate" title={issue.files.join('\n')}>
+                  {issue.files.join(' · ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };
