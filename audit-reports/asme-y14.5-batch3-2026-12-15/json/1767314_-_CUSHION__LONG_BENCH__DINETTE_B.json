@@ -1,0 +1,259 @@
+{
+  "drawingName": "1767314 - CUSHION, LONG BENCH, DINETTE (Rev B)",
+  "executive_summary": "This formal manufacturing design review of drawing 1767314 (CUSHION, LONG BENCH, DINETTE, Rev B) identified 13 actionable findings (1 P0, 8 P1, 3 P2, and 1 P3) that must be resolved before production release. The critical P0 blocker is a contradictory and un-manufacturable ±0.15 mm general tolerance applied to the 1362.52 x 552.74 x 64.74 mm upholstered foam-and-fabric cushion, which conflicts directly with the 4.0 Profile of a Surface tolerance and drives severe rejection and cost risk. Eight P1 major compliance and assembly gaps further prevent unambiguous fabrication and inspection, including an under-constrained |A|B|C| datum reference frame (parallel datums B and C), an ALL AROUND profile callout that leaves the 3D top and bottom surfaces uncontrolled, missing datum form/orientation controls, conflicting CAD-vs-general-tolerance notes, an incomplete ASME Y14.5 standard citation, mixed fractional-inch plywood sizing on a metric drawing, 'AR' BOM quantities with missing component part numbers, and omitted adhesive/stitching/foam-thickness specifications. Three P2 clarity issues (Section A-A leader arrowheads, cutting-plane view mismatch, and blank title block approvals/weight placeholder) and one P3 note-cleanup suggestion complete the audit.",
+  "generalAssessment": "This formal manufacturing design review of drawing 1767314 (CUSHION, LONG BENCH, DINETTE, Rev B) identified 13 actionable findings (1 P0, 8 P1, 3 P2, and 1 P3) that must be resolved before production release. The critical P0 blocker is a contradictory and un-manufacturable ±0.15 mm general tolerance applied to the 1362.52 x 552.74 x 64.74 mm upholstered foam-and-fabric cushion, which conflicts directly with the 4.0 Profile of a Surface tolerance and drives severe rejection and cost risk. Eight P1 major compliance and assembly gaps further prevent unambiguous fabrication and inspection, including an under-constrained |A|B|C| datum reference frame (parallel datums B and C), an ALL AROUND profile callout that leaves the 3D top and bottom surfaces uncontrolled, missing datum form/orientation controls, conflicting CAD-vs-general-tolerance notes, an incomplete ASME Y14.5 standard citation, mixed fractional-inch plywood sizing on a metric drawing, 'AR' BOM quantities with missing component part numbers, and omitted adhesive/stitching/foam-thickness specifications. Three P2 clarity issues (Section A-A leader arrowheads, cutting-plane view mismatch, and blank title block approvals/weight placeholder) and one P3 note-cleanup suggestion complete the audit.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "General Notes, Note 3 & Orthographic Views (Zones C1, E1, E3, D7)",
+      "description": "Note 3 assigns a ±0.15 mm general tolerance to two-decimal-place dimensions (labeled XXX = ±0.15mm, mapping to 1362.52, 552.74, and 64.74), which directly contradicts the 4.0 Profile of a Surface FCF (±2.0 mm) and imposes an un-manufacturable ±0.15 mm requirement on a 1362.52 mm upholstered foam and knit-fabric cushion.",
+      "impact": "A soft sewn fabric and foam cushion cannot physically be fabricated or inspected to ±0.15 mm over 1362.52 mm, causing inevitable inspection failures, supplier no-bids, scrap, or major cost inflation if enforced.",
+      "recommendedFix": "Remove the ±0.15 mm general tolerance applicability from overall cushion dimensions by converting 1362.52, 552.74, and 64.74 to Basic dimensions (or Reference dimensions in parentheses) governed solely by an appropriate Profile tolerance (e.g., 4.0 mm or upholstery-realistic limits).",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": true,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 421,
+        "xmin": 595,
+        "ymax": 507,
+        "xmax": 718
+      }
+    },
+    {
+      "id": "finding-p1-p1-2",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top View, Datums B & C (Zones C1, E7)",
+      "description": "Datums B (right vertical edge) and C (left vertical edge) in the Top View are parallel opposite faces, creating an under-constrained Datum Reference Frame |A|B|C| that leaves translation along the 552.74 mm axis completely unconstrained; additionally, Datum C's stem crosses the 552.74 dimension line.",
+      "impact": "The Profile tolerance zone relative to |A|B|C| cannot uniquely locate the part along the 552.74 mm width during CMM or fixture inspection, making datum alignment indeterminate.",
+      "recommendedFix": "Relocate Datum C to a face perpendicular to both Datum A and Datum B (such as the upper or lower horizontal edge of the cushion in the Top View) to establish a valid 3-2-1 Datum Reference Frame without crossing dimension lines.",
+      "asmeCitation": "ASME-Y14.5-2018 7.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 305,
+        "xmin": 36,
+        "ymax": 330,
+        "xmax": 66
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top View, Feature Control Frame (Zone C7)",
+      "description": "The Profile of a Surface FCF (4.0 | A | B | C) uses the ALL AROUND symbol pointed to the perimeter of the Top View, which governs only the vertical perimeter profile shown in that 2D orthographic view and leaves the top cushion contour, bottom plywood surface, and edge radii uncontrolled.",
+      "impact": "Major functional surfaces (top seating contour, overall thickness profile, and edge transitions) have no valid geometric tolerance link to the 3D CAD model referenced in Note 4.",
+      "recommendedFix": "Replace the ALL AROUND symbol with the ALL OVER symbol (double circle at the leader junction or ALL OVER beneath the FCF) if the 4.0 mm zone applies to the entire 3D CAD surface, or apply explicit Profile FCFs to the top and bottom surfaces.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.19",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 268,
+        "xmin": 521,
+        "ymax": 320,
+        "xmax": 625
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top View, Front View & Profile FCF (Zones F1, E7, C1, C7)",
+      "description": "Primary Datum A lacks a flatness control, secondary/tertiary Datums B and C lack perpendicularity controls relative to higher-precedence datums, the ALL AROUND Profile 4.0 zone applies bilaterally across its own datums B and C, and no restraint or gaging-force note is provided for inspecting flexible foam/fabric datum features.",
+      "impact": "Inspectors cannot reliably simulate true geometric counterparts or repeatable datum contact on compressible textile/foam edges, leading to inconsistent measurement results and datum rocking.",
+      "recommendedFix": "Add flatness to Datum A (or designate the rigid plywood face), add orientation controls relating B and C to A (and C to B), clarify unilateral/into-material profile rules on datum features per 11.4.3.1, and specify inspection restraint or gaging force per Section 7.20.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 270,
+        "xmin": 549,
+        "ymax": 305,
+        "xmax": 623
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Notes 3 & 4 (Zones D7-E10)",
+      "description": "Note 4 invokes 3D CAD Model 1767314 for all nominal part geometry alongside a Profile FCF, yet Note 3 retains a general plus/minus tolerance block (which is prohibited when nominal geometry is basic/CAD-defined) and writes X, XX, XXX without decimal points (X = ±1.0mm, XX = ±0.50mm, XXX = ±0.15mm), while 552.74, 1362.52, and 64.74 are neither boxed as Basic nor enclosed in Reference parentheses.",
+      "impact": "Creates severe ambiguity over whether the general plus/minus tolerances or the 3D CAD Profile tolerance governs part acceptance, and makes decimal-place tolerance lookup impossible under metric whole-number conventions.",
+      "recommendedFix": "Delete the general plus/minus tolerance block in Note 3, explicitly invoke 'UNTOLERANCED DIMENSIONS ARE BASIC' (or enclose defining dimensions in Basic boxes / Reference parentheses), and rely on Profile tolerances for CAD-defined geometry.",
+      "asmeCitation": "ASME-Y14.5-2018 5.1.1.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 420,
+        "xmin": 593,
+        "ymax": 531,
+        "xmax": 910
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Tolerance Standard Cell (Zones G5-G7)",
+      "description": "The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation.",
+      "impact": "Without the explicit 'ASME Y14.5-2018' designation, interpretation defaults to ASME PDS-1.1-2013 or ambiguous legacy ASME Y14.5 rules (such as Rule #1/Rule #2 or deleted symbols), creating contractual and inspection risk.",
+      "recommendedFix": "Update the Title Block entry to 'TOLERANCE STANDARD: ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 403,
+        "ymax": 833,
+        "xmax": 623
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "BOM / Parts List (Zones A1-A7)",
+      "description": "All five BOM items list Quantity as 'AR' (As Required), including discrete cut/molded subcomponents Item 2 (TOP FOAM), Item 3 (BOTTOM FOAM), and Item 4 (PLYWOOD PANEL); the BOM also omits a Part Number column (Items 1-4 lack component part numbers) and omits document number/revision for the referenced Lightship Color and Finish Specification Document in Item 1.",
+      "impact": "Prevents accurate ERP/MRP kitting, purchasing, and cost rollups for discrete panels and foam layers, and creates traceability gaps for incoming material and color inspection.",
+      "recommendedFix": "Add a Part Number column to the BOM, specify integer Quantity '1' for Items 2, 3, and 4 (keeping AR only for bulk roll fabric or adhesives if appropriate), and cite the exact document number and revision for the Lightship Color and Finish Specification Document.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 14,
+        "xmin": 15,
+        "ymax": 149,
+        "xmax": 538
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "BOM / Parts List, Item 4 (Zones A1-A7)",
+      "description": "Item 4 (PLYWOOD PANEL) specifies thickness as fractional inches ('1/2\" THICK') on an 'ALL DIMENSIONS IN MM' drawing without a metric value or 'IN' unit suffix.",
+      "impact": "Violates ASME Y14.5 mixed-unit and decimal-dimensioning rules and risks procurement of nominal 12 mm metric birch plywood instead of 12.7 mm (1/2 in) stock, altering cushion stack-up height.",
+      "recommendedFix": "Specify the plywood thickness in millimeters (e.g., '12.7 mm' or '12 mm' per regional stock availability) or append 'IN' per ASME Y14.5-2018 4.2.4 if imperial plywood stock is mandatory.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 112,
+        "xmin": 15,
+        "ymax": 130,
+        "xmax": 538
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A (Zones E7-F12)",
+      "description": "The assembly drawing omits all joining, fastening, and layer-thickness specifications: there are no adhesive callouts between foam layers (Items 2, 3) and plywood (Item 4), no upholstery staple/stitch/seam or closure details for fabrics (Items 1, 5), and no individual foam thicknesses.",
+      "impact": "Suppliers cannot determine bonding methods, seam/staple locations, or foam cut thicknesses from the drawing, causing quoting assumptions, manufacturing holds, or durability failures in service.",
+      "recommendedFix": "Add adhesive, fastener/staple, and sewing/seam specifications to the BOM and Notes (or reference a controlled upholstery specification), and define individual nominal thicknesses for Items 2 and 3 in Section A-A.",
+      "costImpact": true,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 587,
+        "xmin": 550,
+        "ymax": 706,
+        "xmax": 922
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Section A-A, Balloons 2-5 (Zones E11-F12)",
+      "description": "Balloon leaders for Items 2, 3, 4, and 5 terminate inside the cross-section surface outlines using arrowheads instead of dots, and Balloon 5's leader termination near Item 3 makes the exact wrap extent of the ripstop fabric (Item 5) visually unclear.",
+      "impact": "Violates ASME Y14.5 leader termination conventions and introduces shop-floor uncertainty regarding whether Item 5 wraps under the entire plywood panel or terminates at the foam-plywood seam.",
+      "recommendedFix": "Change internal surface leader terminations on Items 2, 3, and 4 from arrowheads to dots per 4.4.4, and route Balloon 5 cleanly to the outer edge of the ripstop layer with a clear extent note.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 587,
+        "xmin": 865,
+        "ymax": 706,
+        "xmax": 922
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View & Section A-A (Zones E6-F6)",
+      "description": "The cutting plane line A-A in the Front View is vertical with viewing arrows pointing left (representing a cross-section across the 552.74 mm width), which does not match the partial horizontal broken-out edge view shown in Section A-A.",
+      "impact": "Confuses shop and inspection personnel as to which cushion edge and cross-sectional direction Section A-A depicts.",
+      "recommendedFix": "Correct the cutting plane A-A orientation (or convert Section A-A to a Detail View on the right end of the Front View) so the projected view geometry matches the sectioning arrows.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 598,
+        "xmin": 466,
+        "ymax": 684,
+        "xmax": 487
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block (Zones G5-H9)",
+      "description": "At Revision B (INITIAL RELEASE), the Title Block fields CHECKED, MFG. APPROVAL, and QUALITY APPROVAL are blank, and DECLARED WEIGHT contains an unresolved placeholder '[*]'.",
+      "impact": "Indicates an incomplete engineering sign-off workflow on a released drawing and omits verified part weight data.",
+      "recommendedFix": "Complete all required engineering, manufacturing, and quality approval sign-offs prior to release and populate DECLARED WEIGHT (or remove the placeholder if computed weight governs).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 833,
+        "xmin": 403,
+        "ymax": 945,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p3-13",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "General Notes, Note 3 (Zones D7-D8)",
+      "description": "Note 3 retains boilerplate 'ALL HOLE AND SLOT SIZES ±0.15MM' despite the part having no holes or slots, mixes unit capitalization ('MM' vs 'mm'), and uses unnecessary trailing zeros in '±1.0mm' and '±0.50mm'.",
+      "impact": "Adds visual clutter and non-standard metric notation to the general notes.",
+      "recommendedFix": "Remove inapplicable hole/slot boilerplate and standardize metric unit notation across all general notes.",
+      "asmeCitation": "ASME-Y14.5-2018 4.3.1(b)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 421,
+        "xmin": 595,
+        "ymax": 480,
+        "xmax": 718
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1767314 - CUSHION, LONG BENCH, DINETTE (Rev B)\n\n**Verdict:** REVISE (13 findings)\n\n**Executive Assessment:** This formal manufacturing design review of drawing 1767314 (CUSHION, LONG BENCH, DINETTE, Rev B) identified 13 actionable findings (1 P0, 8 P1, 3 P2, and 1 P3) that must be resolved before production release. The critical P0 blocker is a contradictory and un-manufacturable ±0.15 mm general tolerance applied to the 1362.52 x 552.74 x 64.74 mm upholstered foam-and-fabric cushion, which conflicts directly with the 4.0 Profile of a Surface tolerance and drives severe rejection and cost risk. Eight P1 major compliance and assembly gaps further prevent unambiguous fabrication and inspection, including an under-constrained |A|B|C| datum reference frame (parallel datums B and C), an ALL AROUND profile callout that leaves the 3D top and bottom surfaces uncontrolled, missing datum form/orientation controls, conflicting CAD-vs-general-tolerance notes, an incomplete ASME Y14.5 standard citation, mixed fractional-inch plywood sizing on a metric drawing, 'AR' BOM quantities with missing component part numbers, and omitted adhesive/stitching/foam-thickness specifications. Three P2 clarity issues (Section A-A leader arrowheads, cutting-plane view mismatch, and blank title block approvals/weight placeholder) and one P3 note-cleanup suggestion complete the audit.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **General Notes, Note 3 & Orthographic Views (Zones C1, E1, E3, D7):** [High Cost Impact] Note 3 assigns a ±0.15 mm general tolerance to two-decimal-place dimensions (labeled XXX = ±0.15mm, mapping to 1362.52, 552.74, and 64.74), which directly contradicts the 4.0 Profile of a Surface FCF (±2.0 mm) and imposes an un-manufacturable ±0.15 mm requirement on a 1362.52 mm upholstered foam and knit-fabric cushion. (ASME-Y14.5-2018 11.2) -> A soft sewn fabric and foam cushion cannot physically be fabricated or inspected to ±0.15 mm over 1362.52 mm, causing inevitable inspection failures, supplier no-bids, scrap, or major cost inflation if enforced. -> Remove the ±0.15 mm general tolerance applicability from overall cushion dimensions by converting 1362.52, 552.74, and 64.74 to Basic dimensions (or Reference dimensions in parentheses) governed solely by an appropriate Profile tolerance (e.g., 4.0 mm or upholstery-realistic limits).\n\n### P1 (Major)\n- **Top View, Datums B & C (Zones C1, E7):** Datums B (right vertical edge) and C (left vertical edge) in the Top View are parallel opposite faces, creating an under-constrained Datum Reference Frame |A|B|C| that leaves translation along the 552.74 mm axis completely unconstrained; additionally, Datum C's stem crosses the 552.74 dimension line. (ASME-Y14.5-2018 7.3) -> The Profile tolerance zone relative to |A|B|C| cannot uniquely locate the part along the 552.74 mm width during CMM or fixture inspection, making datum alignment indeterminate. -> Relocate Datum C to a face perpendicular to both Datum A and Datum B (such as the upper or lower horizontal edge of the cushion in the Top View) to establish a valid 3-2-1 Datum Reference Frame without crossing dimension lines.\n- **Top View, Feature Control Frame (Zone C7):** The Profile of a Surface FCF (4.0 | A | B | C) uses the ALL AROUND symbol pointed to the perimeter of the Top View, which governs only the vertical perimeter profile shown in that 2D orthographic view and leaves the top cushion contour, bottom plywood surface, and edge radii uncontrolled. (ASME-Y14.5-2018 6.3.19) -> Major functional surfaces (top seating contour, overall thickness profile, and edge transitions) have no valid geometric tolerance link to the 3D CAD model referenced in Note 4. -> Replace the ALL AROUND symbol with the ALL OVER symbol (double circle at the leader junction or ALL OVER beneath the FCF) if the 4.0 mm zone applies to the entire 3D CAD surface, or apply explicit Profile FCFs to the top and bottom surfaces.\n- **Top View, Front View & Profile FCF (Zones F1, E7, C1, C7):** Primary Datum A lacks a flatness control, secondary/tertiary Datums B and C lack perpendicularity controls relative to higher-precedence datums, the ALL AROUND Profile 4.0 zone applies bilaterally across its own datums B and C, and no restraint or gaging-force note is provided for inspecting flexible foam/fabric datum features. (ASME-Y14.5-2018 7.9) -> Inspectors cannot reliably simulate true geometric counterparts or repeatable datum contact on compressible textile/foam edges, leading to inconsistent measurement results and datum rocking. -> Add flatness to Datum A (or designate the rigid plywood face), add orientation controls relating B and C to A (and C to B), clarify unilateral/into-material profile rules on datum features per 11.4.3.1, and specify inspection restraint or gaging force per Section 7.20.\n- **General Notes, Notes 3 & 4 (Zones D7-E10):** Note 4 invokes 3D CAD Model 1767314 for all nominal part geometry alongside a Profile FCF, yet Note 3 retains a general plus/minus tolerance block (which is prohibited when nominal geometry is basic/CAD-defined) and writes X, XX, XXX without decimal points (X = ±1.0mm, XX = ±0.50mm, XXX = ±0.15mm), while 552.74, 1362.52, and 64.74 are neither boxed as Basic nor enclosed in Reference parentheses. (ASME-Y14.5-2018 5.1.1.2) -> Creates severe ambiguity over whether the general plus/minus tolerances or the 3D CAD Profile tolerance governs part acceptance, and makes decimal-place tolerance lookup impossible under metric whole-number conventions. -> Delete the general plus/minus tolerance block in Note 3, explicitly invoke 'UNTOLERANCED DIMENSIONS ARE BASIC' (or enclose defining dimensions in Basic boxes / Reference parentheses), and rely on Profile tolerances for CAD-defined geometry.\n- **Title Block, Tolerance Standard Cell (Zones G5-G7):** The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation. (ASME-Y14.5-2018 1.3) -> Without the explicit 'ASME Y14.5-2018' designation, interpretation defaults to ASME PDS-1.1-2013 or ambiguous legacy ASME Y14.5 rules (such as Rule #1/Rule #2 or deleted symbols), creating contractual and inspection risk. -> Update the Title Block entry to 'TOLERANCE STANDARD: ASME Y14.5-2018'.\n- **BOM / Parts List (Zones A1-A7):** All five BOM items list Quantity as 'AR' (As Required), including discrete cut/molded subcomponents Item 2 (TOP FOAM), Item 3 (BOTTOM FOAM), and Item 4 (PLYWOOD PANEL); the BOM also omits a Part Number column (Items 1-4 lack component part numbers) and omits document number/revision for the referenced Lightship Color and Finish Specification Document in Item 1. -> Prevents accurate ERP/MRP kitting, purchasing, and cost rollups for discrete panels and foam layers, and creates traceability gaps for incoming material and color inspection. -> Add a Part Number column to the BOM, specify integer Quantity '1' for Items 2, 3, and 4 (keeping AR only for bulk roll fabric or adhesives if appropriate), and cite the exact document number and revision for the Lightship Color and Finish Specification Document.\n- **BOM / Parts List, Item 4 (Zones A1-A7):** Item 4 (PLYWOOD PANEL) specifies thickness as fractional inches ('1/2\" THICK') on an 'ALL DIMENSIONS IN MM' drawing without a metric value or 'IN' unit suffix. (ASME-Y14.5-2018 4.2.4) -> Violates ASME Y14.5 mixed-unit and decimal-dimensioning rules and risks procurement of nominal 12 mm metric birch plywood instead of 12.7 mm (1/2 in) stock, altering cushion stack-up height. -> Specify the plywood thickness in millimeters (e.g., '12.7 mm' or '12 mm' per regional stock availability) or append 'IN' per ASME Y14.5-2018 4.2.4 if imperial plywood stock is mandatory.\n- **Section A-A (Zones E7-F12):** [High Cost Impact] The assembly drawing omits all joining, fastening, and layer-thickness specifications: there are no adhesive callouts between foam layers (Items 2, 3) and plywood (Item 4), no upholstery staple/stitch/seam or closure details for fabrics (Items 1, 5), and no individual foam thicknesses. -> Suppliers cannot determine bonding methods, seam/staple locations, or foam cut thicknesses from the drawing, causing quoting assumptions, manufacturing holds, or durability failures in service. -> Add adhesive, fastener/staple, and sewing/seam specifications to the BOM and Notes (or reference a controlled upholstery specification), and define individual nominal thicknesses for Items 2 and 3 in Section A-A.\n\n### P2 (Minor / Clarity)\n- **Section A-A, Balloons 2-5 (Zones E11-F12):** Balloon leaders for Items 2, 3, 4, and 5 terminate inside the cross-section surface outlines using arrowheads instead of dots, and Balloon 5's leader termination near Item 3 makes the exact wrap extent of the ripstop fabric (Item 5) visually unclear. (ASME-Y14.5-2018 4.4.4) -> Violates ASME Y14.5 leader termination conventions and introduces shop-floor uncertainty regarding whether Item 5 wraps under the entire plywood panel or terminates at the foam-plywood seam. -> Change internal surface leader terminations on Items 2, 3, and 4 from arrowheads to dots per 4.4.4, and route Balloon 5 cleanly to the outer edge of the ripstop layer with a clear extent note.\n- **Front View & Section A-A (Zones E6-F6):** The cutting plane line A-A in the Front View is vertical with viewing arrows pointing left (representing a cross-section across the 552.74 mm width), which does not match the partial horizontal broken-out edge view shown in Section A-A. -> Confuses shop and inspection personnel as to which cushion edge and cross-sectional direction Section A-A depicts. -> Correct the cutting plane A-A orientation (or convert Section A-A to a Detail View on the right end of the Front View) so the projected view geometry matches the sectioning arrows.\n- **Title Block (Zones G5-H9):** At Revision B (INITIAL RELEASE), the Title Block fields CHECKED, MFG. APPROVAL, and QUALITY APPROVAL are blank, and DECLARED WEIGHT contains an unresolved placeholder '[*]'. -> Indicates an incomplete engineering sign-off workflow on a released drawing and omits verified part weight data. -> Complete all required engineering, manufacturing, and quality approval sign-offs prior to release and populate DECLARED WEIGHT (or remove the placeholder if computed weight governs).\n\n### P3 (Suggestion)\n- **General Notes, Note 3 (Zones D7-D8):** Note 3 retains boilerplate 'ALL HOLE AND SLOT SIZES ±0.15MM' despite the part having no holes or slots, mixes unit capitalization ('MM' vs 'mm'), and uses unnecessary trailing zeros in '±1.0mm' and '±0.50mm'. (ASME-Y14.5-2018 4.3.1(b)) -> Adds visual clutter and non-standard metric notation to the general notes. -> Remove inapplicable hole/slot boilerplate and standardize metric unit notation across all general notes.",
+  "analyzedAt": "2026-12-16T06:44:56.118Z",
+  "rulebookVersion": "ASME Y14.5-2018 (Assembly)",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": false,
+  "weldingStandard": null
+}

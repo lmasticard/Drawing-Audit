@@ -1,0 +1,297 @@
+{
+  "drawingName": "1247666 - PANEL, FILLER, DINETTE (Rev A)",
+  "executive_summary": "This manufacturing design review of assembly drawing 1247666 (Rev A) identified 15 actionable findings (3 P0, 7 P1, and 5 P2) that currently prevent release for production. Three critical P0 blockers—omitted sheet metal thickness, missing core part/stud-location dimensions coupled with an unreferenced 3D model note, and an incomplete BOM lacking part numbers and Item 2 stud length—make fabrication and hardware procurement impossible. Seven P1 issues stem from non-compliance with ASME Y14.5-2018 (missing -2018 standard year, zero GD&T/datums with invalid general ± location tolerances, missing coating-applicability and stud-masking notes, and ambiguous Section A-A hole callouts), a BOM-to-balloon quantity ambiguity on Item 2, an unidentified A-surface, and conflicting brushed-finish vs. powdercoat cost drivers, alongside five P2 drafting, process-note, and title-block gaps. All P0 and P1 items must be resolved and the drawing fully dimensioned with a functional GD&T scheme before release for fabrication.",
+  "generalAssessment": "This manufacturing design review of assembly drawing 1247666 (Rev A) identified 15 actionable findings (3 P0, 7 P1, and 5 P2) that currently prevent release for production. Three critical P0 blockers—omitted sheet metal thickness, missing core part/stud-location dimensions coupled with an unreferenced 3D model note, and an incomplete BOM lacking part numbers and Item 2 stud length—make fabrication and hardware procurement impossible. Seven P1 issues stem from non-compliance with ASME Y14.5-2018 (missing -2018 standard year, zero GD&T/datums with invalid general ± location tolerances, missing coating-applicability and stud-masking notes, and ambiguous Section A-A hole callouts), a BOM-to-balloon quantity ambiguity on Item 2, an unidentified A-surface, and conflicting brushed-finish vs. powdercoat cost drivers, alongside five P2 drafting, process-note, and title-block gaps. All P0 and P1 items must be resolved and the drawing fully dimensioned with a functional GD&T scheme before release for fabrication.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Note 2, BOM, and Orthographic Views",
+      "description": "Sheet metal material thickness is completely omitted from the drawing. Title Block, BOM Item 1, and Note 2 specify alloy 'AL 5052-H32' without a thickness or gage value, and neither the Side View nor Section A-A dimensions the wall thickness.",
+      "impact": "Fabrication cannot proceed because raw sheet stock cannot be procured, flat-pattern bend deductions cannot be calculated, and capacitive discharge stud weld parameters cannot be set.",
+      "recommendedFix": "Specify the exact linear sheet thickness with tolerance (e.g., 2.0 ±0.15 mm) in Note 2, BOM Item 1, and on the Side View or Section A-A.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(i)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 227,
+        "xmin": 22,
+        "ymax": 244,
+        "xmax": 125
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front, Side, Right Views, and Note 4",
+      "description": "Critical defining geometry is missing from the 2D views while Note 4 vaguely states 'REFERENCE 3D MODEL FOR DIMENSIONS NOT SHOWN' without citing an authoritative CAD filename, revision, or dataset ID. Omitted dimensions include: X and Y location of the 4-stud pattern (122.88 x 170) relative to panel edges/bends, overall panel height (shown only as reference '(391.33)'), overall depth (shown only as reference '(83.6)'), top flange length and bend angle, and lower bump-bend angle/trim length.",
+      "impact": "The 2D drawing cannot be manufactured or inspected independently; scaling from the drawing is prohibited, and undocumented model assumptions risk mislocated studs and non-fitting assembly interfaces.",
+      "recommendedFix": "Either add all missing linear and angular dimensions (or Basic dimensions with Profile tolerances) directly to the orthographic views, or formally cite the controlled 3D CAD dataset filename and revision per ASME Y14.41.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 298,
+        "xmin": 395,
+        "ymax": 698,
+        "xmax": 926
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "BOM / Parts List, Item 2 (Zone A1-A5)",
+      "description": "The Bill of Materials omits a 'Part Number' column, lists '-' in Description for both items, and specifies Item 2 solely as 'CAPACITIVE DISCHARGE STUD, 8-32, ALUMINUM' without stud length, flange/collar type, or manufacturer part number. Stud projection height is also undimensioned on the Side View.",
+      "impact": "Item 2 hardware cannot be procured or verified at incoming/final inspection, risking incorrect fastener protrusion, stripped threads, or mating interference in the dinette assembly.",
+      "recommendedFix": "Add a Part Number column to the BOM, specify the exact CD stud length, flange style, and vendor/standard part number in Item 2, and dimension the installed stud projection height on the Side View.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 1,
+        "xmin": 12,
+        "ymax": 92,
+        "xmax": 488
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block (Zone H6-H7)",
+      "description": "The Title Block cites 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation.",
+      "impact": "Omitting the explicit 'ASME Y14.5-2018' designation fails mandatory standard invocation and defaults interpretation to ASME PDS-1.1-2013 rather than ASME Y14.5-2018 rules.",
+      "recommendedFix": "Update the Title Block or General Notes to explicitly state 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 829,
+        "xmin": 404,
+        "ymax": 849,
+        "xmax": 597
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Note 4, Center View, and Section A-A",
+      "description": "The drawing contains zero Datum Feature Symbols and zero Feature Control Frames, relying instead on Note 4 ('ALL POINT TO POINT DIMENSIONS ±0.25MM') to govern the location of features of size (the 4x stud pattern 122.88 x 170 and the Ø5.5 hole at 16.83 x 73.57).",
+      "impact": "Directly applied plus/minus location tolerances on regular features of size have no defined meaning in ASME Y14.5-2018, leaving datum precedence, orientation, and mating inspection setup undefined.",
+      "recommendedFix": "Establish a functional Datum Reference Frame (e.g., Datum A on the primary mounting face, Datums B and C on locating edges/features), convert feature-of-size locating dimensions to Basic, and apply Position FCFs.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 336,
+        "xmin": 22,
+        "ymax": 448,
+        "xmax": 227
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Note 4 (Zone D1-D3)",
+      "description": "Note 4 applies a tight general tolerance of 'ALL POINT TO POINT DIMENSIONS ±0.25MM' alongside 'ALL RADII ± 2MM' and 'ALL ANGLES ±2°' on a 391 mm formed and bump-bended sheet metal assembly.",
+      "impact": "A ±2° bend angle tolerance over an ~83.6 mm flange depth yields roughly ±2.9 mm of edge displacement, making ±0.25 mm point-to-point tolerances across bends geometrically contradictory and driving costly secondary jigs, hand-fitting, or scrap.",
+      "recommendedFix": "Relax non-critical formed sheet metal linear tolerances to standard sheet metal capability (e.g., ±0.5 mm to ±0.8 mm across bends) and reserve tight tolerances for critical mating hole/stud patterns using GD&T.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 385,
+        "xmin": 36,
+        "ymax": 447,
+        "xmax": 195
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Isometric View, Balloon 2 (Zone G2)",
+      "description": "BOM Item 2 specifies Quantity '4' for the capacitive discharge studs, whereas Balloon '2' in the Isometric View has two leader lines pointing to only two of the four visible studs with no '4X' quantity multiplier.",
+      "impact": "Creates ambiguity on the assembly floor regarding whether two or four studs require installation under Balloon 2.",
+      "recommendedFix": "Add '4X' adjacent to Balloon 2 (or point leaders/balloons clearly to the entire 4-stud pattern) so the view callout unambiguously matches the BOM quantity of 4.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 715,
+        "xmin": 84,
+        "ymax": 842,
+        "xmax": 168
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Note 3 (Zone C1-C3) and BOM Item 2",
+      "description": "Note 3 specifies powdercoating, but the drawing does not state whether dimensional and thread limits apply BEFORE or AFTER coating, nor does it specify masking for the four 8-32 aluminum studs.",
+      "impact": "Powdercoat buildup on 8-32 aluminum threads will prevent fastener assembly and cause costly post-coat thread chasing or rework.",
+      "recommendedFix": "Add a note stating whether dimensional limits apply BEFORE or AFTER powdercoating per ASME Y14.5-2018 5.4.1, and explicitly specify masking caps/plugs for all four 8-32 threaded studs during coating.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 274,
+        "xmin": 22,
+        "ymax": 321,
+        "xmax": 265
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A (Zone A7-B9)",
+      "description": "The Ø5.5 hole with ⌵Ø8MM X 90° countersink in Section A-A lacks a 'THRU' notation, and its locating dimensions (16.83 and 73.57) originate from edges of an undimensioned flange whose orientation/handedness relative to the 147 mm width is unclear (73.57 is 0.07 mm off the 73.50 centerline).",
+      "impact": "Machinists and inspectors cannot determine whether the hole is centered or intentionally offset by 0.07 mm, which edge is the 16.83 origin (free edge vs. bend tangent), or whether Ø5.5 is a through-hole.",
+      "recommendedFix": "Add 'THRU' to the Ø5.5 callout, dimension the top flange width/depth in Section A-A, clearly label the datum/origin edges for 16.83 and 73.57 (or mark 73.50 centered), and specify from which side the countersink is applied.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.10",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 81,
+        "xmin": 545,
+        "ymax": 237,
+        "xmax": 745
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Note 1, Note 2, and Note 3 (Zones A1-C3)",
+      "description": "Note 1 states 'CAPACITIVE DISCHARGE WELDED STUDS SHOULD LEAVE NO SHOW-THROUGH ON A-SURFACE' using non-mandatory 'SHOULD' without identifying which face is the 'A-SURFACE' on the views. Additionally, Note 2 specifies 'FINISH: BRUSHED NO.3' while Note 3 specifies opaque 'POWDERCOAT' (Pantone 16-5804 TPG) without explaining whether brushed finish is required underneath powdercoat.",
+      "impact": "Unidentified A-surface risks cosmetic weld dimpling on the visible side, while requiring a No. 3 brushed finish prior to an opaque powdercoat adds unnecessary mechanical finishing labor and part cost.",
+      "recommendedFix": "Label the 'A-SURFACE' directly on the Side/Isometric View, change 'SHOULD' to 'SHALL' with an objective cosmetic standard, and remove 'BRUSHED NO.3' from Note 2 if the entire panel is powdercoated.",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 128,
+        "xmin": 22,
+        "ymax": 321,
+        "xmax": 342
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block (Zone H11-H12), Section A-A, and Note 4",
+      "description": "The unit note reads 'ALL DIMENSIONS IN MM' rather than the required wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and individual metric values improperly append 'MM' suffixes ('⌵Ø8MM X 90°' in Section A-A and '±0.15MM', '±0.25MM', '± 2MM' in Note 4).",
+      "impact": "Violates ASME Y14.5-2018 metric unit formatting conventions and creates drafting inconsistency across callouts.",
+      "recommendedFix": "Change the general unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and remove 'MM' suffixes from individual metric dimensions and tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 829,
+        "xmin": 864,
+        "ymax": 849,
+        "xmax": 986
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Note 1 (Zone A1-B3)",
+      "description": "Note 1 prescribes manufacturing methods ('SHEET METAL MAY BE BUMP-BENDED; LOWER BEND TO BE TRUNCATED AFTER BENDING') instead of defining finished geometry, and gives no dimension for where/how the lower bend is truncated.",
+      "impact": "Mandating post-bend truncation requires secondary trimming or custom 3D fixturing after forming, increasing tooling and labor cost compared to blanking the developed flat pattern before forming.",
+      "recommendedFix": "Dimension the finished lower flange length/profile directly on the Side View and remove or mark the bump-bending/post-bend truncation text as nonmandatory manufacturing data unless functionally required.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 163,
+        "xmin": 37,
+        "ymax": 195,
+        "xmax": 324
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block (Zone G6-H10)",
+      "description": "Approval and authorship fields ('DRAWN', 'CHECKED', 'MFG. APPROVAL', 'QUALITY APPROVAL') are blank, 'DECLARED WEIGHT' and 'COMPUTED WEIGHT' show unresolved '[*]' placeholders, and the Title Block 'MATERIAL: AL5052-H32' lists only one alloy despite the assembly containing both 5052-H32 and 6061-T6 components.",
+      "impact": "Indicates an unreleased/unreviewed engineering sign-off package and creates minor ambiguity between single-part and assembly material documentation.",
+      "recommendedFix": "Complete all required engineering, manufacturing, and quality sign-offs, populate weight values, and change Title Block Material to 'SEE BOM' or 'AS SPECIFIED'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 866,
+        "xmin": 404,
+        "ymax": 959,
+        "xmax": 691
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Center View (170), Right View ((391.33)), and Section A-A (73.57)",
+      "description": "Vertical and angled dimension values ('170', '(391.33)', and '73.57') are rotated to read from the right side instead of horizontally from the bottom of the sheet.",
+      "impact": "Reduces shop-floor legibility and deviates from ASME Y14.5-2018 unidirectional dimension reading conventions.",
+      "recommendedFix": "Reorient all dimension numerals horizontally so they read uniformly from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 300,
+        "xmin": 480,
+        "ymax": 622,
+        "xmax": 926
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Note 5 (Zone D1-E3)",
+      "description": "Note 5 ('SAME PROFILE AND COLOR/FINISH AS 274556 KICK PANEL, DINETTE') delegates profile definition to an external part drawing not included in this package.",
+      "impact": "Suppliers quoting or inspecting part 1247666 alone lack self-contained profile geometry unless drawing 274556 is simultaneously issued and controlled.",
+      "recommendedFix": "Define the complete panel profile directly on drawing 1247666 (or mark Note 5 explicitly as reference only).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 465,
+        "xmin": 22,
+        "ymax": 496,
+        "xmax": 283
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1247666 - PANEL, FILLER, DINETTE (Rev A)\n\n**Verdict:** REVISE (15 findings)\n\n**Executive Assessment:** This manufacturing design review of assembly drawing 1247666 (Rev A) identified 15 actionable findings (3 P0, 7 P1, and 5 P2) that currently prevent release for production. Three critical P0 blockers—omitted sheet metal thickness, missing core part/stud-location dimensions coupled with an unreferenced 3D model note, and an incomplete BOM lacking part numbers and Item 2 stud length—make fabrication and hardware procurement impossible. Seven P1 issues stem from non-compliance with ASME Y14.5-2018 (missing -2018 standard year, zero GD&T/datums with invalid general ± location tolerances, missing coating-applicability and stud-masking notes, and ambiguous Section A-A hole callouts), a BOM-to-balloon quantity ambiguity on Item 2, an unidentified A-surface, and conflicting brushed-finish vs. powdercoat cost drivers, alongside five P2 drafting, process-note, and title-block gaps. All P0 and P1 items must be resolved and the drawing fully dimensioned with a functional GD&T scheme before release for fabrication.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Note 2, BOM, and Orthographic Views:** Sheet metal material thickness is completely omitted from the drawing. Title Block, BOM Item 1, and Note 2 specify alloy 'AL 5052-H32' without a thickness or gage value, and neither the Side View nor Section A-A dimensions the wall thickness. (ASME-Y14.5-2018 4.1(i)) -> Fabrication cannot proceed because raw sheet stock cannot be procured, flat-pattern bend deductions cannot be calculated, and capacitive discharge stud weld parameters cannot be set. -> Specify the exact linear sheet thickness with tolerance (e.g., 2.0 ±0.15 mm) in Note 2, BOM Item 1, and on the Side View or Section A-A.\n- **Front, Side, Right Views, and Note 4:** Critical defining geometry is missing from the 2D views while Note 4 vaguely states 'REFERENCE 3D MODEL FOR DIMENSIONS NOT SHOWN' without citing an authoritative CAD filename, revision, or dataset ID. Omitted dimensions include: X and Y location of the 4-stud pattern (122.88 x 170) relative to panel edges/bends, overall panel height (shown only as reference '(391.33)'), overall depth (shown only as reference '(83.6)'), top flange length and bend angle, and lower bump-bend angle/trim length. (ASME-Y14.5-2018 4.1(b)) -> The 2D drawing cannot be manufactured or inspected independently; scaling from the drawing is prohibited, and undocumented model assumptions risk mislocated studs and non-fitting assembly interfaces. -> Either add all missing linear and angular dimensions (or Basic dimensions with Profile tolerances) directly to the orthographic views, or formally cite the controlled 3D CAD dataset filename and revision per ASME Y14.41.\n- **BOM / Parts List, Item 2 (Zone A1-A5):** The Bill of Materials omits a 'Part Number' column, lists '-' in Description for both items, and specifies Item 2 solely as 'CAPACITIVE DISCHARGE STUD, 8-32, ALUMINUM' without stud length, flange/collar type, or manufacturer part number. Stud projection height is also undimensioned on the Side View. -> Item 2 hardware cannot be procured or verified at incoming/final inspection, risking incorrect fastener protrusion, stripped threads, or mating interference in the dinette assembly. -> Add a Part Number column to the BOM, specify the exact CD stud length, flange style, and vendor/standard part number in Item 2, and dimension the installed stud projection height on the Side View.\n\n### P1 (Major)\n- **Title Block (Zone H6-H7):** The Title Block cites 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation. (ASME-Y14.5-2018 1.3) -> Omitting the explicit 'ASME Y14.5-2018' designation fails mandatory standard invocation and defaults interpretation to ASME PDS-1.1-2013 rather than ASME Y14.5-2018 rules. -> Update the Title Block or General Notes to explicitly state 'ASME Y14.5-2018'.\n- **Note 4, Center View, and Section A-A:** The drawing contains zero Datum Feature Symbols and zero Feature Control Frames, relying instead on Note 4 ('ALL POINT TO POINT DIMENSIONS ±0.25MM') to govern the location of features of size (the 4x stud pattern 122.88 x 170 and the Ø5.5 hole at 16.83 x 73.57). (ASME-Y14.5-2018 I-2) -> Directly applied plus/minus location tolerances on regular features of size have no defined meaning in ASME Y14.5-2018, leaving datum precedence, orientation, and mating inspection setup undefined. -> Establish a functional Datum Reference Frame (e.g., Datum A on the primary mounting face, Datums B and C on locating edges/features), convert feature-of-size locating dimensions to Basic, and apply Position FCFs.\n- **Note 4 (Zone D1-D3):** [High Cost Impact] Note 4 applies a tight general tolerance of 'ALL POINT TO POINT DIMENSIONS ±0.25MM' alongside 'ALL RADII ± 2MM' and 'ALL ANGLES ±2°' on a 391 mm formed and bump-bended sheet metal assembly. (ASME-Y14.5-2018 4.1(d)) -> A ±2° bend angle tolerance over an ~83.6 mm flange depth yields roughly ±2.9 mm of edge displacement, making ±0.25 mm point-to-point tolerances across bends geometrically contradictory and driving costly secondary jigs, hand-fitting, or scrap. -> Relax non-critical formed sheet metal linear tolerances to standard sheet metal capability (e.g., ±0.5 mm to ±0.8 mm across bends) and reserve tight tolerances for critical mating hole/stud patterns using GD&T.\n- **Isometric View, Balloon 2 (Zone G2):** BOM Item 2 specifies Quantity '4' for the capacitive discharge studs, whereas Balloon '2' in the Isometric View has two leader lines pointing to only two of the four visible studs with no '4X' quantity multiplier. -> Creates ambiguity on the assembly floor regarding whether two or four studs require installation under Balloon 2. -> Add '4X' adjacent to Balloon 2 (or point leaders/balloons clearly to the entire 4-stud pattern) so the view callout unambiguously matches the BOM quantity of 4.\n- **Note 3 (Zone C1-C3) and BOM Item 2:** Note 3 specifies powdercoating, but the drawing does not state whether dimensional and thread limits apply BEFORE or AFTER coating, nor does it specify masking for the four 8-32 aluminum studs. (ASME-Y14.5-2018 5.4) -> Powdercoat buildup on 8-32 aluminum threads will prevent fastener assembly and cause costly post-coat thread chasing or rework. -> Add a note stating whether dimensional limits apply BEFORE or AFTER powdercoating per ASME Y14.5-2018 5.4.1, and explicitly specify masking caps/plugs for all four 8-32 threaded studs during coating.\n- **Section A-A (Zone A7-B9):** The Ø5.5 hole with ⌵Ø8MM X 90° countersink in Section A-A lacks a 'THRU' notation, and its locating dimensions (16.83 and 73.57) originate from edges of an undimensioned flange whose orientation/handedness relative to the 147 mm width is unclear (73.57 is 0.07 mm off the 73.50 centerline). (ASME-Y14.5-2018 4.5.10) -> Machinists and inspectors cannot determine whether the hole is centered or intentionally offset by 0.07 mm, which edge is the 16.83 origin (free edge vs. bend tangent), or whether Ø5.5 is a through-hole. -> Add 'THRU' to the Ø5.5 callout, dimension the top flange width/depth in Section A-A, clearly label the datum/origin edges for 16.83 and 73.57 (or mark 73.50 centered), and specify from which side the countersink is applied.\n- **Note 1, Note 2, and Note 3 (Zones A1-C3):** [High Cost Impact] Note 1 states 'CAPACITIVE DISCHARGE WELDED STUDS SHOULD LEAVE NO SHOW-THROUGH ON A-SURFACE' using non-mandatory 'SHOULD' without identifying which face is the 'A-SURFACE' on the views. Additionally, Note 2 specifies 'FINISH: BRUSHED NO.3' while Note 3 specifies opaque 'POWDERCOAT' (Pantone 16-5804 TPG) without explaining whether brushed finish is required underneath powdercoat. -> Unidentified A-surface risks cosmetic weld dimpling on the visible side, while requiring a No. 3 brushed finish prior to an opaque powdercoat adds unnecessary mechanical finishing labor and part cost. -> Label the 'A-SURFACE' directly on the Side/Isometric View, change 'SHOULD' to 'SHALL' with an objective cosmetic standard, and remove 'BRUSHED NO.3' from Note 2 if the entire panel is powdercoated.\n\n### P2 (Minor / Clarity)\n- **Title Block (Zone H11-H12), Section A-A, and Note 4:** The unit note reads 'ALL DIMENSIONS IN MM' rather than the required wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and individual metric values improperly append 'MM' suffixes ('⌵Ø8MM X 90°' in Section A-A and '±0.15MM', '±0.25MM', '± 2MM' in Note 4). (ASME-Y14.5-2018 4.2.3) -> Violates ASME Y14.5-2018 metric unit formatting conventions and creates drafting inconsistency across callouts. -> Change the general unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and remove 'MM' suffixes from individual metric dimensions and tolerances.\n- **Note 1 (Zone A1-B3):** [High Cost Impact] Note 1 prescribes manufacturing methods ('SHEET METAL MAY BE BUMP-BENDED; LOWER BEND TO BE TRUNCATED AFTER BENDING') instead of defining finished geometry, and gives no dimension for where/how the lower bend is truncated. (ASME-Y14.5-2018 4.1(e)) -> Mandating post-bend truncation requires secondary trimming or custom 3D fixturing after forming, increasing tooling and labor cost compared to blanking the developed flat pattern before forming. -> Dimension the finished lower flange length/profile directly on the Side View and remove or mark the bump-bending/post-bend truncation text as nonmandatory manufacturing data unless functionally required.\n- **Title Block (Zone G6-H10):** Approval and authorship fields ('DRAWN', 'CHECKED', 'MFG. APPROVAL', 'QUALITY APPROVAL') are blank, 'DECLARED WEIGHT' and 'COMPUTED WEIGHT' show unresolved '[*]' placeholders, and the Title Block 'MATERIAL: AL5052-H32' lists only one alloy despite the assembly containing both 5052-H32 and 6061-T6 components. -> Indicates an unreleased/unreviewed engineering sign-off package and creates minor ambiguity between single-part and assembly material documentation. -> Complete all required engineering, manufacturing, and quality sign-offs, populate weight values, and change Title Block Material to 'SEE BOM' or 'AS SPECIFIED'.\n- **Center View (170), Right View ((391.33)), and Section A-A (73.57):** Vertical and angled dimension values ('170', '(391.33)', and '73.57') are rotated to read from the right side instead of horizontally from the bottom of the sheet. (ASME-Y14.5-2018 4.4.5) -> Reduces shop-floor legibility and deviates from ASME Y14.5-2018 unidirectional dimension reading conventions. -> Reorient all dimension numerals horizontally so they read uniformly from the bottom of the drawing.\n- **Note 5 (Zone D1-E3):** Note 5 ('SAME PROFILE AND COLOR/FINISH AS 274556 KICK PANEL, DINETTE') delegates profile definition to an external part drawing not included in this package. (ASME-Y14.5-2018 4.1(b)) -> Suppliers quoting or inspecting part 1247666 alone lack self-contained profile geometry unless drawing 274556 is simultaneously issued and controlled. -> Define the complete panel profile directly on drawing 1247666 (or mark Note 5 explicitly as reference only).\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T04:41:09.971Z",
+  "rulebookVersion": "ASME Y14.5-2018 (Assembly)",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": false,
+  "weldingStandard": null
+}

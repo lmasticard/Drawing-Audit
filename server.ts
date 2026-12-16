@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import express, { type Request, type Response } from 'express';
+import crypto from 'crypto';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -80,8 +81,160 @@ interface AuditRequestBody {
   reasoningDepth?: 'standard' | 'deep';
 }
 
-const MODEL_NAME = 'gemini-4-hydrogen';
+const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
 const PRIORITY_ORDER: AuditPriority[] = ['P0', 'P1', 'P2', 'P3'];
+
+function parsePositiveIntEnv(name: string, fallback: number, allowZero = false): number {
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  if (allowZero && parsed === 0) return 0;
+  return parsed > 0 ? parsed : fallback;
+}
+
+function parseTrustProxyEnv(raw: string | undefined): boolean | number | string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+  if (lower === 'true') return true;
+  if (lower === 'false') return false;
+  if (/^\d+$/.test(trimmed)) return Number.parseInt(trimmed, 10);
+  return trimmed;
+}
+
+const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 30, true);
+const AUDIT_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv('AUDIT_RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000);
+const MAX_CONCURRENT_AUDITS = parsePositiveIntEnv('MAX_CONCURRENT_AUDITS', 4, true);
+const ACCESS_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const AUTH_RATE_LIMIT_MAX = 10;
+const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+const SERVER_TOKEN_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+interface RateLimitBucket {
+  timestamps: number[];
+}
+
+function createSlidingWindowLimiter(maxRequests: number, windowMs: number) {
+  const buckets = new Map<string, RateLimitBucket>();
+
+  return {
+    check(key: string): { allowed: boolean; retryAfterSec: number; remaining: number } {
+      if (maxRequests <= 0) {
+        return { allowed: true, retryAfterSec: 0, remaining: Number.MAX_SAFE_INTEGER };
+      }
+
+      const now = Date.now();
+      const cutoff = now - windowMs;
+      const existing = buckets.get(key);
+      const recent = existing ? existing.timestamps.filter((ts) => ts > cutoff) : [];
+
+      if (recent.length >= maxRequests) {
+        const oldest = recent[0] ?? now;
+        const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+        buckets.set(key, { timestamps: recent });
+        return { allowed: false, retryAfterSec, remaining: 0 };
+      }
+
+      recent.push(now);
+      buckets.set(key, { timestamps: recent });
+
+      // Bound memory growth on long-running public servers
+      if (buckets.size > 5000) {
+        for (const [bucketKey, bucket] of buckets.entries()) {
+          if (bucket.timestamps.every((ts) => ts <= cutoff)) {
+            buckets.delete(bucketKey);
+          }
+        }
+      }
+
+      return {
+        allowed: true,
+        retryAfterSec: 0,
+        remaining: Math.max(0, maxRequests - recent.length),
+      };
+    },
+  };
+}
+
+const auditRateLimiter = createSlidingWindowLimiter(AUDIT_RATE_LIMIT_MAX, AUDIT_RATE_LIMIT_WINDOW_MS);
+const authVerifyRateLimiter = createSlidingWindowLimiter(AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS);
+
+function getConfiguredAccessCode(): string {
+  return process.env.APP_ACCESS_CODE?.trim() ?? '';
+}
+
+function sha256Buffer(value: string): Buffer {
+  return crypto.createHash('sha256').update(value, 'utf8').digest();
+}
+
+function verifyPasscodeConstantTime(candidate: string, expected: string): boolean {
+  return crypto.timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
+}
+
+function signAccessToken(accessCode: string): { token: string; expiresAt: number } {
+  const expiresAt = Date.now() + ACCESS_TOKEN_TTL_MS;
+  const codeFingerprint = crypto.createHash('sha256').update(accessCode, 'utf8').digest('hex').slice(0, 16);
+  const payload = `v1.${expiresAt}.${codeFingerprint}`;
+  const signature = crypto
+    .createHmac('sha256', SERVER_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return {
+    token: `${payload}.${signature}`,
+    expiresAt,
+  };
+}
+
+function verifyAccessToken(token: string | undefined, accessCode: string): boolean {
+  if (!token || !accessCode) return false;
+  const parts = token.split('.');
+  if (parts.length !== 4 || parts[0] !== 'v1') return false;
+
+  const expiresAt = Number.parseInt(parts[1], 10);
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    return false;
+  }
+
+  const expectedFingerprint = crypto
+    .createHash('sha256')
+    .update(accessCode, 'utf8')
+    .digest('hex')
+    .slice(0, 16);
+  if (parts[2] !== expectedFingerprint) {
+    return false;
+  }
+
+  const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
+  const expectedSig = crypto
+    .createHmac('sha256', SERVER_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+
+  const providedBuf = Buffer.from(parts[3], 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (providedBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
+
+function extractBearerToken(req: Request): string | undefined {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader !== 'string') return undefined;
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+  return match?.[1]?.trim();
+}
+
+function getClientIp(req: Request): string {
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
 
 const RULEBOOK_FILES: Record<AuditStandard, string> = {
   'ASME Y14.5-2018': 'src/data/asme-y14.5-2018-audit-rulebook.json',
@@ -495,7 +648,7 @@ function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error(
-      'GEMINI_API_KEY is not configured. Please check your API key in the Settings > Secrets panel.',
+      'GEMINI_API_KEY is not configured on the server. Set GEMINI_API_KEY in your server environment (or Settings > Secrets in AI Studio).',
     );
   }
   return new GoogleGenAI({
@@ -565,14 +718,14 @@ function extractApiError(err: unknown): { status: number; message: string } {
     return {
       status: 403,
       message:
-        'Gemini API key was rejected or lacks permission. Please verify your API key in the Settings > Secrets panel.',
+        'The server Gemini API key was rejected or lacks permission. Please verify GEMINI_API_KEY in your server configuration.',
     };
   }
   if (rawStatus === 429 || upper.includes('RESOURCE_EXHAUSTED')) {
     return {
       status: 429,
       message:
-        'Gemini API rate limit or quota was reached. Please retry in a moment or check your billing-enabled API key in Settings > Secrets.',
+        'Gemini API rate limit or quota was reached. Please retry in a moment or verify your server billing and quota settings.',
     };
   }
   if (rawStatus === 400 || upper.includes('INVALID_ARGUMENT')) {
@@ -594,12 +747,54 @@ function extractApiError(err: unknown): { status: number; message: string } {
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
+  const trustProxySetting = parseTrustProxyEnv(process.env.TRUST_PROXY);
+  let activeAuditCount = 0;
+
+  app.disable('x-powered-by');
+  if (trustProxySetting !== undefined) {
+    app.set('trust proxy', trustProxySetting);
+  }
+
+  // Baseline security headers (omit X-Frame-Options so iframe embeds continue working)
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
+  // Optional strict CORS allowlist for self-hosted deployments
+  app.use('/api', (req: Request, res: Response, next: NextFunction) => {
+    const origin = req.headers.origin;
+    if (ALLOWED_ORIGINS.size > 0 && typeof origin === 'string') {
+      if (ALLOWED_ORIGINS.has(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      } else {
+        res.status(403).json({ error: 'Origin not allowed by server configuration.' });
+        return;
+      }
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
 
   app.use(express.json({ limit: '45mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
+      accessControlEnabled: getConfiguredAccessCode().length > 0,
+      rateLimit: {
+        maxRequests: AUDIT_RATE_LIMIT_MAX,
+        windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
+        maxConcurrentAudits: MAX_CONCURRENT_AUDITS,
+      },
       rulebooks: {
         'ASME Y14.5-2018': {
           file: RULEBOOKS['ASME Y14.5-2018'].rulebookFile,
@@ -624,7 +819,74 @@ async function startServer() {
     });
   });
 
+  app.get('/api/auth/status', (req: Request, res: Response) => {
+    const accessCode = getConfiguredAccessCode();
+    if (!accessCode) {
+      res.json({ accessRequired: false, authenticated: true });
+      return;
+    }
+    const token = extractBearerToken(req);
+    const authenticated = verifyAccessToken(token, accessCode);
+    res.json({ accessRequired: true, authenticated });
+  });
+
+  app.post('/api/auth/verify', (req: Request, res: Response) => {
+    const accessCode = getConfiguredAccessCode();
+    if (!accessCode) {
+      res.json({ authenticated: true, accessRequired: false });
+      return;
+    }
+
+    const clientIp = getClientIp(req);
+    const rate = authVerifyRateLimiter.check(clientIp);
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({
+        error: `Too many access attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
+      });
+      return;
+    }
+
+    const candidate = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (!candidate || !verifyPasscodeConstantTime(candidate, accessCode)) {
+      res.status(401).json({ error: 'Invalid workspace access code. Please try again.' });
+      return;
+    }
+
+    const { token, expiresAt } = signAccessToken(accessCode);
+    res.json({ authenticated: true, token, expiresAt });
+  });
+
   app.post('/api/audit', async (req: Request, res: Response) => {
+    const accessCode = getConfiguredAccessCode();
+    if (accessCode) {
+      const token = extractBearerToken(req);
+      if (!verifyAccessToken(token, accessCode)) {
+        res.status(401).json({
+          error: 'Workspace access required. Please enter the access code to run drawing audits.',
+        });
+        return;
+      }
+    }
+
+    const rate = auditRateLimiter.check(getClientIp(req));
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({
+        error: `Rate limit reached for drawing audits. Please wait ${rate.retryAfterSec} seconds and try again.`,
+      });
+      return;
+    }
+
+    if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
+      res.setHeader('Retry-After', '10');
+      res.status(503).json({
+        error: 'The audit server is currently at capacity. Please retry in a few seconds.',
+      });
+      return;
+    }
+
+    activeAuditCount += 1;
     try {
       const body = (req.body ?? {}) as AuditRequestBody;
       const selectedStandard = resolveAuditStandard(body.standard);
@@ -864,6 +1126,8 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
       console.error('[Drawing Audit API] /api/audit failed:', err);
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });
+    } finally {
+      activeAuditCount = Math.max(0, activeAuditCount - 1);
     }
   });
 
@@ -883,17 +1147,38 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: '1h',
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      }),
+    );
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
 
   httpServer.listen(port, '0.0.0.0', () => {
+    const accessMode = getConfiguredAccessCode() ? 'passcode-protected' : 'open';
     console.log(
-      `Drawing Audit server running on http://0.0.0.0:${port} (ASME Y14.5-2018: ${RULEBOOKS['ASME Y14.5-2018'].ruleCount} rules, ISO 1101:2017: ${RULEBOOKS['ISO 1101:2017'].ruleCount} rules, AWS A2.4:2007: ${WELDING_RULEBOOKS['AWS A2.4:2007'].ruleCount} rules, ISO 2553:2019: ${WELDING_RULEBOOKS['ISO 2553:2019'].ruleCount} rules)`,
+      `Drawing Audit server running on http://0.0.0.0:${port} [${accessMode}] (model=${MODEL_NAME}, rateLimit=${AUDIT_RATE_LIMIT_MAX}/${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 1000)}s, maxConcurrent=${MAX_CONCURRENT_AUDITS})`,
     );
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}, shutting down Drawing Audit server gracefully...`);
+    httpServer.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 15_000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer().catch((err) => {

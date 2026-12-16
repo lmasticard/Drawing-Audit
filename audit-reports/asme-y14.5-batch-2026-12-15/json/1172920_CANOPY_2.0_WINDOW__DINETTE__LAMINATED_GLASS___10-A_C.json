@@ -1,0 +1,392 @@
+{
+  "drawingName": "1172920_CANOPY_2.0_WINDOW__DINETTE__LAMINATED_GLASS___10-A_C.pdf",
+  "executive_summary": "This design review of the Canopy 2.0 Laminated Glass Window drawing identified 20 findings (1 P0, 12 P1, 5 P2, and 2 P3), indicating the drawing is not ready for production release without revision. The critical P0 blocker is an impossible edge callout specifying an R5 pencil-ground edge on a 4.96 ±0.4 mm thick glass laminate (contradicting SAE J673 No. 1 and the drawn full-radius profile), while major P1 issues include an unstable high-cost |A|B|C| datum scheme using narrow glass edges as primary/secondary datums, an oversized 2 mm flatness tolerance on a 0.8 mm thickness band, missing -2018 standard designation, an undimensioned Revision C label placement box, missing Basic/tolerance definitions on frit and interlayer features, and conflicting Title Block weight and revision entries. Resolving the edge geometry, inverting the datum scheme to use the main glass face as Primary Datum A, completing missing dimensions/tolerances, and cleaning up the five P2 and two P3 drafting clarity items will ensure unambiguous fabrication and inspection.",
+  "generalAssessment": "This design review of the Canopy 2.0 Laminated Glass Window drawing identified 20 findings (1 P0, 12 P1, 5 P2, and 2 P3), indicating the drawing is not ready for production release without revision. The critical P0 blocker is an impossible edge callout specifying an R5 pencil-ground edge on a 4.96 ±0.4 mm thick glass laminate (contradicting SAE J673 No. 1 and the drawn full-radius profile), while major P1 issues include an unstable high-cost |A|B|C| datum scheme using narrow glass edges as primary/secondary datums, an oversized 2 mm flatness tolerance on a 0.8 mm thickness band, missing -2018 standard designation, an undimensioned Revision C label placement box, missing Basic/tolerance definitions on frit and interlayer features, and conflicting Title Block weight and revision entries. Resolving the edge geometry, inverting the datum scheme to use the main glass face as Primary Datum A, completing missing dimensions/tolerances, and cleaning up the five P2 and two P3 drafting clarity items will ensure unambiguous fabrication and inspection.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Right View",
+      "description": "The callout PENCIL GROUND EDGE: R5 specifies a 5 mm radius on a laminated glass edge whose total thickness is only 4.96 ±0.4 mm (half-thickness 2.48 mm), contradicting the full semicircular profile drawn in Section A (6:1), Note 5a (PENCIL GROUND EDGE No 1 PER SAE/J673), and Note 10 (NO SHARP EDGES ALLOWED), while also omitting any radius tolerance.",
+      "impact": "An R5 arc cannot form a tangent full-round pencil edge on 4.96 mm thick glass and instead leaves sharp transitions at the outer and inner glass faces, creating chipping/crack-initiation risks and blocking shop-floor edge grinding.",
+      "recommendedFix": "Change the edge callout to match the 4.96 ±0.4 mm total thickness and SAE J673 Edge No. 1 (e.g., FULL R or R2.5 with tolerance, or clearly dimension a partial edge profile/chamfer if non-full-round is intended).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 429,
+        "xmin": 737,
+        "ymax": 515,
+        "xmax": 882
+      }
+    },
+    {
+      "id": "finding-p1-p1-2",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (TOLERANCE STANDARD)",
+      "description": "The Title Block states TOLERANCE STANDARD: ASME Y14.5 without the mandatory revision year -2018.",
+      "impact": "Omitting the revision designation creates ambiguity across ASME Y14.5 editions (1994, 2009, 2018) and defaults interpretation to ASME PDS-1.1-2013 rather than ASME Y14.5-2018.",
+      "recommendedFix": "Update the Title Block or General Notes to explicitly state ASME Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 888,
+        "xmin": 700,
+        "ymax": 904,
+        "xmax": 815
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View & Section A (6:1) (Datums A, B, C)",
+      "description": "The Datum Reference Frame |A|B|C| uses the narrow 4.96 mm bottom pencil-ground edge as Primary Datum A and the narrow 4.96 mm right edge as Secondary Datum B, while relegating the large 970.5 x 910 mm OUTER SURFACE to Tertiary Datum C.",
+      "impact": "Attempting to constrain 3 primary DOFs across a 970.5 mm tall glass panel using a curved 4.96 mm thick edge causes severe fixture rocking, non-repeatable CMM alignment, custom expensive edge-clamping fixtures, and false inspection rejections.",
+      "recommendedFix": "Reassign the primary face (OUTER SURFACE, or datum targets on it) as Primary Datum A to constrain 3 DOFs stably, with the bottom and side edges as Secondary Datum B and Tertiary Datum C.",
+      "asmeCitation": "ASME-Y14.5-2018 7.3",
+      "costImpact": true,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 645,
+        "xmin": 425,
+        "ymax": 675,
+        "xmax": 552
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Datum C FCF",
+      "description": "Tertiary Datum C (OUTER SURFACE) is controlled only by a form tolerance (Flatness 2) with no orientation or profile tolerance relating it to Primary Datum A and Secondary Datum B, and no general angular tolerance block exists on the drawing.",
+      "impact": "The angular/perpendicularity relationship between Datum C and Datums A/B is undefined, preventing deterministic establishment of the |A|B|C| true geometric counterpart boundaries during inspection.",
+      "recommendedFix": "Apply a perpendicularity or profile tolerance relating Datum C to higher-precedence datums (or restructure the DRF with OUTER SURFACE as Primary Datum A and relate edges B and C to it).",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 458,
+        "xmin": 778,
+        "ymax": 495,
+        "xmax": 815
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Flatness 2 on OUTER SURFACE",
+      "description": "The Flatness tolerance of 2 mm applied to OUTER SURFACE exceeds the associated overall thickness tolerance of 4.96 ±0.4 mm (0.8 mm total size tolerance) without any Free State or Independency modifier, and Flatness is invalid if the window has 3D curvature per Note 1.",
+      "impact": "Violates Rule #1 (envelope of perfect form at MMC) and ASME Y14.5-2018 8.4.2 by specifying a form tolerance 2.5x larger than the size tolerance, creating conflicting acceptance criteria.",
+      "recommendedFix": "Reduce the flatness tolerance strictly below 0.8 mm (if flat), invoke Independency or Free State with a restraint note if intended, or replace Flatness with Profile of a Surface relative to the CAD model if contoured.",
+      "asmeCitation": "ASME-Y14.5-2018 8.4.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 458,
+        "xmin": 778,
+        "ymax": 593,
+        "xmax": 931
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View, Top-Right Corner (Flag Note 7 / Rev C-1)",
+      "description": "The dashed rectangle designating the Part Label location (Flag Note 7 and Revision C-1) has no locating dimensions and no size dimensions, despite Revision C explicitly citing 1. LABEL POSITION.",
+      "impact": "Operators and incoming QC cannot determine or verify exact label placement or size without scaling from the 2D sheet, which is prohibited.",
+      "recommendedFix": "Add explicit locating dimensions (from datums or adjacent edges) and size dimensions (or reference box dimensions) for the dashed label placement zone.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 52,
+        "xmin": 548,
+        "ymax": 90,
+        "xmax": 605
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View, Inner & Outer Frit Perimeter Dimensions",
+      "description": "Locating and corner dimensions for the frit/PVB perimeters controlled by Profile FCFs (2x 76.78, 231.84, 131.72, and 4x R 10) lack both direct tolerances and Basic dimension boxes, and the drawing omits an UNTOLERANCED DIMENSIONS ARE BASIC note.",
+      "impact": "Without Basic designation or direct tolerances, these dimensions have no defined tolerance limits and fail to legally define the true profile for the |⌒|6|A|B|C| and |⌒|3(U)0|A|B|C| Feature Control Frames.",
+      "recommendedFix": "Enclose 2X 76.78, 231.84, 131.72, and 4X R10 in Basic dimension rectangles (or add UNTOLERANCED DIMENSIONS ARE BASIC if applicable and remove conflicting general plus/minus notes).",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 211,
+        "xmin": 316,
+        "ymax": 244,
+        "xmax": 397
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View, Left Frit Border (2x 76.78)",
+      "description": "The callout 2x 76.78 is only attached to the left frit border width with no centerline, symmetry indicator, or right-side dimension specifying which two locations share 76.78.",
+      "impact": "Creates ambiguity as to whether the right frit border, top/bottom border, or another feature is governed by 76.78.",
+      "recommendedFix": "Explicitly dimension both left and right frit borders (or add a centerline and clear symmetry note/callout) and convert to Basic dimension 2X [76.78].",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 227,
+        "xmin": 246,
+        "ymax": 241,
+        "xmax": 345
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View, Inner Frit Perimeter FCF (|⌒|6|A|B|C|)",
+      "description": "The Profile of a Line FCF |⌒|6|A|B|C| attaches to only the top segment of the inner frit opening without an All Around (○) symbol or Between extremity labels, and uses Profile of a Line (⌒) rather than Profile of a Surface (⌓) without defining cross-section orientation.",
+      "impact": "Leaves it ambiguous whether the 6 mm profile tolerance applies to all four sides of the inner frit aperture or only the top edge, and creates inspection ambiguity versus Note 12's Profile of a Surface specification.",
+      "recommendedFix": "Add the All Around (○) symbol at the leader elbow (or Between labels) and confirm whether Profile of a Surface (⌓) should replace Profile of a Line (⌒) on both frit/PVB perimeter FCFs.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.19",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 300,
+        "xmin": 305,
+        "ymax": 314,
+        "xmax": 348
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Laminate Stack Thicknesses",
+      "description": "The clear tint PVB interlayer thickness 0.76 has no tolerance, while the overall laminate thickness 4.96 ±0.4 equals the sum of the two glass plies (2.1 ±0.2 + 2.1 ±0.2) plus 0.76, forming an over-dimensioned closed chain.",
+      "impact": "If both glass plies approach their ±0.2 mm limits, zero tolerance budget remains for PVB interlayer thickness variation during lamination, creating potential nonconformance or closed-chain ambiguity.",
+      "recommendedFix": "Make either the overall thickness (4.96) or the PVB nominal thickness (0.76) a Reference dimension in parentheses, or provide explicit non-conflicting tolerances for the PVB layer.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 583,
+        "xmin": 867,
+        "ymax": 845,
+        "xmax": 962
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Upper Inner Surface (0.2)",
+      "description": "The untoleranced callout 0.2 points to a thin shaded region on the upper INNER SURFACE with no description, feature name, or indication of whether it specifies ceramic frit thickness, ink thickness, or a geometric step.",
+      "impact": "Fabrication and inspection cannot determine what physical feature must measure 0.2 mm or what tolerance applies to it.",
+      "recommendedFix": "Label the feature clearly (e.g., FRIT THICKNESS), add an explicit tolerance or MAX/MIN limit, and clarify whether 4.96 ±0.4 excludes or includes this layer.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 535,
+        "xmin": 880,
+        "ymax": 552,
+        "xmax": 914
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (4x R 10) & Requirements Note 10 (R 0.2MM)",
+      "description": "An illegal space appears between the radius symbol R and the numeric value in 4x R 10 and in Note 10 (R 0.2MM).",
+      "impact": "Violates ASME Y14.5-2018 4.5.2 and 6.3.7 symbol formatting rules and introduces inconsistent drafting syntax.",
+      "recommendedFix": "Remove the space after R so the callouts read 4X R10 and R0.2.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 562,
+        "xmin": 622,
+        "ymax": 576,
+        "xmax": 646
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (DECLARED WEIGHT & MAJOR REVISION) & Note 11",
+      "description": "Note 11 requires actual mass verification within 5% of the mass listed in the Title Block, yet DECLARED WEIGHT shows an unresolved placeholder [*] alongside COMPUTED WEIGHT 11138g, and Title Block MAJOR REVISION: B conflicts with the Revision History table showing Revision C.",
+      "impact": "Receiving inspection cannot definitively verify Note 11 without knowing whether 11138g is the authoritative limit, and configuration control is compromised by conflicting Revision B vs C identifiers.",
+      "recommendedFix": "Populate DECLARED WEIGHT with the authoritative target mass (or reference COMPUTED WEIGHT explicitly in Note 11) and update Title Block MAJOR REVISION to C to match the Revision Table.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 918,
+        "xmin": 776,
+        "ymax": 972,
+        "xmax": 815
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (ALL DIMENSIONS IN MM)",
+      "description": "The Title Block states ALL DIMENSIONS IN MM rather than the mandatory UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS phrasing.",
+      "impact": "Minor standard-compliance gap that leaves default unit precedence slightly less explicit if mixed units or non-dimensional specs appear.",
+      "recommendedFix": "Change the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 888,
+        "xmin": 924,
+        "ymax": 904,
+        "xmax": 992
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Top-Left ((1:2) A) & Title Block (SCALE: 1:1)",
+      "description": "Section A (6:1) has no cutting-plane line through the part on the main view (only an orphaned (1:2) A arrow sits outside the top-left corner), and Title Block SCALE: 1:1 conflicts with both (1:2) and the physical ~1:4 scale of a 970.5 x 910 mm part on an A2 sheet.",
+      "impact": "Readers cannot tell where Section A is taken through the laminate and cannot rely on the stated drawing scale.",
+      "recommendedFix": "Draw a standard cutting-plane line with labeled A arrows across the intended section location and correct the Title Block SCALE field to match the primary view scale.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 38,
+        "xmin": 103,
+        "ymax": 58,
+        "xmax": 117
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (2x 76.78, 4x R 10, 4x R35 ±0.8)",
+      "description": "Repetitive feature counts use lowercase x (2x, 4x) instead of uppercase X.",
+      "impact": "Non-compliant symbol casing under ASME Y14.5-2018 4.6.5.",
+      "recommendedFix": "Replace lowercase x with uppercase X in all repetitive feature callouts (2X, 4X).",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 627,
+        "xmin": 632,
+        "ymax": 641,
+        "xmax": 674
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View, Marking Box & Vertical Dimensions",
+      "description": "The marking box dimensions 36.5 ±6 and 50 ±6 allow ±12 mm total size variation (shrinking to 24.5 x 38 mm) while requiring MARKING MUST FIT WITHIN BOX SHOWN; additionally, dimensions 970.5 ±0.8, 231.84, 131.72, 36.5 ±6, and vertical 20 ±1 are oriented vertically and placed inside the part outline crossing lines.",
+      "impact": "Excessive ±6 mm size tolerance on the marking box could make the box smaller than the fixed ceramic mark, and internal/vertical dimensions reduce drawing legibility.",
+      "recommendedFix": "Specify the marking box as a minimum size (or basic/tighter box) sized for the actual ceramic mark, orient all dimension text horizontally to read from the bottom, and move dimensions outside the part outline where practical.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 505,
+        "xmin": 263,
+        "ymax": 607,
+        "xmax": 321
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Approval Sign-Offs)",
+      "description": "The DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields in the Title Block are completely blank despite Revision History listing Revisions A, B, and C.",
+      "impact": "Lacks formal engineering, manufacturing, and quality release traceability for shop-floor production.",
+      "recommendedFix": "Populate all required author and approval sign-off blocks before issuing Revision C for manufacturing.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 904,
+        "xmin": 700,
+        "ymax": 972,
+        "xmax": 776
+      }
+    },
+    {
+      "id": "finding-p1-p3-19",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A (6:1), Lower Right Label",
+      "description": "The label INNER SURFACE (WITH FRET & MARK) misspells FRIT as FRET, conflicting with Note 5b (FRIT: CERAMIC).",
+      "impact": "Minor terminology inconsistency that does not block fabrication but reduces specification polish.",
+      "recommendedFix": "Correct the spelling to INNER SURFACE (WITH FRIT & MARK).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 775,
+        "xmin": 898,
+        "ymax": 797,
+        "xmax": 961
+      }
+    },
+    {
+      "id": "finding-p1-p3-20",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 9 & Revision Flag C-1 Tags",
+      "description": "Note 9 contains metal-part boilerplate (PLATING, ANODIZING, TUMBLING, SHOTPEEN) irrelevant to laminated glass, and Revision C-1 flags are reused for both label position and specification notes instead of distinct C-1 and C-2 identifiers.",
+      "impact": "Reduces clarity of process applicability and revision-to-change traceability.",
+      "recommendedFix": "Tailor Note 9 to laminated glass/frit/coating processes and assign distinct revision flags C-1 and C-2 matching the two items in the Revision Table.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 905,
+        "xmin": 22,
+        "ymax": 919,
+        "xmax": 460
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1172920_CANOPY_2.0_WINDOW__DINETTE__LAMINATED_GLASS___10-A_C.pdf\n\n**Verdict:** REVISE (20 findings)\n\n**Executive Assessment:** This design review of the Canopy 2.0 Laminated Glass Window drawing identified 20 findings (1 P0, 12 P1, 5 P2, and 2 P3), indicating the drawing is not ready for production release without revision. The critical P0 blocker is an impossible edge callout specifying an R5 pencil-ground edge on a 4.96 ±0.4 mm thick glass laminate (contradicting SAE J673 No. 1 and the drawn full-radius profile), while major P1 issues include an unstable high-cost |A|B|C| datum scheme using narrow glass edges as primary/secondary datums, an oversized 2 mm flatness tolerance on a 0.8 mm thickness band, missing -2018 standard designation, an undimensioned Revision C label placement box, missing Basic/tolerance definitions on frit and interlayer features, and conflicting Title Block weight and revision entries. Resolving the edge geometry, inverting the datum scheme to use the main glass face as Primary Datum A, completing missing dimensions/tolerances, and cleaning up the five P2 and two P3 drafting clarity items will ensure unambiguous fabrication and inspection.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Section A (6:1), Right View:** The callout PENCIL GROUND EDGE: R5 specifies a 5 mm radius on a laminated glass edge whose total thickness is only 4.96 ±0.4 mm (half-thickness 2.48 mm), contradicting the full semicircular profile drawn in Section A (6:1), Note 5a (PENCIL GROUND EDGE No 1 PER SAE/J673), and Note 10 (NO SHARP EDGES ALLOWED), while also omitting any radius tolerance. (ASME-Y14.5-2018 4.1(d)) -> An R5 arc cannot form a tangent full-round pencil edge on 4.96 mm thick glass and instead leaves sharp transitions at the outer and inner glass faces, creating chipping/crack-initiation risks and blocking shop-floor edge grinding. -> Change the edge callout to match the 4.96 ±0.4 mm total thickness and SAE J673 Edge No. 1 (e.g., FULL R or R2.5 with tolerance, or clearly dimension a partial edge profile/chamfer if non-full-round is intended).\n\n### P1 (Major)\n- **Sheet 1, Title Block (TOLERANCE STANDARD):** The Title Block states TOLERANCE STANDARD: ASME Y14.5 without the mandatory revision year -2018. (ASME-Y14.5-2018 1.3) -> Omitting the revision designation creates ambiguity across ASME Y14.5 editions (1994, 2009, 2018) and defaults interpretation to ASME PDS-1.1-2013 rather than ASME Y14.5-2018. -> Update the Title Block or General Notes to explicitly state ASME Y14.5-2018.\n- **Sheet 1, Main View & Section A (6:1) (Datums A, B, C):** [High Cost Impact] The Datum Reference Frame |A|B|C| uses the narrow 4.96 mm bottom pencil-ground edge as Primary Datum A and the narrow 4.96 mm right edge as Secondary Datum B, while relegating the large 970.5 x 910 mm OUTER SURFACE to Tertiary Datum C. (ASME-Y14.5-2018 7.3) -> Attempting to constrain 3 primary DOFs across a 970.5 mm tall glass panel using a curved 4.96 mm thick edge causes severe fixture rocking, non-repeatable CMM alignment, custom expensive edge-clamping fixtures, and false inspection rejections. -> Reassign the primary face (OUTER SURFACE, or datum targets on it) as Primary Datum A to constrain 3 DOFs stably, with the bottom and side edges as Secondary Datum B and Tertiary Datum C.\n- **Sheet 1, Section A (6:1), Datum C FCF:** Tertiary Datum C (OUTER SURFACE) is controlled only by a form tolerance (Flatness 2) with no orientation or profile tolerance relating it to Primary Datum A and Secondary Datum B, and no general angular tolerance block exists on the drawing. (ASME-Y14.5-2018 7.9) -> The angular/perpendicularity relationship between Datum C and Datums A/B is undefined, preventing deterministic establishment of the |A|B|C| true geometric counterpart boundaries during inspection. -> Apply a perpendicularity or profile tolerance relating Datum C to higher-precedence datums (or restructure the DRF with OUTER SURFACE as Primary Datum A and relate edges B and C to it).\n- **Sheet 1, Section A (6:1), Flatness 2 on OUTER SURFACE:** The Flatness tolerance of 2 mm applied to OUTER SURFACE exceeds the associated overall thickness tolerance of 4.96 ±0.4 mm (0.8 mm total size tolerance) without any Free State or Independency modifier, and Flatness is invalid if the window has 3D curvature per Note 1. (ASME-Y14.5-2018 8.4.2) -> Violates Rule #1 (envelope of perfect form at MMC) and ASME Y14.5-2018 8.4.2 by specifying a form tolerance 2.5x larger than the size tolerance, creating conflicting acceptance criteria. -> Reduce the flatness tolerance strictly below 0.8 mm (if flat), invoke Independency or Free State with a restraint note if intended, or replace Flatness with Profile of a Surface relative to the CAD model if contoured.\n- **Sheet 1, Main View, Top-Right Corner (Flag Note 7 / Rev C-1):** The dashed rectangle designating the Part Label location (Flag Note 7 and Revision C-1) has no locating dimensions and no size dimensions, despite Revision C explicitly citing 1. LABEL POSITION. (ASME-Y14.5-2018 4.1(b)) -> Operators and incoming QC cannot determine or verify exact label placement or size without scaling from the 2D sheet, which is prohibited. -> Add explicit locating dimensions (from datums or adjacent edges) and size dimensions (or reference box dimensions) for the dashed label placement zone.\n- **Sheet 1, Main View, Inner & Outer Frit Perimeter Dimensions:** Locating and corner dimensions for the frit/PVB perimeters controlled by Profile FCFs (2x 76.78, 231.84, 131.72, and 4x R 10) lack both direct tolerances and Basic dimension boxes, and the drawing omits an UNTOLERANCED DIMENSIONS ARE BASIC note. (ASME-Y14.5-2018 11.2) -> Without Basic designation or direct tolerances, these dimensions have no defined tolerance limits and fail to legally define the true profile for the |⌒|6|A|B|C| and |⌒|3(U)0|A|B|C| Feature Control Frames. -> Enclose 2X 76.78, 231.84, 131.72, and 4X R10 in Basic dimension rectangles (or add UNTOLERANCED DIMENSIONS ARE BASIC if applicable and remove conflicting general plus/minus notes).\n- **Sheet 1, Main View, Left Frit Border (2x 76.78):** The callout 2x 76.78 is only attached to the left frit border width with no centerline, symmetry indicator, or right-side dimension specifying which two locations share 76.78. (ASME-Y14.5-2018 4.1(d)) -> Creates ambiguity as to whether the right frit border, top/bottom border, or another feature is governed by 76.78. -> Explicitly dimension both left and right frit borders (or add a centerline and clear symmetry note/callout) and convert to Basic dimension 2X [76.78].\n- **Sheet 1, Main View, Inner Frit Perimeter FCF (|⌒|6|A|B|C|):** The Profile of a Line FCF |⌒|6|A|B|C| attaches to only the top segment of the inner frit opening without an All Around (○) symbol or Between extremity labels, and uses Profile of a Line (⌒) rather than Profile of a Surface (⌓) without defining cross-section orientation. (ASME-Y14.5-2018 6.3.19) -> Leaves it ambiguous whether the 6 mm profile tolerance applies to all four sides of the inner frit aperture or only the top edge, and creates inspection ambiguity versus Note 12's Profile of a Surface specification. -> Add the All Around (○) symbol at the leader elbow (or Between labels) and confirm whether Profile of a Surface (⌓) should replace Profile of a Line (⌒) on both frit/PVB perimeter FCFs.\n- **Sheet 1, Section A (6:1), Laminate Stack Thicknesses:** The clear tint PVB interlayer thickness 0.76 has no tolerance, while the overall laminate thickness 4.96 ±0.4 equals the sum of the two glass plies (2.1 ±0.2 + 2.1 ±0.2) plus 0.76, forming an over-dimensioned closed chain. (ASME-Y14.5-2018 4.1(c)) -> If both glass plies approach their ±0.2 mm limits, zero tolerance budget remains for PVB interlayer thickness variation during lamination, creating potential nonconformance or closed-chain ambiguity. -> Make either the overall thickness (4.96) or the PVB nominal thickness (0.76) a Reference dimension in parentheses, or provide explicit non-conflicting tolerances for the PVB layer.\n- **Sheet 1, Section A (6:1), Upper Inner Surface (0.2):** The untoleranced callout 0.2 points to a thin shaded region on the upper INNER SURFACE with no description, feature name, or indication of whether it specifies ceramic frit thickness, ink thickness, or a geometric step. (ASME-Y14.5-2018 4.1(d)) -> Fabrication and inspection cannot determine what physical feature must measure 0.2 mm or what tolerance applies to it. -> Label the feature clearly (e.g., FRIT THICKNESS), add an explicit tolerance or MAX/MIN limit, and clarify whether 4.96 ±0.4 excludes or includes this layer.\n- **Sheet 1, Main View (4x R 10) & Requirements Note 10 (R 0.2MM):** An illegal space appears between the radius symbol R and the numeric value in 4x R 10 and in Note 10 (R 0.2MM). (ASME-Y14.5-2018 4.5.2) -> Violates ASME Y14.5-2018 4.5.2 and 6.3.7 symbol formatting rules and introduces inconsistent drafting syntax. -> Remove the space after R so the callouts read 4X R10 and R0.2.\n- **Sheet 1, Title Block (DECLARED WEIGHT & MAJOR REVISION) & Note 11:** Note 11 requires actual mass verification within 5% of the mass listed in the Title Block, yet DECLARED WEIGHT shows an unresolved placeholder [*] alongside COMPUTED WEIGHT 11138g, and Title Block MAJOR REVISION: B conflicts with the Revision History table showing Revision C. -> Receiving inspection cannot definitively verify Note 11 without knowing whether 11138g is the authoritative limit, and configuration control is compromised by conflicting Revision B vs C identifiers. -> Populate DECLARED WEIGHT with the authoritative target mass (or reference COMPUTED WEIGHT explicitly in Note 11) and update Title Block MAJOR REVISION to C to match the Revision Table.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Title Block (ALL DIMENSIONS IN MM):** The Title Block states ALL DIMENSIONS IN MM rather than the mandatory UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS phrasing. (ASME-Y14.5-2018 4.2.3) -> Minor standard-compliance gap that leaves default unit precedence slightly less explicit if mixed units or non-dimensional specs appear. -> Change the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.\n- **Sheet 1, Main View Top-Left ((1:2) A) & Title Block (SCALE: 1:1):** Section A (6:1) has no cutting-plane line through the part on the main view (only an orphaned (1:2) A arrow sits outside the top-left corner), and Title Block SCALE: 1:1 conflicts with both (1:2) and the physical ~1:4 scale of a 970.5 x 910 mm part on an A2 sheet. (ASME-Y14.5-2018 4.1(d)) -> Readers cannot tell where Section A is taken through the laminate and cannot rely on the stated drawing scale. -> Draw a standard cutting-plane line with labeled A arrows across the intended section location and correct the Title Block SCALE field to match the primary view scale.\n- **Sheet 1, Main View (2x 76.78, 4x R 10, 4x R35 ±0.8):** Repetitive feature counts use lowercase x (2x, 4x) instead of uppercase X. (ASME-Y14.5-2018 4.6.5) -> Non-compliant symbol casing under ASME Y14.5-2018 4.6.5. -> Replace lowercase x with uppercase X in all repetitive feature callouts (2X, 4X).\n- **Sheet 1, Main View, Marking Box & Vertical Dimensions:** The marking box dimensions 36.5 ±6 and 50 ±6 allow ±12 mm total size variation (shrinking to 24.5 x 38 mm) while requiring MARKING MUST FIT WITHIN BOX SHOWN; additionally, dimensions 970.5 ±0.8, 231.84, 131.72, 36.5 ±6, and vertical 20 ±1 are oriented vertically and placed inside the part outline crossing lines. (ASME-Y14.5-2018 4.4.5) -> Excessive ±6 mm size tolerance on the marking box could make the box smaller than the fixed ceramic mark, and internal/vertical dimensions reduce drawing legibility. -> Specify the marking box as a minimum size (or basic/tighter box) sized for the actual ceramic mark, orient all dimension text horizontally to read from the bottom, and move dimensions outside the part outline where practical.\n- **Sheet 1, Title Block (Approval Sign-Offs):** The DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields in the Title Block are completely blank despite Revision History listing Revisions A, B, and C. -> Lacks formal engineering, manufacturing, and quality release traceability for shop-floor production. -> Populate all required author and approval sign-off blocks before issuing Revision C for manufacturing.\n\n### P3 (Suggestion)\n- **Sheet 1, Section A (6:1), Lower Right Label:** The label INNER SURFACE (WITH FRET & MARK) misspells FRIT as FRET, conflicting with Note 5b (FRIT: CERAMIC). -> Minor terminology inconsistency that does not block fabrication but reduces specification polish. -> Correct the spelling to INNER SURFACE (WITH FRIT & MARK).\n- **Sheet 1, Requirements Note 9 & Revision Flag C-1 Tags:** Note 9 contains metal-part boilerplate (PLATING, ANODIZING, TUMBLING, SHOTPEEN) irrelevant to laminated glass, and Revision C-1 flags are reused for both label position and specification notes instead of distinct C-1 and C-2 identifiers. -> Reduces clarity of process applicability and revision-to-change traceability. -> Tailor Note 9 to laminated glass/frit/coating processes and assign distinct revision flags C-1 and C-2 matching the two items in the Revision Table.",
+  "analyzedAt": "2026-12-16T01:21:44.845Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

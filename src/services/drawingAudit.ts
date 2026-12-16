@@ -10,9 +10,22 @@ import {
   type DrawingAuditReport,
   type WeldingStandard,
 } from '../types/audit';
+import { PDFDocument } from 'pdf-lib';
 import { pdfjsLib } from '../utils/pdfHelpers';
 
 const DIRECT_PDF_MAX_BYTES = 14 * 1024 * 1024; // 14 MB direct PDF threshold
+const MIN_RENDER_DPI = 300;
+const MIN_LONG_EDGE_PX = 4000;
+const MAX_CANVAS_EDGE_PX = 12000;
+const MAX_CANVAS_AREA_PX = 64_000_000;
+const MAX_RENDERED_IMAGE_BASE64_BYTES = 18 * 1024 * 1024; // Keep well under Gemini inline & 45 MB Express JSON limits
+
+export class AuditAuthRequiredError extends Error {
+  constructor(message = 'Workspace access required. Please enter the access code to continue.') {
+    super(message);
+    this.name = 'AuditAuthRequiredError';
+  }
+}
 
 interface AuditRequestPayload {
   fileName: string;
@@ -34,9 +47,7 @@ function throwIfAborted(signal?: AbortSignal): void {
   }
 }
 
-async function fileToBase64(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
+function bytesToBase64(bytes: Uint8Array): string {
   const chunkSize = 0x8000;
   let binary = '';
   for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -46,45 +57,100 @@ async function fileToBase64(file: File): Promise<string> {
   return btoa(binary);
 }
 
+async function fileToBase64(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  return bytesToBase64(new Uint8Array(buffer));
+}
+
+async function extractSinglePdfPageBase64(
+  sourcePdfDoc: PDFDocument,
+  pageNumber: number,
+): Promise<string | null> {
+  try {
+    const singlePageDoc = await PDFDocument.create();
+    const [copiedPage] = await singlePageDoc.copyPages(sourcePdfDoc, [pageNumber - 1]);
+    singlePageDoc.addPage(copiedPage);
+    const pageBytes = await singlePageDoc.save();
+    if (pageBytes.byteLength === 0 || pageBytes.byteLength > DIRECT_PDF_MAX_BYTES) {
+      return null;
+    }
+    return bytesToBase64(pageBytes);
+  } catch {
+    return null;
+  }
+}
+
 async function renderLoadedPdfPageAsImage(
   pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
   pageNumber: number,
 ): Promise<{ pageNumber: number; mimeType: string; data: string }> {
   const page = await pdf.getPage(pageNumber);
   const baseViewport = page.getViewport({ scale: 1 });
-  const targetWidth = 1800;
-  const scale = Math.min(2.2, Math.max(1, targetWidth / Math.max(baseViewport.width, 1)));
-  const viewport = page.getViewport({ scale });
+  const baseWidth = Math.max(baseViewport.width, 1);
+  const baseHeight = Math.max(baseViewport.height, 1);
+  const longSide = Math.max(baseWidth, baseHeight);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.floor(viewport.width));
-  canvas.height = Math.max(1, Math.floor(viewport.height));
+  // Render at least 300 DPI (300 / 72) and at least 4000 px on the long side,
+  // constrained only by browser-safe canvas dimensions/area.
+  const minDpiScale = MIN_RENDER_DPI / 72;
+  const minLongEdgeScale = MIN_LONG_EDGE_PX / longSide;
+  const maxEdgeScale = MAX_CANVAS_EDGE_PX / longSide;
+  const maxAreaScale = Math.sqrt(MAX_CANVAS_AREA_PX / (baseWidth * baseHeight));
+  const maxSafeScale = Math.min(maxEdgeScale, maxAreaScale);
 
-  try {
-    await page.render({ canvas, viewport }).promise;
-    const dataUrl = canvas.toDataURL('image/png');
-    const base64 = dataUrl.split(',')[1] ?? '';
+  let scale = Math.min(Math.max(minDpiScale, minLongEdgeScale), maxSafeScale);
+  scale = Math.max(scale, 1);
 
-    return {
-      pageNumber,
-      mimeType: 'image/png',
-      data: base64,
-    };
-  } finally {
-    canvas.width = 0;
-    canvas.height = 0;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+
+    try {
+      await page.render({ canvas, viewport }).promise;
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1] ?? '';
+
+      if (base64.length <= MAX_RENDERED_IMAGE_BASE64_BYTES || attempt === 2) {
+        return {
+          pageNumber,
+          mimeType: 'image/png',
+          data: base64,
+        };
+      }
+
+      // Reduce scale only if the PNG exceeds the payload limit, keeping at least MIN_LONG_EDGE_PX when possible
+      const ratio = Math.sqrt(MAX_RENDERED_IMAGE_BASE64_BYTES / base64.length) * 0.92;
+      const nextScale = scale * ratio;
+      scale =
+        attempt === 0
+          ? Math.max(minLongEdgeScale, nextScale)
+          : Math.max(1, nextScale);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
+
+  throw new Error(`Unable to render sheet ${pageNumber} within image transfer limits.`);
 }
 
 async function postAuditRequest(
   payload: AuditRequestPayload,
   signal?: AbortSignal,
+  authToken?: string | null,
 ): Promise<DrawingAuditReport> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
   const response = await fetch('/api/audit', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers,
     body: JSON.stringify(payload),
     signal,
   });
@@ -92,6 +158,12 @@ async function postAuditRequest(
   const data = (await response.json().catch(() => ({}))) as Partial<DrawingAuditReport> & {
     error?: string;
   };
+
+  if (response.status === 401) {
+    throw new AuditAuthRequiredError(
+      data.error || 'Workspace access required. Please enter the access code to continue.',
+    );
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -151,6 +223,7 @@ export async function analyzeDrawingPdf(
     isWelded?: boolean;
     weldingStandard?: WeldingStandard | null;
     reasoningDepth?: 'standard' | 'deep';
+    authToken?: string | null;
     signal?: AbortSignal;
     onProgress?: (progress: AuditProgress) => void;
   },
@@ -166,6 +239,7 @@ export async function analyzeDrawingPdf(
       ? `${standard} (Assembly & BOM)`
       : standard;
   const reasoningDepth = options?.reasoningDepth ?? 'deep';
+  const authToken = options?.authToken ?? null;
   const signal = options?.signal;
   const emitProgress = (progress: AuditProgress) => {
     if (!signal?.aborted) {
@@ -215,6 +289,7 @@ export async function analyzeDrawingPdf(
         reasoningDepth,
       },
       signal,
+      authToken,
     );
 
     emitProgress({
@@ -229,11 +304,12 @@ export async function analyzeDrawingPdf(
     return report;
   }
 
-  // Load PDF once via PDF.js to inspect authoritative page count and render sheets incrementally
+  // Load PDF once via PDF.js to inspect authoritative page count and prepare sheets incrementally
   const buffer = await file.arrayBuffer();
   throwIfAborted(signal);
 
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+  const rawBytes = new Uint8Array(buffer);
+  const loadingTask = pdfjsLib.getDocument({ data: rawBytes.slice() });
   const pdf = await loadingTask.promise;
 
   try {
@@ -274,6 +350,7 @@ export async function analyzeDrawingPdf(
           reasoningDepth,
         },
         signal,
+        authToken,
       );
 
       emitProgress({
@@ -301,6 +378,15 @@ export async function analyzeDrawingPdf(
       ? `${standard} + ${weldingStandard}`
       : standard;
 
+    let sourcePdfDoc: PDFDocument | null = null;
+    if (totalPages > 1) {
+      try {
+        sourcePdfDoc = await PDFDocument.load(rawBytes, { ignoreEncryption: true });
+      } catch {
+        sourcePdfDoc = null;
+      }
+    }
+
     for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
       throwIfAborted(signal);
 
@@ -314,10 +400,17 @@ export async function analyzeDrawingPdf(
         currentPage: pageNum,
         percent: renderPercent,
         stage: 'rendering',
-        statusText: `Rendering sheet ${pageNum} of ${totalPages}...`,
+        statusText: `Preparing sheet ${pageNum} of ${totalPages}...`,
       });
 
-      const renderedPage = await renderLoadedPdfPageAsImage(pdf, pageNum);
+      const pagePdfBase64 = sourcePdfDoc
+        ? await extractSinglePdfPageBase64(sourcePdfDoc, pageNum)
+        : null;
+      throwIfAborted(signal);
+
+      const renderedPage = pagePdfBase64
+        ? null
+        : await renderLoadedPdfPageAsImage(pdf, pageNum);
       throwIfAborted(signal);
 
       const auditStartPercent = Math.min(
@@ -343,10 +436,13 @@ export async function analyzeDrawingPdf(
           isAssembly,
           isWelded,
           weldingStandard,
-          pageImages: [renderedPage],
+          ...(pagePdfBase64
+            ? { pdfBase64: pagePdfBase64 }
+            : { pageImages: renderedPage ? [renderedPage] : undefined }),
           reasoningDepth,
         },
         signal,
+        authToken,
       );
 
       throwIfAborted(signal);

@@ -1,0 +1,335 @@
+{
+  "drawingName": "1580806B - PLATE, ALUM HOOP END CLOSEOUT DINETTE",
+  "executive_summary": "This formal design review of drawing 1580806B (PLATE, ALUM HOOP END CLOSEOUT DINETTE) identified 17 total findings comprising 0 P0, 10 P1, 5 P2, and 2 P3 issues, indicating that the drawing is not ready for manufacturing release without revision. Major P1 blockers include an untoleranced reference-only plate width (517.7), an unrevisioned 3D model reference lacking a general Profile tolerance, an omitted -2018 standard year, a ±2 degree general angular tolerance permitting roughly ±13 mm of corner swing on the 98 degree edge, an ambiguous '5052-H32 OR SIMILAR' material callout, an unreferenced finish specification missing pre/post-coating rules, unlocated radius center marks on R55.1 and R42.4, improper radius/unit/thickness syntax, and an unrequested R 15.6 space. Key P2 and P3 items include a cost-driving mandate restricting fabrication to CNC or waterjet cutting, missing edge-break/deburr requirements, stale Rev B flags pointing to empty space alongside leftover hole tolerances, blank title block approvals with an outdated date, and minor text orientation and formatting issues.",
+  "generalAssessment": "This formal design review of drawing 1580806B (PLATE, ALUM HOOP END CLOSEOUT DINETTE) identified 17 total findings comprising 0 P0, 10 P1, 5 P2, and 2 P3 issues, indicating that the drawing is not ready for manufacturing release without revision. Major P1 blockers include an untoleranced reference-only plate width (517.7), an unrevisioned 3D model reference lacking a general Profile tolerance, an omitted -2018 standard year, a ±2 degree general angular tolerance permitting roughly ±13 mm of corner swing on the 98 degree edge, an ambiguous '5052-H32 OR SIMILAR' material callout, an unreferenced finish specification missing pre/post-coating rules, unlocated radius center marks on R55.1 and R42.4, improper radius/unit/thickness syntax, and an unrequested R 15.6 space. Key P2 and P3 items include a cost-driving mandate restricting fabrication to CNC or waterjet cutting, missing edge-break/deburr requirements, stale Rev B flags pointing to empty space alongside leftover hole tolerances, blank title block approvals with an outdated date, and minor text orientation and formatting issues.",
+  "findings": [
+    {
+      "id": "finding-p1-p1-1",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View, Zone F5-F9",
+      "description": "The sole overall plate width dimension (517.7) in the Bottom View is enclosed in parentheses as a Reference dimension, and no toleranced horizontal width dimension is provided in the Front View.",
+      "impact": "Reference dimensions carry no tolerance and cannot be used for part acceptance, leaving the primary horizontal width of the part untoleranced on the 2D drawing.",
+      "recommendedFix": "Remove the reference parentheses from 517.7 and apply an explicit tolerance (or convert it to a Basic dimension governed by a general Profile of a Surface tolerance).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 720,
+        "xmin": 391,
+        "ymax": 755,
+        "xmax": 689
+      }
+    },
+    {
+      "id": "finding-p1-p1-2",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes 4 and 5, Zone B1-D4",
+      "description": "General Notes 4 and 5 define this as a limited-dimension drawing referencing 3D MODEL 1580806 for omitted dimensions, but omit the 3D model revision level, omit any ASME Y14.41 MBD designation, and lack a general Profile of a Surface tolerance with a defined Datum Reference Frame.",
+      "impact": "Without a model revision matching Revision B (which removed pockets and holes) and a general Profile FCF, shops risk machining obsolete CAD features and lack defined geometric boundaries for model-queried contours.",
+      "recommendedFix": "Specify the exact authoritative CAD dataset ID and revision (1580806 REV B), cite ASME Y14.41 if applicable, define datum features on the plate, and add a general Profile of a Surface FCF (e.g., UNLESS OTHERWISE SPECIFIED, Profile 0.5 to A|B|C ALL OVER).",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 245,
+        "xmin": 20,
+        "ymax": 405,
+        "xmax": 305
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (TOLERANCE STANDARD), Zone G6-G8",
+      "description": "The title block lists TOLERANCE STANDARD: ASME Y14.5 without the mandatory -2018 revision designation.",
+      "impact": "Omitting the revision year violates mandatory standard identification rules and introduces ambiguity regarding deprecated symbols, RFS defaults, and legacy ASME Y14.5M-1994 or PDS-1.1-2013 interpretations.",
+      "recommendedFix": "Update the title block cell to read ASME Y14.5-2018 (or add INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018 to the General Notes).",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 813,
+        "xmin": 404,
+        "ymax": 834,
+        "xmax": 573
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (98 deg Angle), Zone E6",
+      "description": "The 98 degree angled left edge is governed by General Note 4 (ALL ANGLES ±2 deg), which creates a widening wedge tolerance zone permitting approximately ±13.0 mm of lateral deviation at the top-left corner over the 373.1 mm height.",
+      "impact": "An allowable 26 mm total lateral variation at the top weld interface contradicts the ±0.25 mm point-to-point tolerance and can cause severe weld fit-up gaps, rework, or scrapped closeout assemblies.",
+      "recommendedFix": "Convert 98 degrees to a Basic angle and control the angled edge with an Angularity or Profile of a Surface FCF relative to the bottom and primary planar datums (or apply a tighter direct angular tolerance such as ±0.2 degrees).",
+      "asmeCitation": "ASME-Y14.5-2018 5.13",
+      "costImpact": true,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 495,
+        "xmin": 410,
+        "ymax": 603,
+        "xmax": 498
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 2 (MATERIAL AND FINISH), Zone A1-B3",
+      "description": "General Note 2 specifies MATERIAL: ALUMINUM 5052-H32 OR SIMILAR without defining acceptable substitute alloys, tempers, or an industry material standard.",
+      "impact": "Because Note 3 states the part is welded, unapproved substitution of a 'similar' alloy (such as 6061-T6 or 3003) can result in weld cracking, degraded strength, or cosmetic finish mismatch.",
+      "recommendedFix": "Remove OR SIMILAR and specify ALUMINUM 5052-H32 PER ASTM B209 (or explicitly list approved alternate alloys and tempers).",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 108,
+        "xmin": 20,
+        "ymax": 165,
+        "xmax": 210
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 3 (COLOR AND FINISH), Zone B1-B3",
+      "description": "General Note 3 references LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT without a document number, revision, or finish code, conflicts unclearly with Note 2's FINISH: BRUSHED NO. 3, and omits whether dimensional limits apply before or after coating.",
+      "impact": "Suppliers cannot accurately quote or execute the finishing operation without the exact document ID and finish code, and inspection cannot verify whether dimensions apply pre- or post-coating.",
+      "recommendedFix": "Add the exact Lightship specification document number, revision, and finish code, clarify whether BRUSHED NO. 3 is base-metal prep or final finish, and explicitly state DIMENSIONAL LIMITS APPLY BEFORE COATING (or AFTER COATING).",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 179,
+        "xmin": 20,
+        "ymax": 231,
+        "xmax": 300
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (R55.1 and R42.4), Zone E5-E9",
+      "description": "Both R55.1 (bottom-left) and R42.4 (bottom-right) display center-point marks at the origin of their dimension lines even though neither radius center is dimensionally located.",
+      "impact": "Violates ASME Y14.5-2018 4.5.2, which prohibits indicating radius centers when the center is not dimensionally located, creating ambiguity regarding tangency versus fixed-center control.",
+      "recommendedFix": "Remove the center-point crosses from R55.1 and R42.4 so the single-arrowhead dimension lines terminate cleanly on the arcs without indicated centers.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 545,
+        "xmin": 378,
+        "ymax": 607,
+        "xmax": 735
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (R 15.6), Zone C5",
+      "description": "The top-left radius callout R 15.6 has an extra space between the R symbol and the numeric value 15.6, inconsistent with R55.1 and R42.4.",
+      "impact": "Non-compliant with ASME Y14.5-2018 prefix symbol syntax rules requiring zero space between R and the radius value.",
+      "recommendedFix": "Remove the space so the callout reads R15.6.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 265,
+        "xmin": 352,
+        "ymax": 312,
+        "xmax": 402
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (ALL DIMENSIONS IN MM), Zone G11-G12",
+      "description": "The title block states ALL DIMENSIONS IN MM rather than the mandatory unit identification note wording.",
+      "impact": "Fails mandatory ASME Y14.5-2018 4.2.3 unit notation syntax by omitting the UNLESS OTHERWISE SPECIFIED qualifier and abbreviating MILLIMETERS.",
+      "recommendedFix": "Update the unit note to read UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 813,
+        "xmin": 864,
+        "ymax": 834,
+        "xmax": 982
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View (Thickness 2), Zone F4-F5",
+      "description": "The 2 mm plate thickness in the Bottom View lacks a STOCK designation or mill specification reference, causing Note 4's ±0.25 mm point-to-point tolerance to apply; additionally, Note 4 applies a coarse ±2 mm tolerance to radii dimensioned to 0.1 mm precision (R15.6, R55.1, R42.4).",
+      "impact": "Applying ±0.25 mm (±12.5%) to 2 mm sheet stock conflicts with standard ASTM B209 mill tolerances and leaves ambiguity over whether as-furnished sheet stock is acceptable, while ±2 mm on R15.6 permits excessive corner profile variation.",
+      "recommendedFix": "Specify the thickness as 2 STOCK (or 2.0 ±0.13 per ASTM B209) and tighten the general radius tolerance (e.g., ±0.5 mm) to match the 0.1 mm nominal precision.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(i)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 710,
+        "xmin": 370,
+        "ymax": 757,
+        "xmax": 396
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 1 (MANUFACTURING PROCESSES), Zone A1-A2",
+      "description": "General Note 1 mandates CNC MACHINE OR WATERJET CUTTING for a simple flat 2 mm aluminum plate with no internal cutouts, pockets, or 3D features.",
+      "impact": "Mandating specific manufacturing processes restricts vendors from using faster, lower-cost 2D sheet-metal fabrication methods such as fiber laser cutting, turret punching, or shearing/blanking, directly inflating piece-part cost.",
+      "recommendedFix": "Remove General Note 1 (or label it nonmandatory) and specify finished edge quality/roughness requirements instead of dictating CNC or waterjet cutting.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 55,
+        "xmin": 20,
+        "ymax": 95,
+        "xmax": 185
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (Top-Right Corner & Perimeter), Zone C9",
+      "description": "The drawing lacks a deburring or edge-break note (e.g., REMOVE ALL BURRS / BREAK SHARP EDGES), and the top-right corner of the plate is left as an unradiused sharp 90 degree corner.",
+      "impact": "Waterjet or CNC-cut 2 mm aluminum edges and sharp 90 degree corners present laceration hazards during welding and handling and can cause assembly interference if burrs remain.",
+      "recommendedFix": "Add a general note specifying REMOVE ALL BURRS AND BREAK SHARP EDGES 0.2-0.5 MM and consider adding a small corner radius at the top-right corner.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": false,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 295,
+        "xmin": 668,
+        "ymax": 330,
+        "xmax": 696
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (B-1 and B-2 Flags), Zone C6-C8",
+      "description": "Revision flags B-1 and B-2 have leaders pointing to blank internal areas of the plate where removed features used to be; additionally, the Revision Block states POCKET AND HOLE REMOVED (singular) while the Notes state B-2 : HOLES REMOVED (plural), Note 4 retains unused hole/slot tolerances, and Note 3 retains PRIOR TO HARDWARE INSTALLATION.",
+      "impact": "Leaders terminating in empty space combined with leftover hole tolerances and hardware notes create confusion on the shop floor regarding whether features were accidentally omitted from the view.",
+      "recommendedFix": "Delete the B-1 and B-2 flags/leaders from the Front View (retaining the summary in the Revision Table only), remove ALL HOLE AND SLOT SIZES ±0.15MM from Note 4, reconcile singular/plural wording, and verify if Note 3's hardware reference applies at the weldment level.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 315,
+        "xmin": 450,
+        "ymax": 375,
+        "xmax": 680
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Approval Sign-offs and Date), Zone G6-H8",
+      "description": "The CHECKED, MFG. APPROVAL, QUALITY APPROVAL, and DECLARED WEIGHT fields in the title block are blank despite MAJOR REVISION: B status, and the Title Block DATE remains 5/14/2025 (Rev A) instead of Rev B's 1/23/2026 release date.",
+      "impact": "Releases an unapproved revision without engineering, manufacturing, or quality verification sign-offs and creates date-traceability discrepancies.",
+      "recommendedFix": "Complete all required approval sign-off cells for Revision B and update the Title Block date (or label it ORIG. DATE) to align with the Revision Table.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 868,
+        "xmin": 404,
+        "ymax": 959,
+        "xmax": 552
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (373.1 Dimension), Zone D4",
+      "description": "Linear dimension 373.1 in the Front View (as well as 2 in the Bottom View) is oriented vertically to read from the right side of the sheet rather than horizontally.",
+      "impact": "Does not follow ASME Y14.5-2018 unidirectional reading direction conventions, reducing visual consistency and readability.",
+      "recommendedFix": "Rotate the 373.1 and 2 dimension numerals to read horizontally from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 435,
+        "xmin": 298,
+        "ymax": 472,
+        "xmax": 312
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 4, Zone B1-C3",
+      "description": "General Note 4 duplicates the 3D model reference stated in Note 5 and uses inconsistent spacing and uppercase unit suffixes (±0.15MM, ±0.25MM, ± 2MM).",
+      "impact": "Minor drafting clutter and non-standard SI unit formatting.",
+      "recommendedFix": "Consolidate Notes 4 and 5 into a single dimensioning note and standardize tolerance formatting (e.g., ±0.25 mm with consistent spacing).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 245,
+        "xmin": 20,
+        "ymax": 360,
+        "xmax": 265
+      }
+    },
+    {
+      "id": "finding-p1-p3-17",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (SHEET Block), Zone H11-H12",
+      "description": "The title block lists SHEET: 1 without specifying the total number of sheets in the drawing package.",
+      "impact": "Recipients cannot immediately confirm from the sheet block alone that the drawing set consists of only one sheet.",
+      "recommendedFix": "Update the cell to read SHEET: 1 OF 1.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 956,
+        "xmin": 916,
+        "ymax": 976,
+        "xmax": 982
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1580806B - PLATE, ALUM HOOP END CLOSEOUT DINETTE\n\n**Verdict:** REVISE (17 findings)\n\n**Executive Assessment:** This formal design review of drawing 1580806B (PLATE, ALUM HOOP END CLOSEOUT DINETTE) identified 17 total findings comprising 0 P0, 10 P1, 5 P2, and 2 P3 issues, indicating that the drawing is not ready for manufacturing release without revision. Major P1 blockers include an untoleranced reference-only plate width (517.7), an unrevisioned 3D model reference lacking a general Profile tolerance, an omitted -2018 standard year, a ±2 degree general angular tolerance permitting roughly ±13 mm of corner swing on the 98 degree edge, an ambiguous '5052-H32 OR SIMILAR' material callout, an unreferenced finish specification missing pre/post-coating rules, unlocated radius center marks on R55.1 and R42.4, improper radius/unit/thickness syntax, and an unrequested R 15.6 space. Key P2 and P3 items include a cost-driving mandate restricting fabrication to CNC or waterjet cutting, missing edge-break/deburr requirements, stale Rev B flags pointing to empty space alongside leftover hole tolerances, blank title block approvals with an outdated date, and minor text orientation and formatting issues.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- None identified.\n\n### P1 (Major)\n- **Sheet 1, Bottom View, Zone F5-F9:** The sole overall plate width dimension (517.7) in the Bottom View is enclosed in parentheses as a Reference dimension, and no toleranced horizontal width dimension is provided in the Front View. (ASME-Y14.5-2018 4.1(a)) -> Reference dimensions carry no tolerance and cannot be used for part acceptance, leaving the primary horizontal width of the part untoleranced on the 2D drawing. -> Remove the reference parentheses from 517.7 and apply an explicit tolerance (or convert it to a Basic dimension governed by a general Profile of a Surface tolerance).\n- **Sheet 1, General Notes 4 and 5, Zone B1-D4:** General Notes 4 and 5 define this as a limited-dimension drawing referencing 3D MODEL 1580806 for omitted dimensions, but omit the 3D model revision level, omit any ASME Y14.41 MBD designation, and lack a general Profile of a Surface tolerance with a defined Datum Reference Frame. (ASME-Y14.5-2018 11.2) -> Without a model revision matching Revision B (which removed pockets and holes) and a general Profile FCF, shops risk machining obsolete CAD features and lack defined geometric boundaries for model-queried contours. -> Specify the exact authoritative CAD dataset ID and revision (1580806 REV B), cite ASME Y14.41 if applicable, define datum features on the plate, and add a general Profile of a Surface FCF (e.g., UNLESS OTHERWISE SPECIFIED, Profile 0.5 to A|B|C ALL OVER).\n- **Sheet 1, Title Block (TOLERANCE STANDARD), Zone G6-G8:** The title block lists TOLERANCE STANDARD: ASME Y14.5 without the mandatory -2018 revision designation. (ASME-Y14.5-2018 1.3) -> Omitting the revision year violates mandatory standard identification rules and introduces ambiguity regarding deprecated symbols, RFS defaults, and legacy ASME Y14.5M-1994 or PDS-1.1-2013 interpretations. -> Update the title block cell to read ASME Y14.5-2018 (or add INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018 to the General Notes).\n- **Sheet 1, Front View (98 deg Angle), Zone E6:** [High Cost Impact] The 98 degree angled left edge is governed by General Note 4 (ALL ANGLES ±2 deg), which creates a widening wedge tolerance zone permitting approximately ±13.0 mm of lateral deviation at the top-left corner over the 373.1 mm height. (ASME-Y14.5-2018 5.13) -> An allowable 26 mm total lateral variation at the top weld interface contradicts the ±0.25 mm point-to-point tolerance and can cause severe weld fit-up gaps, rework, or scrapped closeout assemblies. -> Convert 98 degrees to a Basic angle and control the angled edge with an Angularity or Profile of a Surface FCF relative to the bottom and primary planar datums (or apply a tighter direct angular tolerance such as ±0.2 degrees).\n- **Sheet 1, General Note 2 (MATERIAL AND FINISH), Zone A1-B3:** General Note 2 specifies MATERIAL: ALUMINUM 5052-H32 OR SIMILAR without defining acceptable substitute alloys, tempers, or an industry material standard. -> Because Note 3 states the part is welded, unapproved substitution of a 'similar' alloy (such as 6061-T6 or 3003) can result in weld cracking, degraded strength, or cosmetic finish mismatch. -> Remove OR SIMILAR and specify ALUMINUM 5052-H32 PER ASTM B209 (or explicitly list approved alternate alloys and tempers).\n- **Sheet 1, General Note 3 (COLOR AND FINISH), Zone B1-B3:** [High Cost Impact] General Note 3 references LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT without a document number, revision, or finish code, conflicts unclearly with Note 2's FINISH: BRUSHED NO. 3, and omits whether dimensional limits apply before or after coating. (ASME-Y14.5-2018 5.4) -> Suppliers cannot accurately quote or execute the finishing operation without the exact document ID and finish code, and inspection cannot verify whether dimensions apply pre- or post-coating. -> Add the exact Lightship specification document number, revision, and finish code, clarify whether BRUSHED NO. 3 is base-metal prep or final finish, and explicitly state DIMENSIONAL LIMITS APPLY BEFORE COATING (or AFTER COATING).\n- **Sheet 1, Front View (R55.1 and R42.4), Zone E5-E9:** Both R55.1 (bottom-left) and R42.4 (bottom-right) display center-point marks at the origin of their dimension lines even though neither radius center is dimensionally located. (ASME-Y14.5-2018 4.5.2) -> Violates ASME Y14.5-2018 4.5.2, which prohibits indicating radius centers when the center is not dimensionally located, creating ambiguity regarding tangency versus fixed-center control. -> Remove the center-point crosses from R55.1 and R42.4 so the single-arrowhead dimension lines terminate cleanly on the arcs without indicated centers.\n- **Sheet 1, Front View (R 15.6), Zone C5:** The top-left radius callout R 15.6 has an extra space between the R symbol and the numeric value 15.6, inconsistent with R55.1 and R42.4. (ASME-Y14.5-2018 4.5.2) -> Non-compliant with ASME Y14.5-2018 prefix symbol syntax rules requiring zero space between R and the radius value. -> Remove the space so the callout reads R15.6.\n- **Sheet 1, Title Block (ALL DIMENSIONS IN MM), Zone G11-G12:** The title block states ALL DIMENSIONS IN MM rather than the mandatory unit identification note wording. (ASME-Y14.5-2018 4.2.3) -> Fails mandatory ASME Y14.5-2018 4.2.3 unit notation syntax by omitting the UNLESS OTHERWISE SPECIFIED qualifier and abbreviating MILLIMETERS. -> Update the unit note to read UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.\n- **Sheet 1, Bottom View (Thickness 2), Zone F4-F5:** The 2 mm plate thickness in the Bottom View lacks a STOCK designation or mill specification reference, causing Note 4's ±0.25 mm point-to-point tolerance to apply; additionally, Note 4 applies a coarse ±2 mm tolerance to radii dimensioned to 0.1 mm precision (R15.6, R55.1, R42.4). (ASME-Y14.5-2018 4.1(i)) -> Applying ±0.25 mm (±12.5%) to 2 mm sheet stock conflicts with standard ASTM B209 mill tolerances and leaves ambiguity over whether as-furnished sheet stock is acceptable, while ±2 mm on R15.6 permits excessive corner profile variation. -> Specify the thickness as 2 STOCK (or 2.0 ±0.13 per ASTM B209) and tighten the general radius tolerance (e.g., ±0.5 mm) to match the 0.1 mm nominal precision.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, General Note 1 (MANUFACTURING PROCESSES), Zone A1-A2:** [High Cost Impact] General Note 1 mandates CNC MACHINE OR WATERJET CUTTING for a simple flat 2 mm aluminum plate with no internal cutouts, pockets, or 3D features. (ASME-Y14.5-2018 4.1(e)) -> Mandating specific manufacturing processes restricts vendors from using faster, lower-cost 2D sheet-metal fabrication methods such as fiber laser cutting, turret punching, or shearing/blanking, directly inflating piece-part cost. -> Remove General Note 1 (or label it nonmandatory) and specify finished edge quality/roughness requirements instead of dictating CNC or waterjet cutting.\n- **Sheet 1, Front View (Top-Right Corner & Perimeter), Zone C9:** The drawing lacks a deburring or edge-break note (e.g., REMOVE ALL BURRS / BREAK SHARP EDGES), and the top-right corner of the plate is left as an unradiused sharp 90 degree corner. (ASME-Y14.5-2018 4.1(s)) -> Waterjet or CNC-cut 2 mm aluminum edges and sharp 90 degree corners present laceration hazards during welding and handling and can cause assembly interference if burrs remain. -> Add a general note specifying REMOVE ALL BURRS AND BREAK SHARP EDGES 0.2-0.5 MM and consider adding a small corner radius at the top-right corner.\n- **Sheet 1, Front View (B-1 and B-2 Flags), Zone C6-C8:** Revision flags B-1 and B-2 have leaders pointing to blank internal areas of the plate where removed features used to be; additionally, the Revision Block states POCKET AND HOLE REMOVED (singular) while the Notes state B-2 : HOLES REMOVED (plural), Note 4 retains unused hole/slot tolerances, and Note 3 retains PRIOR TO HARDWARE INSTALLATION. (ASME-Y14.5-2018 4.1(d)) -> Leaders terminating in empty space combined with leftover hole tolerances and hardware notes create confusion on the shop floor regarding whether features were accidentally omitted from the view. -> Delete the B-1 and B-2 flags/leaders from the Front View (retaining the summary in the Revision Table only), remove ALL HOLE AND SLOT SIZES ±0.15MM from Note 4, reconcile singular/plural wording, and verify if Note 3's hardware reference applies at the weldment level.\n- **Sheet 1, Title Block (Approval Sign-offs and Date), Zone G6-H8:** The CHECKED, MFG. APPROVAL, QUALITY APPROVAL, and DECLARED WEIGHT fields in the title block are blank despite MAJOR REVISION: B status, and the Title Block DATE remains 5/14/2025 (Rev A) instead of Rev B's 1/23/2026 release date. -> Releases an unapproved revision without engineering, manufacturing, or quality verification sign-offs and creates date-traceability discrepancies. -> Complete all required approval sign-off cells for Revision B and update the Title Block date (or label it ORIG. DATE) to align with the Revision Table.\n- **Sheet 1, Front View (373.1 Dimension), Zone D4:** Linear dimension 373.1 in the Front View (as well as 2 in the Bottom View) is oriented vertically to read from the right side of the sheet rather than horizontally. (ASME-Y14.5-2018 4.4.5) -> Does not follow ASME Y14.5-2018 unidirectional reading direction conventions, reducing visual consistency and readability. -> Rotate the 373.1 and 2 dimension numerals to read horizontally from the bottom of the drawing.\n\n### P3 (Suggestion)\n- **Sheet 1, General Note 4, Zone B1-C3:** General Note 4 duplicates the 3D model reference stated in Note 5 and uses inconsistent spacing and uppercase unit suffixes (±0.15MM, ±0.25MM, ± 2MM). -> Minor drafting clutter and non-standard SI unit formatting. -> Consolidate Notes 4 and 5 into a single dimensioning note and standardize tolerance formatting (e.g., ±0.25 mm with consistent spacing).\n- **Sheet 1, Title Block (SHEET Block), Zone H11-H12:** The title block lists SHEET: 1 without specifying the total number of sheets in the drawing package. -> Recipients cannot immediately confirm from the sheet block alone that the drawing set consists of only one sheet. -> Update the cell to read SHEET: 1 OF 1.",
+  "analyzedAt": "2026-12-16T06:40:01.218Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

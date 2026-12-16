@@ -1,0 +1,264 @@
+{
+  "drawingName": "1856612 - ASY, PRIVACY SHADE, LOUNGE SIDE LH (drw-OI000045741-00008825)",
+  "executive_summary": "This manufacturing design review identified 14 findings across the Privacy Shade assembly drawing (2 P0, 8 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or procurement. Critical P0 blockers include the complete absence of overall and feature-location dimensions (except an untoleranced 13mm corner radius) and the omission of a Bill of Materials and item balloons, leaving five component groups without part numbers or cut quantities. Major P1 issues involve a conflicting duplicate 'Qty 5' snap button callout with 5 leaders on the Front Face versus 4 on the Back Face, a bulk roll length on the pull tab webbing without cut length or attachment details, missing ASME Y14.5-2018 revision year and general tolerances, mixed imperial/metric formatting errors on the magnet callout, and missing Noso weld and magnet thermal/polarity specifications. Resolving these P0/P1 gaps alongside P2 drafting/approval omissions and P3 retail-catalog and thermo-welding cost drivers is required before release.",
+  "generalAssessment": "This manufacturing design review identified 14 findings across the Privacy Shade assembly drawing (2 P0, 8 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or procurement. Critical P0 blockers include the complete absence of overall and feature-location dimensions (except an untoleranced 13mm corner radius) and the omission of a Bill of Materials and item balloons, leaving five component groups without part numbers or cut quantities. Major P1 issues involve a conflicting duplicate 'Qty 5' snap button callout with 5 leaders on the Front Face versus 4 on the Back Face, a bulk roll length on the pull tab webbing without cut length or attachment details, missing ASME Y14.5-2018 revision year and general tolerances, mixed imperial/metric formatting errors on the magnet callout, and missing Noso weld and magnet thermal/polarity specifications. Resolving these P0/P1 gaps alongside P2 drafting/approval omissions and P3 retail-catalog and thermo-welding cost drivers is required before release.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front Face and Back Face Isometric Views",
+      "description": "The drawing omits all overall envelope dimensions (length, height, thickness) and all feature-location dimensions for the 5 snap button clips, 5 neodymium magnets, perimeter Velcro strips, vertical seam/panel divisions, and pull tab webbing. Only 'ALL CORNER RADIUS 13mm' is dimensioned while the title block states 'DO NOT SCALE'.",
+      "impact": "The assembly cannot be fabricated, cut, welded, or inspected without guessing or scaling geometry from the 2D sheet, directly causing dimensional nonconformance and mating failure on the vehicle lounge side.",
+      "recommendedFix": "Add orthographic views with complete overall, panel-width, Velcro-width/extent, pull-tab, snap-button, and magnet location dimensions (using basic dimensions and positional/profile controls for vehicle-mating interfaces), or formally reference a controlled 3D MBD CAD dataset.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Global (Missing Parts List & Balloons)",
+      "description": "No Bill of Materials (BOM) / Parts List table or item balloons are present on this assembly drawing. Five of the seven material/component groups (Main Body Fabric, Hook Velcro, Loop Velcro, Noso Thermo-Weld Layer, and Pull Tab Webbing) lack part numbers/EINs and per-assembly cut quantities.",
+      "impact": "Purchasing, kitting, and shop-floor assembly cannot verify required component quantities, part numbers, or cut lengths, creating high risk of incorrect material procurement and assembly errors.",
+      "recommendedFix": "Add a complete BOM / Parts List table (Item No., Qty, Part Number/EIN, Description, Material/Cut Length) and link every listed item to numbered balloons across the drawing views.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Back Face View, Top-Right Snap Button Callout, Zone C18-D20",
+      "description": "The exact same snap button callout ('SNAP BUTTON CLIP FOR FABRIC, STAINLESS STEEL, FEMALE / EIN 8556568 / Qty 5') appears on both the Front Face and Back Face views, and the Back Face callout shows only 4 leader lines instead of 5.",
+      "impact": "Duplicating 'Qty 5' on both sides without BOM balloons creates ambiguity as to whether 5 or 10 snap clips are required per assembly, and the missing 5th leader on the Back Face creates inspection confusion.",
+      "recommendedFix": "Consolidate the component into a single BOM line item (Qty 5) with numbered item balloons pointing to all 5 identical snap locations, and clearly cross-reference Front/Back view correspondence.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 75,
+        "xmin": 508,
+        "ymax": 485,
+        "xmax": 934
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Back Face View, Pull Tab Webbing Callout, Zone K7-L11",
+      "description": "The 'PULL TAB WEBBING' note specifies the bulk vendor roll ('25MM WIDE - 50M LENGTH') instead of the required cut length per assembly, lacks a part number/EIN, and omits the attachment method (e.g., stitch pattern or Noso thermo-weld), fold/loop geometry, and placement.",
+      "impact": "Operators could consume the wrong material length or use an unapproved attachment method, leading to pull-tab tear-out in service or incorrect BOM material consumption.",
+      "recommendedFix": "Assign an internal EIN/part number in the BOM with exact cut length (in mm), add loop fold-over dimensions, and specify the exact attachment process and pull-strength requirement.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 545,
+        "xmin": 307,
+        "ymax": 592,
+        "xmax": 470
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Tolerance Standard Cell, Zone Q17-R19",
+      "description": "The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation.",
+      "impact": "Omitting the revision year leaves drawing interpretation ambiguous across historical Y14.5 revisions or causes the drawing to default to ASME PDS-1.1-2013.",
+      "recommendedFix": "Update the title block cell or general notes to explicitly state 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 905,
+        "xmin": 701,
+        "ymax": 919,
+        "xmax": 785
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, General Tolerance / Standard Area, Zone Q17-R24",
+      "description": "The drawing contains no general tolerance block, no general profile note, and no direct tolerances on any callout (including 'ALL CORNER RADIUS 13mm' and the magnet dimensions).",
+      "impact": "Untoleranced features have no legal pass/fail inspection boundaries, preventing quality assurance from accepting or rejecting manufactured parts.",
+      "recommendedFix": "Add a general tolerance block or general profile/workmanship tolerance specification appropriate for soft-goods / thermo-welded fabric assemblies, and ensure every dimension is toleranced.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 904,
+        "xmin": 701,
+        "ymax": 920,
+        "xmax": 994
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Back Face View, Disc Magnet Callout, Zone M19-N24",
+      "description": "The magnet callout ('DISC NEODYME MAGNET, 0.125in THICK, 0.375\" DIAMETER') mixes imperial units onto a millimeter drawing without the mandatory uppercase 'IN' suffix, retains prohibited leading zeros on decimal-inch values less than 1 inch, and writes 'DIAMETER' after the value instead of preceding with 'Ø'.",
+      "impact": "Violates ASME Y14.5-2018 mixed-unit and symbol syntax rules and risks unit-conversion errors on metric shop floors.",
+      "recommendedFix": "Convert dimensions to metric (e.g., 'Ø9.53 X 3.18' or reference supplier spec) or format mixed inch values strictly per 4.2.4, 4.3.2(a), and 4.5.1 as 'Ø.375 IN X .125 IN THICK', correcting spelling to 'NEODYMIUM'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 728,
+        "xmin": 787,
+        "ymax": 781,
+        "xmax": 982
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Back Face View, Noso Magnet Securement Callout, Zone M9-N11",
+      "description": "The 'LAYER OF NOSO THERMO WELDED TO SECURE MAGNETS TO BOTTOM EDGE' note lacks patch/pocket dimensions, weld seam width, peel/retention criteria, and magnet polarity orientation or high-temperature grade (cabin interior temperatures can demagnetize standard NdFeB magnets).",
+      "impact": "Improper polarity will repel mating vehicle magnets, insufficient weld overlap can allow magnets to detach, and standard-grade neodymium may lose holding force under solar heat load.",
+      "recommendedFix": "Define Noso encapsulation patch dimensions, minimum weld seam width, magnet polarity direction (e.g., North/South face toward Back Face), and minimum magnet thermal grade (e.g., N42SH or >=120 deg C rating).",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 686,
+        "xmin": 357,
+        "ymax": 712,
+        "xmax": 464
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front Face View, Corner Radius Callout, Zone G12-G14",
+      "description": "The callout 'ALL CORNER RADIUS 13mm' omits the mandatory 'R' prefix directly preceding the value, omits a feature count, uses lowercase 'mm', and lacks a tolerance.",
+      "impact": "Non-standard radius syntax and lack of count/tolerance create inspection ambiguity across the outer perimeter corners.",
+      "recommendedFix": "Replace with standard syntax '4X R13 ±[tol]' (or reference a general profile tolerance) placed with a leader to a representative corner.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 365,
+        "xmin": 497,
+        "ymax": 380,
+        "xmax": 571
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Units Cell, Zone Q22-Q24",
+      "description": "The title block states 'ALL DIMENSIONS IN MM' rather than the mandatory explicit wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "impact": "Does not strictly satisfy ASME Y14.5-2018 4.2.3 unit identification wording, especially given the presence of mixed inch dimensions on the sheet.",
+      "recommendedFix": "Update the note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 905,
+        "xmin": 916,
+        "ymax": 919,
+        "xmax": 993
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Projection Symbol & Isometric Views, Zone Q22-R24",
+      "description": "The title block includes a Third-Angle Orthographic Projection symbol, yet the drawing contains only two isometric pictorial views (`SCALE: 1:2`) and no orthographic or cross-sectional views.",
+      "impact": "True-profile geometry and internal layer stackup (fabric, hook/loop Velcro overlap, Noso weld film, magnet pocket, and snap clip orientation) cannot be unambiguously visualized or dimensioned.",
+      "recommendedFix": "Add front, rear, and cross-sectional orthographic views showing true-profile dimensions and layered joint details alongside the isometric reference views.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 918,
+        "xmin": 916,
+        "ymax": 941,
+        "xmax": 993
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front Face and Back Face Views, Surface-Pointing Leaders, Zone C14-D16",
+      "description": "Leader lines pointing to interior surface areas ('FRONT FACE (INTERIOR) / MAIN BODY FABRIC', 'BACK FACE', 'ULTRA THIN VELCRO', 'LOOP VELCRO', and 'LAYER OF NOSO...') terminate in arrowheads within the surface outlines instead of dots.",
+      "impact": "Violates ASME Y14.5-2018 leader termination conventions, creating visual ambiguity between edge/seam callouts and surface callouts.",
+      "recommendedFix": "Change leader terminations that land inside a surface outline from arrowheads to solid dots per 4.4.4, reserving arrowheads strictly for edges and outlines.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 132,
+        "xmin": 569,
+        "ymax": 179,
+        "xmax": 658
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Approval and Weight Cells, Zone Q17-R20",
+      "description": "The 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' sign-off cells are completely blank on an 'INITIAL RELEASE' drawing, and 'DECLARED WEIGHT' shows an unresolved placeholder '[*]'.",
+      "impact": "Indicates an incomplete release review/sign-off record and missing mass property verification for vehicle weight tracking.",
+      "recommendedFix": "Populate all required engineering, manufacturing, and quality approval signatures/dates and replace '[*]' with the verified declared weight or 'N/A'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 920,
+        "xmin": 701,
+        "ymax": 988,
+        "xmax": 816
+      }
+    },
+    {
+      "id": "finding-p1-p3-14",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Back Face View, Noso Thermo-Welding & Hardware Callouts, Zone F21-G23",
+      "description": "The drawing mandates proprietary 'NOSO THERMO WELDING' without process/tooling parameters or alternative seam methods (e.g., industrial stitching), and references retail catalog part numbers (McMaster-Carr '95690A151', '5862K104') for production components.",
+      "impact": "Sourcing hardware via retail catalog numbers and specifying proprietary thermo-welding without seam/process tolerances inflates unit BOM cost and forces suppliers to build custom weld tooling or quote high risk margins.",
+      "recommendedFix": "Define generic engineering performance specs or volume-production OEM part numbers for the snaps and magnets, and evaluate whether stitched or heat-sealed seams can reduce custom thermo-weld tooling cost.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 344,
+        "xmin": 880,
+        "ymax": 380,
+        "xmax": 966
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1856612 - ASY, PRIVACY SHADE, LOUNGE SIDE LH (drw-OI000045741-00008825)\n\n**Verdict:** REVISE (14 findings)\n\n**Executive Assessment:** This manufacturing design review identified 14 findings across the Privacy Shade assembly drawing (2 P0, 8 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or procurement. Critical P0 blockers include the complete absence of overall and feature-location dimensions (except an untoleranced 13mm corner radius) and the omission of a Bill of Materials and item balloons, leaving five component groups without part numbers or cut quantities. Major P1 issues involve a conflicting duplicate 'Qty 5' snap button callout with 5 leaders on the Front Face versus 4 on the Back Face, a bulk roll length on the pull tab webbing without cut length or attachment details, missing ASME Y14.5-2018 revision year and general tolerances, mixed imperial/metric formatting errors on the magnet callout, and missing Noso weld and magnet thermal/polarity specifications. Resolving these P0/P1 gaps alongside P2 drafting/approval omissions and P3 retail-catalog and thermo-welding cost drivers is required before release.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Front Face and Back Face Isometric Views:** The drawing omits all overall envelope dimensions (length, height, thickness) and all feature-location dimensions for the 5 snap button clips, 5 neodymium magnets, perimeter Velcro strips, vertical seam/panel divisions, and pull tab webbing. Only 'ALL CORNER RADIUS 13mm' is dimensioned while the title block states 'DO NOT SCALE'. (ASME-Y14.5-2018 4.1(b)) -> The assembly cannot be fabricated, cut, welded, or inspected without guessing or scaling geometry from the 2D sheet, directly causing dimensional nonconformance and mating failure on the vehicle lounge side. -> Add orthographic views with complete overall, panel-width, Velcro-width/extent, pull-tab, snap-button, and magnet location dimensions (using basic dimensions and positional/profile controls for vehicle-mating interfaces), or formally reference a controlled 3D MBD CAD dataset.\n- **Sheet 1, Global (Missing Parts List & Balloons):** No Bill of Materials (BOM) / Parts List table or item balloons are present on this assembly drawing. Five of the seven material/component groups (Main Body Fabric, Hook Velcro, Loop Velcro, Noso Thermo-Weld Layer, and Pull Tab Webbing) lack part numbers/EINs and per-assembly cut quantities. -> Purchasing, kitting, and shop-floor assembly cannot verify required component quantities, part numbers, or cut lengths, creating high risk of incorrect material procurement and assembly errors. -> Add a complete BOM / Parts List table (Item No., Qty, Part Number/EIN, Description, Material/Cut Length) and link every listed item to numbered balloons across the drawing views.\n\n### P1 (Major)\n- **Back Face View, Top-Right Snap Button Callout, Zone C18-D20:** The exact same snap button callout ('SNAP BUTTON CLIP FOR FABRIC, STAINLESS STEEL, FEMALE / EIN 8556568 / Qty 5') appears on both the Front Face and Back Face views, and the Back Face callout shows only 4 leader lines instead of 5. -> Duplicating 'Qty 5' on both sides without BOM balloons creates ambiguity as to whether 5 or 10 snap clips are required per assembly, and the missing 5th leader on the Back Face creates inspection confusion. -> Consolidate the component into a single BOM line item (Qty 5) with numbered item balloons pointing to all 5 identical snap locations, and clearly cross-reference Front/Back view correspondence.\n- **Back Face View, Pull Tab Webbing Callout, Zone K7-L11:** The 'PULL TAB WEBBING' note specifies the bulk vendor roll ('25MM WIDE - 50M LENGTH') instead of the required cut length per assembly, lacks a part number/EIN, and omits the attachment method (e.g., stitch pattern or Noso thermo-weld), fold/loop geometry, and placement. -> Operators could consume the wrong material length or use an unapproved attachment method, leading to pull-tab tear-out in service or incorrect BOM material consumption. -> Assign an internal EIN/part number in the BOM with exact cut length (in mm), add loop fold-over dimensions, and specify the exact attachment process and pull-strength requirement.\n- **Title Block, Tolerance Standard Cell, Zone Q17-R19:** The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year designation. (ASME-Y14.5-2018 1.3) -> Omitting the revision year leaves drawing interpretation ambiguous across historical Y14.5 revisions or causes the drawing to default to ASME PDS-1.1-2013. -> Update the title block cell or general notes to explicitly state 'ASME Y14.5-2018'.\n- **Title Block, General Tolerance / Standard Area, Zone Q17-R24:** The drawing contains no general tolerance block, no general profile note, and no direct tolerances on any callout (including 'ALL CORNER RADIUS 13mm' and the magnet dimensions). (ASME-Y14.5-2018 4.1(a)) -> Untoleranced features have no legal pass/fail inspection boundaries, preventing quality assurance from accepting or rejecting manufactured parts. -> Add a general tolerance block or general profile/workmanship tolerance specification appropriate for soft-goods / thermo-welded fabric assemblies, and ensure every dimension is toleranced.\n- **Back Face View, Disc Magnet Callout, Zone M19-N24:** The magnet callout ('DISC NEODYME MAGNET, 0.125in THICK, 0.375\" DIAMETER') mixes imperial units onto a millimeter drawing without the mandatory uppercase 'IN' suffix, retains prohibited leading zeros on decimal-inch values less than 1 inch, and writes 'DIAMETER' after the value instead of preceding with 'Ø'. (ASME-Y14.5-2018 4.2.4) -> Violates ASME Y14.5-2018 mixed-unit and symbol syntax rules and risks unit-conversion errors on metric shop floors. -> Convert dimensions to metric (e.g., 'Ø9.53 X 3.18' or reference supplier spec) or format mixed inch values strictly per 4.2.4, 4.3.2(a), and 4.5.1 as 'Ø.375 IN X .125 IN THICK', correcting spelling to 'NEODYMIUM'.\n- **Back Face View, Noso Magnet Securement Callout, Zone M9-N11:** The 'LAYER OF NOSO THERMO WELDED TO SECURE MAGNETS TO BOTTOM EDGE' note lacks patch/pocket dimensions, weld seam width, peel/retention criteria, and magnet polarity orientation or high-temperature grade (cabin interior temperatures can demagnetize standard NdFeB magnets). -> Improper polarity will repel mating vehicle magnets, insufficient weld overlap can allow magnets to detach, and standard-grade neodymium may lose holding force under solar heat load. -> Define Noso encapsulation patch dimensions, minimum weld seam width, magnet polarity direction (e.g., North/South face toward Back Face), and minimum magnet thermal grade (e.g., N42SH or >=120 deg C rating).\n- **Front Face View, Corner Radius Callout, Zone G12-G14:** The callout 'ALL CORNER RADIUS 13mm' omits the mandatory 'R' prefix directly preceding the value, omits a feature count, uses lowercase 'mm', and lacks a tolerance. (ASME-Y14.5-2018 4.5.2) -> Non-standard radius syntax and lack of count/tolerance create inspection ambiguity across the outer perimeter corners. -> Replace with standard syntax '4X R13 ±[tol]' (or reference a general profile tolerance) placed with a leader to a representative corner.\n- **Title Block, Units Cell, Zone Q22-Q24:** The title block states 'ALL DIMENSIONS IN MM' rather than the mandatory explicit wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Does not strictly satisfy ASME Y14.5-2018 4.2.3 unit identification wording, especially given the presence of mixed inch dimensions on the sheet. -> Update the note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n\n### P2 (Minor / Clarity)\n- **Title Block, Projection Symbol & Isometric Views, Zone Q22-R24:** The title block includes a Third-Angle Orthographic Projection symbol, yet the drawing contains only two isometric pictorial views (`SCALE: 1:2`) and no orthographic or cross-sectional views. (ASME-Y14.5-2018 1.4.8) -> True-profile geometry and internal layer stackup (fabric, hook/loop Velcro overlap, Noso weld film, magnet pocket, and snap clip orientation) cannot be unambiguously visualized or dimensioned. -> Add front, rear, and cross-sectional orthographic views showing true-profile dimensions and layered joint details alongside the isometric reference views.\n- **Front Face and Back Face Views, Surface-Pointing Leaders, Zone C14-D16:** Leader lines pointing to interior surface areas ('FRONT FACE (INTERIOR) / MAIN BODY FABRIC', 'BACK FACE', 'ULTRA THIN VELCRO', 'LOOP VELCRO', and 'LAYER OF NOSO...') terminate in arrowheads within the surface outlines instead of dots. (ASME-Y14.5-2018 4.4.4) -> Violates ASME Y14.5-2018 leader termination conventions, creating visual ambiguity between edge/seam callouts and surface callouts. -> Change leader terminations that land inside a surface outline from arrowheads to solid dots per 4.4.4, reserving arrowheads strictly for edges and outlines.\n- **Title Block, Approval and Weight Cells, Zone Q17-R20:** The 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' sign-off cells are completely blank on an 'INITIAL RELEASE' drawing, and 'DECLARED WEIGHT' shows an unresolved placeholder '[*]'. -> Indicates an incomplete release review/sign-off record and missing mass property verification for vehicle weight tracking. -> Populate all required engineering, manufacturing, and quality approval signatures/dates and replace '[*]' with the verified declared weight or 'N/A'.\n\n### P3 (Suggestion)\n- **Back Face View, Noso Thermo-Welding & Hardware Callouts, Zone F21-G23:** [High Cost Impact] The drawing mandates proprietary 'NOSO THERMO WELDING' without process/tooling parameters or alternative seam methods (e.g., industrial stitching), and references retail catalog part numbers (McMaster-Carr '95690A151', '5862K104') for production components. -> Sourcing hardware via retail catalog numbers and specifying proprietary thermo-welding without seam/process tolerances inflates unit BOM cost and forces suppliers to build custom weld tooling or quote high risk margins. -> Define generic engineering performance specs or volume-production OEM part numbers for the snaps and magnets, and evaluate whether stitched or heat-sealed seams can reduce custom thermo-weld tooling cost.",
+  "analyzedAt": "2026-12-16T06:44:43.369Z",
+  "rulebookVersion": "ASME Y14.5-2018 (Assembly)",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": false,
+  "weldingStandard": null
+}

@@ -1,0 +1,337 @@
+{
+  "drawingName": "1413782 - EXTRUSIONS - ACTUATOR HOUSING - REAR LH (Rev B)",
+  "executive_summary": "Drawing 1413782 (EXTRUSIONS - ACTUATOR HOUSING - REAR LH, Rev B) is not ready for manufacturing release and requires major revision across 17 total findings (3 P0, 8 P1, 4 P2, and 2 P3). Three critical P0 blockers prevent fabrication and inspection: the extrusion cross-section and Detail B serrations are severely under-dimensioned with no 3D CAD dataset reference, the Profile of a Surface and Profile of a Line controls lack Basic defining dimensions, and post-extrusion machined cutouts, holes, and slots are missing essential locating dimensions and consistent projection between Top and Front views. Additionally, eight P1 compliance errors invalidate inspection—including plus/minus locating dimensions paired with Position FCFs, a diameter symbol applied to a noncircular slot, under-constrained Datum Reference Frames, an inaccessible Datum A controlled only by cross-sectional straightness ('0,6') without 3D flatness, a missing Ø symbol on the right 8 ±0.1 hole, missing general tolerances/finish specs, and an incomplete 'ASME Y14.5' standard citation—alongside four P2 drafting/title-block gaps and two P3 DFM items flagging high extrusion die/scrap cost on the 0.5 ±0.15 mm serrations and open-channel 159 ±0.5 mm span.",
+  "generalAssessment": "Drawing 1413782 (EXTRUSIONS - ACTUATOR HOUSING - REAR LH, Rev B) is not ready for manufacturing release and requires major revision across 17 total findings (3 P0, 8 P1, 4 P2, and 2 P3). Three critical P0 blockers prevent fabrication and inspection: the extrusion cross-section and Detail B serrations are severely under-dimensioned with no 3D CAD dataset reference, the Profile of a Surface and Profile of a Line controls lack Basic defining dimensions, and post-extrusion machined cutouts, holes, and slots are missing essential locating dimensions and consistent projection between Top and Front views. Additionally, eight P1 compliance errors invalidate inspection—including plus/minus locating dimensions paired with Position FCFs, a diameter symbol applied to a noncircular slot, under-constrained Datum Reference Frames, an inaccessible Datum A controlled only by cross-sectional straightness ('0,6') without 3D flatness, a missing Ø symbol on the right 8 ±0.1 hole, missing general tolerances/finish specs, and an incomplete 'ASME Y14.5' standard citation—alongside four P2 drafting/title-block gaps and two P3 DFM items flagging high extrusion die/scrap cost on the 0.5 ±0.15 mm serrations and open-channel 159 ±0.5 mm span.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1), Zones B11-F11",
+      "description": "The extrusion cross-section profile is severely under-dimensioned, and no authoritative 3D CAD dataset is referenced on the drawing. Only overall height (159 ±0.5), 2x 2.5 ±0.3, 2x 34 ±0.5, and 0.5 ±0.15 are defined; internal rib locations, rib thicknesses, channel depths, slot and pocket geometry, fillet radii, angled steps, and the pitch, angle, and spacing of the 9 serrated teeth in Detail B are completely omitted.",
+      "impact": "The aluminum extrusion die cannot be designed or fabricated, and incoming parts cannot be inspected without prohibited drawing scaling or engineering guesswork.",
+      "recommendedFix": "Add complete defining dimensions (preferably Basic dimensions paired with a Profile of a Surface tolerance) for all cross-sectional walls, ribs, radii, angles, and Detail B serrations, or explicitly reference a controlled 3D MBD CAD model dataset in the general notes.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 178,
+        "xmin": 785,
+        "ymax": 645,
+        "xmax": 974
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1), Zones C10-F12",
+      "description": "Profile of a Surface (1 | A | B | C) and Profile of a Line (2 | A | B | C) Feature Control Frames are applied without any Basic dimensions defining the true profile and without an authoritative 3D CAD model citation.",
+      "impact": "Both profile tolerance zones are mathematically undefined, making CMM or optical comparator inspection impossible.",
+      "recommendedFix": "Define the true profile of all surfaces governed by the Profile FCFs using Basic dimensions on Section A-A or cite an authoritative 3D CAD model per ASME Y14.5-2018 11.2.",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 220,
+        "xmin": 810,
+        "ymax": 620,
+        "xmax": 974
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Top View (1:4) and Front View, Zones A3-F9",
+      "description": "Post-extrusion machined features lack critical locating and sizing dimensions: the left-end cutout (152.5 ±1, Max R10) in the Top View has no cut depth/width dimension and no corresponding visible or hidden edge at 152.5 mm in the Front View; the Ø8 ±0.1 hole (Datum B) has no vertical (Y) or aligned horizontal (X) locating dimension (85.54 ±1 terminates at a dashed semicircle center rather than the hole); and the right-end 8 ±0.1 hole (Datum C) and 8 ±0.25 slot lack horizontal (X) locating dimensions and slot length.",
+      "impact": "CNC machining of the cutout, locating holes, and end slot cannot proceed without halting production for engineering clarification, and the Top/Front views contradict each other at the 152.5 mm step.",
+      "recommendedFix": "Add the missing cutout depth and project the 152.5 mm step edge into the Front View, add Basic X and Y locating dimensions from the Datum Reference Frame for both Ø8 holes and the 8 ±0.25 slot, and specify the slot length.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 92,
+        "xmin": 244,
+        "ymax": 625,
+        "xmax": 735
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zones C3-E10",
+      "description": "Positional tolerance FCFs (Ø0.6 M | A on the left Ø8 ±0.1 hole, Ø1 M | A | B on the right 8 ±0.1 hole, and Ø1 M | A | B | C on the 8 ±0.25 slot) are paired with direct plus/minus locating dimensions (85.54 ±1, 30 ±0.5) rather than Basic dimensions, violating ASME Y14.5-2018 10.2 and Mandatory Appendix I-2.",
+      "impact": "Plus/minus location tolerances on regular features of size have no defined meaning alongside Positional tolerancing, creating conflicting tolerance zones and potential assembly interference.",
+      "recommendedFix": "Convert all locating dimensions for the holes and slot (including 85.54 ±1 and 30 ±0.5) to enclosed Basic dimensions referenced from the governing datum features.",
+      "asmeCitation": "ASME-Y14.5-2018 10.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 432,
+        "xmin": 185,
+        "ymax": 570,
+        "xmax": 780
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zones D9-E10",
+      "description": "The Positional Feature Control Frame (Ø1 M | A | B | C) applied to the noncircular 8 ±0.25 slot erroneously includes a diameter symbol (Ø) preceding the tolerance value.",
+      "impact": "A cylindrical tolerance zone is invalid for a planar-width slot and renders inspection of the slot center plane ambiguous.",
+      "recommendedFix": "Remove the Ø symbol from the slot Position FCF so it reads | ⌖ | 1 Ⓜ | A | B | C |, and ensure the leader clearly indicates the controlled width direction.",
+      "asmeCitation": "ASME-Y14.5-2018 6.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 432,
+        "xmin": 673,
+        "ymax": 570,
+        "xmax": 780
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zones C3-F9",
+      "description": "Multiple FCFs use under-constrained or redundant Datum Reference Frames: | ⌖ | Ø0.6 M | A | on Datum B references only planar Datum A (leaving X/Y position unconstrained); | ⌖ | Ø1 M | A | B | on Datum C references only plane A and hole axis B (leaving angular clocking around B unconstrained); and | ⊥ | 2 | A | B | on the left end face references Datum B, which is parallel to A's normal and constrains zero rotational DOFs beyond A (while 2 mm perpendicularity exceeds the 1146 ±1 total length tolerance).",
+      "impact": "Features cannot be uniquely located or clocked during inspection, and the 2 mm perpendicularity tolerance allows the left end face to violate the overall part length limits.",
+      "recommendedFix": "Establish a complete 3-2-1 Datum Reference Frame (e.g., primary back/base plane A, secondary long flange edge B, tertiary end face or hole C), remove redundant Datum B from the perpendicularity callout, and tighten end-face perpendicularity well below ±1 mm (e.g., 0.5 mm).",
+      "asmeCitation": "ASME-Y14.5-2018 7.16",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 285,
+        "xmin": 163,
+        "ymax": 670,
+        "xmax": 770
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1), Zones C10-C11",
+      "description": "Primary Datum A is attached to a narrow internal pocket wall segment (poor accessibility per 7.8) and controlled only by cross-sectional straightness (| ⏤ | 0,6 |) under the note 'tolerances apply at any cross section', leaving 3D flatness across the 1146 mm extrusion length uncontrolled. Additionally, the tolerance value uses a comma ('0,6') instead of an ASME decimal point ('0.6').",
+      "impact": "Bow or twist along the 1146 mm AA 6063-T6 extrusion will cause severe rocking of Datum A on its simulator, invalidating all downstream | A | B | C | inspections.",
+      "recommendedFix": "Relocate Datum A to the continuous accessible outer back/base face, replace cross-sectional straightness with a Flatness control (e.g., | ⏥ | 0.6 | or per-unit flatness) governing the full 1146 mm length, and replace '0,6' with '0.6'.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 270,
+        "xmin": 820,
+        "ymax": 348,
+        "xmax": 888
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zone E9",
+      "description": "The right-end locating hole callout reads '8 ±0.1' without the mandatory diameter symbol (Ø) preceding the value.",
+      "impact": "Omitting Ø violates ASME Y14.5-2018 4.5.1 and creates ambiguity as to whether the feature is cylindrical or a rectangular width.",
+      "recommendedFix": "Update the hole callout to 'Ø8 ±0.1' with no space between Ø and 8.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.1",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 555,
+        "xmin": 688,
+        "ymax": 670,
+        "xmax": 770
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block / General Notes, Zones G5-H12",
+      "description": "The drawing omits a general linear and angular tolerance block/note, as well as surface finish, edge-break/deburr, and coating/anodize notes (and whether dimensions apply before or after coating per 5.4.1).",
+      "impact": "Unannotated edges, machined bores, angles, and surface finishes have no enforceable acceptance criteria, risking sharp burrs, galvanic corrosion, or out-of-spec fit after anodizing.",
+      "recommendedFix": "Add a general tolerance note (or general All-Over Profile FCF), specify surface roughness and edge-break/deburring requirements, and state any anodize/coating specification with pre- or post-finish dimensional applicability.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 810,
+        "xmin": 404,
+        "ymax": 978,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone H5-H8",
+      "description": "The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation.",
+      "impact": "Per ASME Y14.5-2018 1.5, failing to cite a complete standard designation causes the drawing to default to ASME PDS-1.1-2013 rather than ASME Y14.5-2018.",
+      "recommendedFix": "Update the title block entry to 'TOLERANCE STANDARD: ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 810,
+        "xmin": 404,
+        "ymax": 835,
+        "xmax": 624
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1), Zones A10-F12",
+      "description": "The boundaries between | ⌓ | 1 | A | B | C | (top flange) and | ⌒ | 2 | A | B | C | (lower-right corner) are undefined (missing extremity labels and Between '↔' symbols), and applying a 3D Profile of a Surface (⌓) together with the note 'tolerances apply at any cross section' while also retaining directly toleranced dimensions (159 ±0.5, 2x 34 ±0.5, 2x 2.5 ±0.3) creates conflicting interpretations.",
+      "impact": "Inspectors cannot determine the exact extent of each profile zone or whether the 2D cross-sectional note, direct ± size tolerances, or 3D surface profile governs.",
+      "recommendedFix": "Add labeled extremity points with '↔' Between symbols to bound each profile segment, clarify or remove the conflicting 'tolerances apply at any cross section' note, and convert profile-controlled dimensions to Basic.",
+      "asmeCitation": "ASME-Y14.5-2018 11.3.1.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 112,
+        "xmin": 810,
+        "ymax": 620,
+        "xmax": 974
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Top View (1:4), Zone A4",
+      "description": "The cutout corner fillet is formatted as 'Max R10' instead of 'R10 MAX'.",
+      "impact": "Non-standard symbol order violates ASME Y14.5-2018 4.5.2 and 5.5 formatting conventions.",
+      "recommendedFix": "Change 'Max R10' to 'R10 MAX' with uppercase 'MAX' placed after the dimension value.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 92,
+        "xmin": 244,
+        "ymax": 215,
+        "xmax": 355
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1) and Detail B, Zones B11, E8, E11",
+      "description": "Repetitive feature multipliers use lowercase 'x' ('2x 2.5 ±0.3', '2x 34 ±0.5', '9x B (5:1)') instead of uppercase 'X', and it is unclear which two walls/flanges on Section A-A are governed by '2x 2.5 ±0.3' and '2x 34 ±0.5'.",
+      "impact": "Violates 4.6.5 syntax and leaves ambiguity over which symmetric or opposing extrusion walls share the 2.5 mm and 34 mm dimensions.",
+      "recommendedFix": "Change lowercase 'x' to uppercase 'X' (e.g., '2X 2.5 ±0.3', '2X 34 ±0.5', '9X') and clearly indicate or individually dimension both features intended by each 2X callout.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 176,
+        "xmin": 828,
+        "ymax": 612,
+        "xmax": 875
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Section A-A (1:1) and Detail B, Zones E8-E12",
+      "description": "The letter 'B' is reused for both Datum Feature B (left Ø8 ±0.1 hole) and Detail View B ('9x B (5:1)').",
+      "impact": "Duplicate letter assignments between datums and detail views increase the risk of misreading callouts during fabrication and inspection.",
+      "recommendedFix": "Rename Detail View B to an unused letter (e.g., Detail D) that does not collide with Datums A, B, or C.",
+      "asmeCitation": "ASME-Y14.5-2018 7.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 480,
+        "xmin": 585,
+        "ymax": 758,
+        "xmax": 965
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Revision Block and Title Block, Zones A8-A12, H5-H9",
+      "description": "Revision A.1 omits date and initials and uses informal text ('geometry got wider'), the note 'tolerances apply at any cross section' is lowercase, DECLARED WEIGHT shows placeholder '[*]', and all DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL sign-off cells are blank.",
+      "impact": "Lack of formal engineering/manufacturing approvals, placeholder weight, and informal revision text prevent controlled production release.",
+      "recommendedFix": "Complete all revision dates, initials, formal ECO descriptions, declared weight, and engineering/manufacturing/quality sign-offs, and convert notes to ALL UPPERCASE.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 20,
+        "xmin": 404,
+        "ymax": 960,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Detail 9x B (5:1) and Section A-A (1:1), Zones E8-F8, D11",
+      "description": "Detail 9x B (5:1) calls out a tight 0.5 ±0.15 mm tolerance on nine miniature serrated extrusion features, and Section A-A holds 159 ±0.5 mm across an open-channel 2.5 mm thin-wall AA 6063-T6 extrusion over a 1146 mm length.",
+      "impact": "High manufacturing cost driver: holding ±0.15 mm on 0.5 mm serrated ribs accelerates aluminum extrusion die wear and risks incomplete die fill or secondary broaching/machining; holding ±0.5 mm across an open-channel 159 mm span exceeds standard commercial extrusion gap/flatness tolerances, increasing die qualification iterations and scrap.",
+      "recommendedFix": "Review whether the 9 serrated ribs are functional or purely cosmetic/grip features and relax tolerances to standard Aluminum Association extrusion limits (e.g., ±0.25–0.30 mm on small serrations and ±1.0 mm across the open channel, or add temporary/permanent stiffening ribs if tight channel width is essential).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 480,
+        "xmin": 585,
+        "ymax": 758,
+        "xmax": 965
+      }
+    },
+    {
+      "id": "finding-p1-p3-17",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Front View, Zone D3",
+      "description": "Dimension '85.54 ±1' mixes two-decimal nominal precision (0.01 mm) with a coarse ±1 mm bilateral tolerance.",
+      "impact": "False nominal precision can mislead shop personnel regarding actual functional tolerance intent or indicate an inadvertently relaxed tolerance on an actuator housing locating feature.",
+      "recommendedFix": "Verify design intent and either round the nominal value (e.g., 85.5) to match a coarse tolerance or tighten the tolerance if two-decimal accuracy is functionally required.",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 452,
+        "xmin": 185,
+        "ymax": 480,
+        "xmax": 285
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1413782 - EXTRUSIONS - ACTUATOR HOUSING - REAR LH (Rev B)\n\n**Verdict:** REVISE (17 findings)\n\n**Executive Assessment:** Drawing 1413782 (EXTRUSIONS - ACTUATOR HOUSING - REAR LH, Rev B) is not ready for manufacturing release and requires major revision across 17 total findings (3 P0, 8 P1, 4 P2, and 2 P3). Three critical P0 blockers prevent fabrication and inspection: the extrusion cross-section and Detail B serrations are severely under-dimensioned with no 3D CAD dataset reference, the Profile of a Surface and Profile of a Line controls lack Basic defining dimensions, and post-extrusion machined cutouts, holes, and slots are missing essential locating dimensions and consistent projection between Top and Front views. Additionally, eight P1 compliance errors invalidate inspection—including plus/minus locating dimensions paired with Position FCFs, a diameter symbol applied to a noncircular slot, under-constrained Datum Reference Frames, an inaccessible Datum A controlled only by cross-sectional straightness ('0,6') without 3D flatness, a missing Ø symbol on the right 8 ±0.1 hole, missing general tolerances/finish specs, and an incomplete 'ASME Y14.5' standard citation—alongside four P2 drafting/title-block gaps and two P3 DFM items flagging high extrusion die/scrap cost on the 0.5 ±0.15 mm serrations and open-channel 159 ±0.5 mm span.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Section A-A (1:1), Zones B11-F11:** The extrusion cross-section profile is severely under-dimensioned, and no authoritative 3D CAD dataset is referenced on the drawing. Only overall height (159 ±0.5), 2x 2.5 ±0.3, 2x 34 ±0.5, and 0.5 ±0.15 are defined; internal rib locations, rib thicknesses, channel depths, slot and pocket geometry, fillet radii, angled steps, and the pitch, angle, and spacing of the 9 serrated teeth in Detail B are completely omitted. (ASME-Y14.5-2018 4.1(b)) -> The aluminum extrusion die cannot be designed or fabricated, and incoming parts cannot be inspected without prohibited drawing scaling or engineering guesswork. -> Add complete defining dimensions (preferably Basic dimensions paired with a Profile of a Surface tolerance) for all cross-sectional walls, ribs, radii, angles, and Detail B serrations, or explicitly reference a controlled 3D MBD CAD model dataset in the general notes.\n- **Section A-A (1:1), Zones C10-F12:** Profile of a Surface (1 | A | B | C) and Profile of a Line (2 | A | B | C) Feature Control Frames are applied without any Basic dimensions defining the true profile and without an authoritative 3D CAD model citation. (ASME-Y14.5-2018 11.2) -> Both profile tolerance zones are mathematically undefined, making CMM or optical comparator inspection impossible. -> Define the true profile of all surfaces governed by the Profile FCFs using Basic dimensions on Section A-A or cite an authoritative 3D CAD model per ASME Y14.5-2018 11.2.\n- **Top View (1:4) and Front View, Zones A3-F9:** Post-extrusion machined features lack critical locating and sizing dimensions: the left-end cutout (152.5 ±1, Max R10) in the Top View has no cut depth/width dimension and no corresponding visible or hidden edge at 152.5 mm in the Front View; the Ø8 ±0.1 hole (Datum B) has no vertical (Y) or aligned horizontal (X) locating dimension (85.54 ±1 terminates at a dashed semicircle center rather than the hole); and the right-end 8 ±0.1 hole (Datum C) and 8 ±0.25 slot lack horizontal (X) locating dimensions and slot length. (ASME-Y14.5-2018 4.1(b)) -> CNC machining of the cutout, locating holes, and end slot cannot proceed without halting production for engineering clarification, and the Top/Front views contradict each other at the 152.5 mm step. -> Add the missing cutout depth and project the 152.5 mm step edge into the Front View, add Basic X and Y locating dimensions from the Datum Reference Frame for both Ø8 holes and the 8 ±0.25 slot, and specify the slot length.\n\n### P1 (Major)\n- **Front View, Zones C3-E10:** Positional tolerance FCFs (Ø0.6 M | A on the left Ø8 ±0.1 hole, Ø1 M | A | B on the right 8 ±0.1 hole, and Ø1 M | A | B | C on the 8 ±0.25 slot) are paired with direct plus/minus locating dimensions (85.54 ±1, 30 ±0.5) rather than Basic dimensions, violating ASME Y14.5-2018 10.2 and Mandatory Appendix I-2. (ASME-Y14.5-2018 10.2) -> Plus/minus location tolerances on regular features of size have no defined meaning alongside Positional tolerancing, creating conflicting tolerance zones and potential assembly interference. -> Convert all locating dimensions for the holes and slot (including 85.54 ±1 and 30 ±0.5) to enclosed Basic dimensions referenced from the governing datum features.\n- **Front View, Zones D9-E10:** The Positional Feature Control Frame (Ø1 M | A | B | C) applied to the noncircular 8 ±0.25 slot erroneously includes a diameter symbol (Ø) preceding the tolerance value. (ASME-Y14.5-2018 6.6) -> A cylindrical tolerance zone is invalid for a planar-width slot and renders inspection of the slot center plane ambiguous. -> Remove the Ø symbol from the slot Position FCF so it reads | ⌖ | 1 Ⓜ | A | B | C |, and ensure the leader clearly indicates the controlled width direction.\n- **Front View, Zones C3-F9:** Multiple FCFs use under-constrained or redundant Datum Reference Frames: | ⌖ | Ø0.6 M | A | on Datum B references only planar Datum A (leaving X/Y position unconstrained); | ⌖ | Ø1 M | A | B | on Datum C references only plane A and hole axis B (leaving angular clocking around B unconstrained); and | ⊥ | 2 | A | B | on the left end face references Datum B, which is parallel to A's normal and constrains zero rotational DOFs beyond A (while 2 mm perpendicularity exceeds the 1146 ±1 total length tolerance). (ASME-Y14.5-2018 7.16) -> Features cannot be uniquely located or clocked during inspection, and the 2 mm perpendicularity tolerance allows the left end face to violate the overall part length limits. -> Establish a complete 3-2-1 Datum Reference Frame (e.g., primary back/base plane A, secondary long flange edge B, tertiary end face or hole C), remove redundant Datum B from the perpendicularity callout, and tighten end-face perpendicularity well below ±1 mm (e.g., 0.5 mm).\n- **Section A-A (1:1), Zones C10-C11:** Primary Datum A is attached to a narrow internal pocket wall segment (poor accessibility per 7.8) and controlled only by cross-sectional straightness (| ⏤ | 0,6 |) under the note 'tolerances apply at any cross section', leaving 3D flatness across the 1146 mm extrusion length uncontrolled. Additionally, the tolerance value uses a comma ('0,6') instead of an ASME decimal point ('0.6'). (ASME-Y14.5-2018 7.9) -> Bow or twist along the 1146 mm AA 6063-T6 extrusion will cause severe rocking of Datum A on its simulator, invalidating all downstream | A | B | C | inspections. -> Relocate Datum A to the continuous accessible outer back/base face, replace cross-sectional straightness with a Flatness control (e.g., | ⏥ | 0.6 | or per-unit flatness) governing the full 1146 mm length, and replace '0,6' with '0.6'.\n- **Front View, Zone E9:** The right-end locating hole callout reads '8 ±0.1' without the mandatory diameter symbol (Ø) preceding the value. (ASME-Y14.5-2018 4.5.1) -> Omitting Ø violates ASME Y14.5-2018 4.5.1 and creates ambiguity as to whether the feature is cylindrical or a rectangular width. -> Update the hole callout to 'Ø8 ±0.1' with no space between Ø and 8.\n- **Title Block / General Notes, Zones G5-H12:** The drawing omits a general linear and angular tolerance block/note, as well as surface finish, edge-break/deburr, and coating/anodize notes (and whether dimensions apply before or after coating per 5.4.1). (ASME-Y14.5-2018 4.1(a)) -> Unannotated edges, machined bores, angles, and surface finishes have no enforceable acceptance criteria, risking sharp burrs, galvanic corrosion, or out-of-spec fit after anodizing. -> Add a general tolerance note (or general All-Over Profile FCF), specify surface roughness and edge-break/deburring requirements, and state any anodize/coating specification with pre- or post-finish dimensional applicability.\n- **Title Block, Zone H5-H8:** The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation. (ASME-Y14.5-2018 1.3) -> Per ASME Y14.5-2018 1.5, failing to cite a complete standard designation causes the drawing to default to ASME PDS-1.1-2013 rather than ASME Y14.5-2018. -> Update the title block entry to 'TOLERANCE STANDARD: ASME Y14.5-2018'.\n- **Section A-A (1:1), Zones A10-F12:** The boundaries between | ⌓ | 1 | A | B | C | (top flange) and | ⌒ | 2 | A | B | C | (lower-right corner) are undefined (missing extremity labels and Between '↔' symbols), and applying a 3D Profile of a Surface (⌓) together with the note 'tolerances apply at any cross section' while also retaining directly toleranced dimensions (159 ±0.5, 2x 34 ±0.5, 2x 2.5 ±0.3) creates conflicting interpretations. (ASME-Y14.5-2018 11.3.1.4) -> Inspectors cannot determine the exact extent of each profile zone or whether the 2D cross-sectional note, direct ± size tolerances, or 3D surface profile governs. -> Add labeled extremity points with '↔' Between symbols to bound each profile segment, clarify or remove the conflicting 'tolerances apply at any cross section' note, and convert profile-controlled dimensions to Basic.\n\n### P2 (Minor / Clarity)\n- **Top View (1:4), Zone A4:** The cutout corner fillet is formatted as 'Max R10' instead of 'R10 MAX'. (ASME-Y14.5-2018 4.5.2) -> Non-standard symbol order violates ASME Y14.5-2018 4.5.2 and 5.5 formatting conventions. -> Change 'Max R10' to 'R10 MAX' with uppercase 'MAX' placed after the dimension value.\n- **Section A-A (1:1) and Detail B, Zones B11, E8, E11:** Repetitive feature multipliers use lowercase 'x' ('2x 2.5 ±0.3', '2x 34 ±0.5', '9x B (5:1)') instead of uppercase 'X', and it is unclear which two walls/flanges on Section A-A are governed by '2x 2.5 ±0.3' and '2x 34 ±0.5'. (ASME-Y14.5-2018 4.6.5) -> Violates 4.6.5 syntax and leaves ambiguity over which symmetric or opposing extrusion walls share the 2.5 mm and 34 mm dimensions. -> Change lowercase 'x' to uppercase 'X' (e.g., '2X 2.5 ±0.3', '2X 34 ±0.5', '9X') and clearly indicate or individually dimension both features intended by each 2X callout.\n- **Section A-A (1:1) and Detail B, Zones E8-E12:** The letter 'B' is reused for both Datum Feature B (left Ø8 ±0.1 hole) and Detail View B ('9x B (5:1)'). (ASME-Y14.5-2018 7.8) -> Duplicate letter assignments between datums and detail views increase the risk of misreading callouts during fabrication and inspection. -> Rename Detail View B to an unused letter (e.g., Detail D) that does not collide with Datums A, B, or C.\n- **Revision Block and Title Block, Zones A8-A12, H5-H9:** Revision A.1 omits date and initials and uses informal text ('geometry got wider'), the note 'tolerances apply at any cross section' is lowercase, DECLARED WEIGHT shows placeholder '[*]', and all DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL sign-off cells are blank. (ASME-Y14.5-2018 1.4.5) -> Lack of formal engineering/manufacturing approvals, placeholder weight, and informal revision text prevent controlled production release. -> Complete all revision dates, initials, formal ECO descriptions, declared weight, and engineering/manufacturing/quality sign-offs, and convert notes to ALL UPPERCASE.\n\n### P3 (Suggestion)\n- **Detail 9x B (5:1) and Section A-A (1:1), Zones E8-F8, D11:** [High Cost Impact] Detail 9x B (5:1) calls out a tight 0.5 ±0.15 mm tolerance on nine miniature serrated extrusion features, and Section A-A holds 159 ±0.5 mm across an open-channel 2.5 mm thin-wall AA 6063-T6 extrusion over a 1146 mm length. -> High manufacturing cost driver: holding ±0.15 mm on 0.5 mm serrated ribs accelerates aluminum extrusion die wear and risks incomplete die fill or secondary broaching/machining; holding ±0.5 mm across an open-channel 159 mm span exceeds standard commercial extrusion gap/flatness tolerances, increasing die qualification iterations and scrap. -> Review whether the 9 serrated ribs are functional or purely cosmetic/grip features and relax tolerances to standard Aluminum Association extrusion limits (e.g., ±0.25–0.30 mm on small serrations and ±1.0 mm across the open channel, or add temporary/permanent stiffening ribs if tight channel width is essential).\n- **Front View, Zone D3:** Dimension '85.54 ±1' mixes two-decimal nominal precision (0.01 mm) with a coarse ±1 mm bilateral tolerance. -> False nominal precision can mislead shop personnel regarding actual functional tolerance intent or indicate an inadvertently relaxed tolerance on an actuator housing locating feature. -> Verify design intent and either round the nominal value (e.g., 85.5) to match a coarse tolerance or tighten the tolerance if two-decimal accuracy is functionally required.",
+  "analyzedAt": "2026-12-16T04:48:10.722Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

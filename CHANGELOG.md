@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased] - 2026-12-01
+
+### Added
+
+- **Self-Hosting Production Package for External Users**
+  - Added multi-stage Node 22 Alpine `Dockerfile` (non-root `node` user, built-in `/api/health` `HEALTHCHECK`), `.dockerignore`, `docker-compose.yml`, and comprehensive deployment guide (`SELF_HOSTING.md` + updated `.env.example` and `README.md`) for deploying on VPS, Cloud Run, Railway, Render, or Fly.io.
+  - Hardened `server.ts` for external traffic with configurable `GEMINI_MODEL`, per-IP sliding-window rate limiting (`AUDIT_RATE_LIMIT_MAX`, `AUDIT_RATE_LIMIT_WINDOW_MS`), server-wide concurrency capping (`MAX_CONCURRENT_AUDITS`), reverse-proxy support (`TRUST_PROXY`), strict optional CORS origin allowlist (`ALLOWED_ORIGINS`), security response headers, production asset cache headers, and graceful `SIGTERM`/`SIGINT` shutdown.
+  - Added optional server-side **Workspace Access Passcode** gate (`APP_ACCESS_CODE`) via `GET /api/auth/status`, `POST /api/auth/verify` (constant-time comparison + brute-force throttling), HMAC-signed Bearer token verification on `POST /api/audit`, and matching `WorkspaceAccessGate` UI (`src/components/WorkspaceAccessGate.tsx`, with tokens held strictly in React memory).
+  - Made Google Drive / Firebase integration cleanly optional and configurable for self-hosted deployments (`VITE_ENABLE_GOOGLE_DRIVE=false`, `VITE_DEFAULT_DRIVE_FOLDER_ID`, `VITE_DEFAULT_DRIVE_FOLDER_NAME`, and `VITE_FIREBASE_*` overrides in `src/services/googleAuth.ts` and `src/App.tsx`).
+  - Exported reusable `createAuditReportPdfDocument()` helper from `src/utils/exportAuditPdf.ts` so both browser downloads and automated batch report exports share the exact same A4 PDF layout.
+
+---
+
 ## [Unreleased] - 2026-11-26
 
 ### Added

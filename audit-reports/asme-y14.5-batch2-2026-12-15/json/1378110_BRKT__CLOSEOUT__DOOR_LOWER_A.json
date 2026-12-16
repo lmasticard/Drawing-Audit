@@ -1,0 +1,305 @@
+{
+  "drawingName": "1378110 - BRKT, CLOSEOUT, DOOR LOWER (Rev A)",
+  "executive_summary": "This formal manufacturing design review of drawing 1378110 (Rev A) identified 16 actionable findings comprising 2 P0 critical blockers, 9 P1 major issues, 4 P2 minor clarity issues, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily because the | A | B | C | Datum Reference Frame uses parallel planar Datums A and B and leaves Y-axis translation completely unconstrained, while Note 2 omits the governing 3D CAD dataset file name and revision despite omitting bend radii and stepped tab dimensions from the 2D views. Major P1 risks include a 1.29 mm datum origin mismatch on the 2X Ø4.50 holes, missing datum form/orientation controls, unresolved Title Block material/weight placeholders, incomplete finish and gage specifications, widespread metric trailing-zero and double-dimensioning errors, and two high-cost sheet-metal tolerancing drivers (RFS Ø0.1 hole position across a bend and a blanket 0.2 general profile tolerance).",
+  "generalAssessment": "This formal manufacturing design review of drawing 1378110 (Rev A) identified 16 actionable findings comprising 2 P0 critical blockers, 9 P1 major issues, 4 P2 minor clarity issues, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily because the | A | B | C | Datum Reference Frame uses parallel planar Datums A and B and leaves Y-axis translation completely unconstrained, while Note 2 omits the governing 3D CAD dataset file name and revision despite omitting bend radii and stepped tab dimensions from the 2D views. Major P1 risks include a 1.29 mm datum origin mismatch on the 2X Ø4.50 holes, missing datum form/orientation controls, unresolved Title Block material/weight placeholders, incomplete finish and gage specifications, widespread metric trailing-zero and double-dimensioning errors, and two high-cost sheet-metal tolerancing drivers (RFS Ø0.1 hole position across a bend and a blanket 0.2 general profile tolerance).",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View & General Notes (Note 4), Zones C4-C5",
+      "description": "Redundant parallel Datum B and under-constrained Datum Reference Frame | A | B | C |. Primary Datum A (top planar surface of the horizontal flange) constrains Z-translation and Rx/Ry rotations (3 DOFs), while secondary Datum B (bottom planar surface of the same flange) is parallel to A and constrains zero additional DOFs. Tertiary Datum C (right vertical edge of the 15.00 mm leg) constrains X-translation and Rz rotation (2 DOFs), leaving Y-translation along the 27.30 mm flange length completely unconstrained.",
+      "impact": "The unspecified profile tolerance of 0.2 relative to | A | B | C | in Note 4 cannot locate features along the Y-axis (27.30 mm, 24.98 mm, 9.00 mm, and 6.80 mm dimensions), rendering CMM alignment, functional gaging, and dimensional inspection mathematically indeterminate.",
+      "recommendedFix": "Replace Datum B with a functional planar datum perpendicular to both A and C (such as the outer back face of the vertical leg) to establish a valid 3-2-1 Datum Reference Frame constraining all 6 DOFs.",
+      "asmeCitation": "ASME-Y14.5-2018 7.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 290,
+        "xmin": 372,
+        "ymax": 362,
+        "xmax": 608
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "General Notes (Note 2), Zone C6-C8",
+      "description": "Note 2 states 'ALL NOMINAL PART GEOMETRY IS DEFINED IN 3D MODEL UNLESS OTHERWISE SPECIFIED' without identifying the authoritative CAD model file name, part number, or revision. At the same time, critical 2D geometry—including sheet-metal bend radii, the downward stepped tab height/length at the right end of the 27.30 mm flange, and the lateral offset between the 12.00/13.80 mm flange width and the 15.00 mm vertical leg—is omitted from the orthographic views.",
+      "impact": "Fabrication and inspection cannot verify which CAD dataset revision governs or manufacture the omitted bend radii and stepped tab geometry from the 2D drawing without risking unverified assumptions or scrap.",
+      "recommendedFix": "Explicitly cite the authoritative 3D CAD dataset file name and revision level in Note 2, and add explicit defining dimensions on the 2D views for the bend radii, right-end tab geometry, and lateral symmetry/offset.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 474,
+        "xmin": 632,
+        "ymax": 516,
+        "xmax": 915
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Left View, Zone D2-D3",
+      "description": "Datum mismatch between the basic locating dimensions and the Positional Feature Control Frame on the 2X Ø 4.50 ±0.10 holes. The basic vertical dimensions 21.75 and 36.75 originate from the top surface of the horizontal flange (Datum A), whereas the Position FCF references | B | C | (where Datum B is the underside of the flange, offset by 1.29 mm).",
+      "impact": "Evaluating the 21.75 and 36.75 hole locations from Datum B rather than Datum A introduces a systematic 1.29 mm (stock thickness) discrepancy, causing mislocated mounting holes on the door closeout assembly or false inspection rejections.",
+      "recommendedFix": "Reference Datum A in the Position FCF (along with a perpendicular vertical-face datum and Datum C) so the datum reference frame aligns directly with the 21.75 and 36.75 basic dimension origin surface.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 526,
+        "xmin": 216,
+        "ymax": 586,
+        "xmax": 313
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Left View, Zone D2-D3",
+      "description": "Overly tight RFS positional tolerance (⌖ Ø0.1 | B | C) applied to 2X Ø 4.50 ±0.10 holes across a 90-degree sheet-metal bend on 1.29 mm (16 GA) 6061-T4 aluminum without a Maximum Material Condition (Ⓜ) modifier.",
+      "impact": "Holding Ø0.1 mm (±0.05 mm radial) true position at RFS across a press-brake bend relative to an opposite flange face and sheared edge exceeds standard sheet-metal punching/laser and forming capability, forcing secondary CNC fixtured drilling/reaming and significantly increasing piece price.",
+      "recommendedFix": "Add the MMC modifier (Ⓜ) to the positional tolerance for fastener clearance holes and relax the tolerance to standard sheet-metal forming capability (e.g., Ø0.4Ⓜ or Ø0.5Ⓜ) consistent with mating assembly stackup.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 526,
+        "xmin": 216,
+        "ymax": 586,
+        "xmax": 313
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes (Note 4), Zone D6-D7",
+      "description": "Blanket unspecified Profile of a Surface tolerance of 0.2 (±0.10 mm) applied to all formed, sheared, and bent sheet-metal surfaces (⌓ 0.2 | A | B | C) on 16 GA 6061-T4 aluminum.",
+      "impact": "A ±0.10 mm global profile envelope on bent flange lengths (27.30 mm and 45.00 mm) and sheared edges is tighter than standard press-brake and stamping tolerances, driving costly precision dies, secondary CNC trimming, and elevated inspection/scrap costs.",
+      "recommendedFix": "Relax the general unspecified sheet-metal profile tolerance to standard forming capability (e.g., ⌓ 0.5 or 0.8) and apply tighter local profile or orientation tolerances only to functionally critical mating features.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 615,
+        "xmin": 632,
+        "ymax": 668,
+        "xmax": 740
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View & Left View, Zones B2-C5",
+      "description": "Datum features A, B, and C lack explicit form and orientation controls. Primary Datum A has no Flatness tolerance (relying on Note 4's self-referential profile leaves an implicit half-zone restriction per 11.4.3.1), and secondary/tertiary Datums B and C lack explicit orientation controls relative to higher-precedence datums.",
+      "impact": "Uncontrolled datum form and perpendicularity allow rocking or angular misalignment on datum simulators, producing non-repeatable CMM setups and uncertain true geometric counterpart boundaries.",
+      "recommendedFix": "Apply an explicit Flatness tolerance to primary Datum A and explicit Orientation (Perpendicularity/Parallelism) controls to the secondary and tertiary datum features relative to higher-precedence datums.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 290,
+        "xmin": 372,
+        "ymax": 362,
+        "xmax": 608
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone E2-E3",
+      "description": "The Title Block lists 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory revision year designation '-2018'.",
+      "impact": "Omitting the exact standard year violates ASME Y14.5-2018 1.3 and leaves drawing interpretation ambiguous across prior Y14.5 editions or defaults to ASME PDS-1.1-2013 per 1.5.",
+      "recommendedFix": "Update the Title Block tolerance standard cell to explicitly state 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 696,
+        "xmin": 181,
+        "ymax": 726,
+        "xmax": 382
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zones E2-F5",
+      "description": "Unresolved CAD/PDM template placeholders appear in the Title Block ('MATERIAL: [Core Material.Title]' and 'DECLARED WEIGHT: [*]'), and the CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields are blank despite Revision A being marked 'INITIAL RELEASE'.",
+      "impact": "Unresolved property tokens indicate an incomplete template export that conflicts with Note 1 material callouts, while missing sign-offs prevent formal release control and procurement accountability.",
+      "recommendedFix": "Populate the Title Block MATERIAL field to match Note 1 (6061-T4 AL), enter the declared weight (0.003 kg), and complete all required engineering, manufacturing, and quality approval signatures prior to release.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 777,
+        "xmin": 181,
+        "ymax": 904,
+        "xmax": 576
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes (Note 1), Zone C6-C8",
+      "description": "Note 1 specifies '16 GAUGE 6061-T4 AL' without stating the linear thickness before the gage number (4.1(i)), cites 'LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT' without a document number, finish code, or revision, and omits whether dimensional limits apply BEFORE or AFTER finish/coating (5.4.1).",
+      "impact": "Suppliers lack an actionable finish specification for quoting and processing, and finish/coating buildup inside the Ø4.50 ±0.10 holes or on 1.29 mm stock can cause post-finish dimensional rejection.",
+      "recommendedFix": "Specify material thickness as '1.29 (16 GAUGE) 6061-T4 AL', cite the exact finish specification number, revision, and finish code, and add 'DIMENSIONAL LIMITS APPLY AFTER FINISH' (or BEFORE, per design intent).",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 378,
+        "xmin": 632,
+        "ymax": 464,
+        "xmax": 950
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top View, Front View, and Left View",
+      "description": "Multiple whole-number and fractional millimeter dimensions contain prohibited trailing zeros, including whole numbers '12.00' (2X), '9.00', '45.00', '15.00', and '2X R 3.00' (violating 4.3.1(b)), as well as fractional values '6.80', '13.80', '27.30', '2X 7.50', and '4.50 ±0.10' (violating 4.3.1(c)).",
+      "impact": "Non-compliant trailing zeros on millimeter drawings violate ASME Y14.5-2018 formatting rules and imply unintended shop-floor decimal precision.",
+      "recommendedFix": "Remove all decimal points from whole-number millimeter dimensions and strip trailing zeros from fractional millimeter dimensions (e.g., 12, 9, 45, 15, R3, 6.8, 13.8, 27.3, 7.5, Ø4.5 ±0.1).",
+      "asmeCitation": "ASME-Y14.5-2018 4.3.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top View, Zones A3-B6",
+      "description": "Redundant double dimensioning in the Top View: the width of the narrowed horizontal flange section is dimensioned twice as '12.00' on both the left and right ends of the same continuous parallel edges.",
+      "impact": "Duplicate basic dimensions clutter the view and violate ASME Y14.5-2018 4.1(c), creating risk of conflicting revisions if one value is later updated.",
+      "recommendedFix": "Delete one of the duplicate '12.00' width dimensions and relocate the remaining single '12' basic dimension outside the part outline.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 78,
+        "xmin": 374,
+        "ymax": 158,
+        "xmax": 601
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Left View, Zone D2-D3",
+      "description": "Improper spacing between prefix symbols and numeric values in '2X Ø 4.50 ±0.10' and '2X R 3.00'. ASME Y14.5-2018 requires zero space between Ø or R and the dimension numeral.",
+      "impact": "Non-standard symbol spacing violates ASME Y14.5-2018 syntax and can interfere with automated drawing parsing or MBD character recognition.",
+      "recommendedFix": "Remove the spaces after the diameter and radius symbols so the callouts read '2X Ø4.5 ±0.1' and '2X R3'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.1",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 526,
+        "xmin": 216,
+        "ymax": 686,
+        "xmax": 313
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Top View, Front View, and Left View",
+      "description": "Vertical dimensions ('36.75', '21.75', '45.00', '12.00', '13.80') are oriented vertically (aligned reading from the right) instead of horizontally (unidirectional reading from the bottom per 4.4.5.2), and both '12.00' dimensions are placed inside the Top View part outline (4.4.8).",
+      "impact": "Reduces legibility and mixes ISO aligned-dimensioning conventions into an ASME Y14.5 drawing.",
+      "recommendedFix": "Reorient all dimension numerals horizontally to read from the bottom of the sheet and move the '12' basic dimension outside the Top View outline.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Top View, Zone B5",
+      "description": "The '135°' basic angle callout in the Top View uses a leader pointing to a corner without extension lines or an angular dimension arc showing which edges form the angle, and lacks a leg length/step dimension. Additionally, the horizontal centerline (℄) in the Top View is truncated on the right side rather than spanning the full part.",
+      "impact": "Creates ambiguity in measuring the 135° transition between the 12.00 mm and 13.80 mm widths and leaves lateral centerline symmetry unclear.",
+      "recommendedFix": "Dimension the 135° angle with proper extension lines and an angular dimension arc (plus step/leg length as required), and extend the centerline continuously through the full Top View.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 100,
+        "xmin": 520,
+        "ymax": 234,
+        "xmax": 577
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Zone E7-E8",
+      "description": "The Title Block states 'ALL DIMENSIONS IN MM' instead of the mandatory explicit unit note wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' required by ASME Y14.5-2018 4.2.3.",
+      "impact": "Minor standard compliance gap that leaves no 'unless otherwise specified' qualifier if commercial inch hardware or gage callouts are referenced.",
+      "recommendedFix": "Update the unit designation in the Title Block or General Notes to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 696,
+        "xmin": 814,
+        "ymax": 726,
+        "xmax": 982
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "General Notes (Note 3), Zone D6-D8",
+      "description": "Note 3 directs 'REMOVE ALL BURRS AND SHARP EDGES' without specifying a maximum allowable edge-break or radius limit, and without bounding sharp-corner rounding under the Note 4 general profile tolerance.",
+      "impact": "Unbounded manual deburring on thin 1.29 mm aluminum edges—especially along Datum C—can remove excessive edge material and cause profile or datum inspection disputes.",
+      "recommendedFix": "Specify a bounded edge-break requirement such as 'REMOVE ALL BURRS AND BREAK SHARP EDGES 0.1-0.3' (or 'R0.2 MAX').",
+      "asmeCitation": "ASME-Y14.5-2018 11.3",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 568,
+        "xmin": 632,
+        "ymax": 588,
+        "xmax": 852
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1378110 - BRKT, CLOSEOUT, DOOR LOWER (Rev A)\n\n**Verdict:** REVISE (16 findings)\n\n**Executive Assessment:** This formal manufacturing design review of drawing 1378110 (Rev A) identified 16 actionable findings comprising 2 P0 critical blockers, 9 P1 major issues, 4 P2 minor clarity issues, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily because the | A | B | C | Datum Reference Frame uses parallel planar Datums A and B and leaves Y-axis translation completely unconstrained, while Note 2 omits the governing 3D CAD dataset file name and revision despite omitting bend radii and stepped tab dimensions from the 2D views. Major P1 risks include a 1.29 mm datum origin mismatch on the 2X Ø4.50 holes, missing datum form/orientation controls, unresolved Title Block material/weight placeholders, incomplete finish and gage specifications, widespread metric trailing-zero and double-dimensioning errors, and two high-cost sheet-metal tolerancing drivers (RFS Ø0.1 hole position across a bend and a blanket 0.2 general profile tolerance).\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Front View & General Notes (Note 4), Zones C4-C5:** Redundant parallel Datum B and under-constrained Datum Reference Frame | A | B | C |. Primary Datum A (top planar surface of the horizontal flange) constrains Z-translation and Rx/Ry rotations (3 DOFs), while secondary Datum B (bottom planar surface of the same flange) is parallel to A and constrains zero additional DOFs. Tertiary Datum C (right vertical edge of the 15.00 mm leg) constrains X-translation and Rz rotation (2 DOFs), leaving Y-translation along the 27.30 mm flange length completely unconstrained. (ASME-Y14.5-2018 7.3) -> The unspecified profile tolerance of 0.2 relative to | A | B | C | in Note 4 cannot locate features along the Y-axis (27.30 mm, 24.98 mm, 9.00 mm, and 6.80 mm dimensions), rendering CMM alignment, functional gaging, and dimensional inspection mathematically indeterminate. -> Replace Datum B with a functional planar datum perpendicular to both A and C (such as the outer back face of the vertical leg) to establish a valid 3-2-1 Datum Reference Frame constraining all 6 DOFs.\n- **General Notes (Note 2), Zone C6-C8:** Note 2 states 'ALL NOMINAL PART GEOMETRY IS DEFINED IN 3D MODEL UNLESS OTHERWISE SPECIFIED' without identifying the authoritative CAD model file name, part number, or revision. At the same time, critical 2D geometry—including sheet-metal bend radii, the downward stepped tab height/length at the right end of the 27.30 mm flange, and the lateral offset between the 12.00/13.80 mm flange width and the 15.00 mm vertical leg—is omitted from the orthographic views. (ASME-Y14.5-2018 4.1(b)) -> Fabrication and inspection cannot verify which CAD dataset revision governs or manufacture the omitted bend radii and stepped tab geometry from the 2D drawing without risking unverified assumptions or scrap. -> Explicitly cite the authoritative 3D CAD dataset file name and revision level in Note 2, and add explicit defining dimensions on the 2D views for the bend radii, right-end tab geometry, and lateral symmetry/offset.\n\n### P1 (Major)\n- **Left View, Zone D2-D3:** Datum mismatch between the basic locating dimensions and the Positional Feature Control Frame on the 2X Ø 4.50 ±0.10 holes. The basic vertical dimensions 21.75 and 36.75 originate from the top surface of the horizontal flange (Datum A), whereas the Position FCF references | B | C | (where Datum B is the underside of the flange, offset by 1.29 mm). (ASME-Y14.5-2018 4.6) -> Evaluating the 21.75 and 36.75 hole locations from Datum B rather than Datum A introduces a systematic 1.29 mm (stock thickness) discrepancy, causing mislocated mounting holes on the door closeout assembly or false inspection rejections. -> Reference Datum A in the Position FCF (along with a perpendicular vertical-face datum and Datum C) so the datum reference frame aligns directly with the 21.75 and 36.75 basic dimension origin surface.\n- **Left View, Zone D2-D3:** [High Cost Impact] Overly tight RFS positional tolerance (⌖ Ø0.1 | B | C) applied to 2X Ø 4.50 ±0.10 holes across a 90-degree sheet-metal bend on 1.29 mm (16 GA) 6061-T4 aluminum without a Maximum Material Condition (Ⓜ) modifier. -> Holding Ø0.1 mm (±0.05 mm radial) true position at RFS across a press-brake bend relative to an opposite flange face and sheared edge exceeds standard sheet-metal punching/laser and forming capability, forcing secondary CNC fixtured drilling/reaming and significantly increasing piece price. -> Add the MMC modifier (Ⓜ) to the positional tolerance for fastener clearance holes and relax the tolerance to standard sheet-metal forming capability (e.g., Ø0.4Ⓜ or Ø0.5Ⓜ) consistent with mating assembly stackup.\n- **General Notes (Note 4), Zone D6-D7:** [High Cost Impact] Blanket unspecified Profile of a Surface tolerance of 0.2 (±0.10 mm) applied to all formed, sheared, and bent sheet-metal surfaces (⌓ 0.2 | A | B | C) on 16 GA 6061-T4 aluminum. -> A ±0.10 mm global profile envelope on bent flange lengths (27.30 mm and 45.00 mm) and sheared edges is tighter than standard press-brake and stamping tolerances, driving costly precision dies, secondary CNC trimming, and elevated inspection/scrap costs. -> Relax the general unspecified sheet-metal profile tolerance to standard forming capability (e.g., ⌓ 0.5 or 0.8) and apply tighter local profile or orientation tolerances only to functionally critical mating features.\n- **Front View & Left View, Zones B2-C5:** Datum features A, B, and C lack explicit form and orientation controls. Primary Datum A has no Flatness tolerance (relying on Note 4's self-referential profile leaves an implicit half-zone restriction per 11.4.3.1), and secondary/tertiary Datums B and C lack explicit orientation controls relative to higher-precedence datums. (ASME-Y14.5-2018 7.9) -> Uncontrolled datum form and perpendicularity allow rocking or angular misalignment on datum simulators, producing non-repeatable CMM setups and uncertain true geometric counterpart boundaries. -> Apply an explicit Flatness tolerance to primary Datum A and explicit Orientation (Perpendicularity/Parallelism) controls to the secondary and tertiary datum features relative to higher-precedence datums.\n- **Title Block, Zone E2-E3:** The Title Block lists 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory revision year designation '-2018'. (ASME-Y14.5-2018 1.3) -> Omitting the exact standard year violates ASME Y14.5-2018 1.3 and leaves drawing interpretation ambiguous across prior Y14.5 editions or defaults to ASME PDS-1.1-2013 per 1.5. -> Update the Title Block tolerance standard cell to explicitly state 'ASME Y14.5-2018'.\n- **Title Block, Zones E2-F5:** Unresolved CAD/PDM template placeholders appear in the Title Block ('MATERIAL: [Core Material.Title]' and 'DECLARED WEIGHT: [*]'), and the CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields are blank despite Revision A being marked 'INITIAL RELEASE'. -> Unresolved property tokens indicate an incomplete template export that conflicts with Note 1 material callouts, while missing sign-offs prevent formal release control and procurement accountability. -> Populate the Title Block MATERIAL field to match Note 1 (6061-T4 AL), enter the declared weight (0.003 kg), and complete all required engineering, manufacturing, and quality approval signatures prior to release.\n- **General Notes (Note 1), Zone C6-C8:** Note 1 specifies '16 GAUGE 6061-T4 AL' without stating the linear thickness before the gage number (4.1(i)), cites 'LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT' without a document number, finish code, or revision, and omits whether dimensional limits apply BEFORE or AFTER finish/coating (5.4.1). (ASME-Y14.5-2018 5.4) -> Suppliers lack an actionable finish specification for quoting and processing, and finish/coating buildup inside the Ø4.50 ±0.10 holes or on 1.29 mm stock can cause post-finish dimensional rejection. -> Specify material thickness as '1.29 (16 GAUGE) 6061-T4 AL', cite the exact finish specification number, revision, and finish code, and add 'DIMENSIONAL LIMITS APPLY AFTER FINISH' (or BEFORE, per design intent).\n- **Top View, Front View, and Left View:** Multiple whole-number and fractional millimeter dimensions contain prohibited trailing zeros, including whole numbers '12.00' (2X), '9.00', '45.00', '15.00', and '2X R 3.00' (violating 4.3.1(b)), as well as fractional values '6.80', '13.80', '27.30', '2X 7.50', and '4.50 ±0.10' (violating 4.3.1(c)). (ASME-Y14.5-2018 4.3.1(b)) -> Non-compliant trailing zeros on millimeter drawings violate ASME Y14.5-2018 formatting rules and imply unintended shop-floor decimal precision. -> Remove all decimal points from whole-number millimeter dimensions and strip trailing zeros from fractional millimeter dimensions (e.g., 12, 9, 45, 15, R3, 6.8, 13.8, 27.3, 7.5, Ø4.5 ±0.1).\n- **Top View, Zones A3-B6:** Redundant double dimensioning in the Top View: the width of the narrowed horizontal flange section is dimensioned twice as '12.00' on both the left and right ends of the same continuous parallel edges. (ASME-Y14.5-2018 4.1(c)) -> Duplicate basic dimensions clutter the view and violate ASME Y14.5-2018 4.1(c), creating risk of conflicting revisions if one value is later updated. -> Delete one of the duplicate '12.00' width dimensions and relocate the remaining single '12' basic dimension outside the part outline.\n\n### P2 (Minor / Clarity)\n- **Left View, Zone D2-D3:** Improper spacing between prefix symbols and numeric values in '2X Ø 4.50 ±0.10' and '2X R 3.00'. ASME Y14.5-2018 requires zero space between Ø or R and the dimension numeral. (ASME-Y14.5-2018 4.5.1) -> Non-standard symbol spacing violates ASME Y14.5-2018 syntax and can interfere with automated drawing parsing or MBD character recognition. -> Remove the spaces after the diameter and radius symbols so the callouts read '2X Ø4.5 ±0.1' and '2X R3'.\n- **Top View, Front View, and Left View:** Vertical dimensions ('36.75', '21.75', '45.00', '12.00', '13.80') are oriented vertically (aligned reading from the right) instead of horizontally (unidirectional reading from the bottom per 4.4.5.2), and both '12.00' dimensions are placed inside the Top View part outline (4.4.8). (ASME-Y14.5-2018 4.4.5) -> Reduces legibility and mixes ISO aligned-dimensioning conventions into an ASME Y14.5 drawing. -> Reorient all dimension numerals horizontally to read from the bottom of the sheet and move the '12' basic dimension outside the Top View outline.\n- **Top View, Zone B5:** The '135°' basic angle callout in the Top View uses a leader pointing to a corner without extension lines or an angular dimension arc showing which edges form the angle, and lacks a leg length/step dimension. Additionally, the horizontal centerline (℄) in the Top View is truncated on the right side rather than spanning the full part. (ASME-Y14.5-2018 4.1(d)) -> Creates ambiguity in measuring the 135° transition between the 12.00 mm and 13.80 mm widths and leaves lateral centerline symmetry unclear. -> Dimension the 135° angle with proper extension lines and an angular dimension arc (plus step/leg length as required), and extend the centerline continuously through the full Top View.\n- **Title Block, Zone E7-E8:** The Title Block states 'ALL DIMENSIONS IN MM' instead of the mandatory explicit unit note wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' required by ASME Y14.5-2018 4.2.3. (ASME-Y14.5-2018 4.2.3) -> Minor standard compliance gap that leaves no 'unless otherwise specified' qualifier if commercial inch hardware or gage callouts are referenced. -> Update the unit designation in the Title Block or General Notes to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n\n### P3 (Suggestion)\n- **General Notes (Note 3), Zone D6-D8:** Note 3 directs 'REMOVE ALL BURRS AND SHARP EDGES' without specifying a maximum allowable edge-break or radius limit, and without bounding sharp-corner rounding under the Note 4 general profile tolerance. (ASME-Y14.5-2018 11.3) -> Unbounded manual deburring on thin 1.29 mm aluminum edges—especially along Datum C—can remove excessive edge material and cause profile or datum inspection disputes. -> Specify a bounded edge-break requirement such as 'REMOVE ALL BURRS AND BREAK SHARP EDGES 0.1-0.3' (or 'R0.2 MAX').",
+  "analyzedAt": "2026-12-16T04:47:59.588Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

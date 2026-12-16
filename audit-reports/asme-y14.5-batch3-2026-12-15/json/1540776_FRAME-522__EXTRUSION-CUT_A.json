@@ -1,0 +1,388 @@
+{
+  "drawingName": "1540776 - FRAME-522, EXTRUSION-CUT",
+  "executive_summary": "This manufacturing design review of drawing 1540776 (FRAME-522, EXTRUSION-CUT) identified 20 total findings (3 P0 blockers, 11 P1 major issues, 5 P2 clarity/DFM issues, and 1 P3 suggestion) that prevent immediate shop-floor release. Critical blockers include the complete absence of a general tolerance block or Profile FCFs for Basic cut lengths and cross-section dimensions, unlocated and unspecified 2X M3 THREADED holes in the Middle View, and geometric conflicts between the top 2X 45° × 30 miter callout and the overall 1088/1027.72/1078.15 dimensions. Major GD&T and cost-impact issues include an under-constrained and parallel Datum A/B scheme with a duplicate Datum A and sharp-corner Datum C, omitted Projected Tolerance Zones (Ⓟ) and thread specs on M3/M4 holes, missing before/after powder-coat applicability for the 75-150 µm coating, and tight R0.35 extrusion radii with miter-referenced fixturing that drive unnecessary tooling and machining cost.",
+  "generalAssessment": "This manufacturing design review of drawing 1540776 (FRAME-522, EXTRUSION-CUT) identified 20 total findings (3 P0 blockers, 11 P1 major issues, 5 P2 clarity/DFM issues, and 1 P3 suggestion) that prevent immediate shop-floor release. Critical blockers include the complete absence of a general tolerance block or Profile FCFs for Basic cut lengths and cross-section dimensions, unlocated and unspecified 2X M3 THREADED holes in the Middle View, and geometric conflicts between the top 2X 45° × 30 miter callout and the overall 1088/1027.72/1078.15 dimensions. Major GD&T and cost-impact issues include an under-constrained and parallel Datum A/B scheme with a duplicate Datum A and sharp-corner Datum C, omitted Projected Tolerance Zones (Ⓟ) and thread specs on M3/M4 holes, missing before/after powder-coat applicability for the 75-150 µm coating, and tight R0.35 extrusion radii with miter-referenced fixturing that drive unnecessary tooling and machining cost.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Global (All Views, Title Block, and General Note 5)",
+      "description": "Almost all dimensions on the drawing—including extrusion profile dimensions in Section B-B, overall cut lengths (1088, 1027.72, 1078.15), miter cut dimensions (30.96, 19.46, 15.75), and hole/countersink sizes (Ø4.4, Ø8.4, 90°)—are enclosed in Basic dimension rectangles or left untoleranced, with no general tolerance block and no governing Profile of a Surface or Position Feature Control Frame. Note 5 invokes GB/T14846-2014 only for profile tolerances, leaving post-extrusion machined lengths, angled cuts, and hole sizes without defined tolerances.",
+      "impact": "Without a general tolerance block or governing ASME Y14.5 Profile FCFs paired with Basic dimensions, fabrication and QC have no legal upper or lower limits for cut lengths, miter geometry, or hole sizes, blocking production release and inspection.",
+      "recommendedFix": "Add a general tolerance block (or a general Profile of a Surface FCF such as ALL OVER per 11.2.3) covering all machined Basic dimensions, apply explicit size tolerances to Ø4.4, Ø8.4, and 90°, and clarify that GB/T 14846-2014 applies solely to raw as-extruded cross-sectional tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Middle View, Zone G5-G6 (2X M3 THREADED)",
+      "description": "The 2X M3 THREADED callout pointing to the lower section of the Middle View lacks any locating dimensions, lacks a Position Feature Control Frame, and omits thread pitch, tolerance class, and thread depth or THRU designation.",
+      "impact": "Machinists cannot determine the physical location, thread pitch, fit class, or tapping depth of these two M3 holes, making the feature impossible to fabricate.",
+      "recommendedFix": "Add complete Basic locating dimensions and a Position FCF for the 2X M3 holes, and specify full thread data (e.g., 2X M3x0.5-6H with explicit depth or THRU).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 785,
+        "xmin": 345,
+        "ymax": 835,
+        "xmax": 465
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Middle View Top Miter, Zone A5 (2X 45° × 30)",
+      "description": "The top miter callout 2X 45° × 30 conflicts geometrically with the rest of the drawing: across the 20 mm profile thickness shown in Section B-B, subtracting 1027.72 and the bottom 30.96 drop from 1088 leaves a 29.32 mm drop at the top (~55.7 degrees, not 45 degrees), and 2X improperly implies identical cuts at both ends despite the bottom end being separately dimensioned as 30.96, 19.46, and 15.75. Note-style 45° chamfer syntax is also invalid for non-perpendicular miter cuts.",
+      "impact": "Conflicting nominal cut geometry prevents accurate CNC saw/milling programming and will cause scrapped frames or assembly interference at mitered corners.",
+      "recommendedFix": "Remove the conflicting 2X 45° × 30 callout, verify the true top miter angle and leg lengths against 3D model 1540776, and dimension the top cut directly using Basic linear and angular dimensions consistent with 1088, 1027.72, and 1078.15.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 48,
+        "xmin": 335,
+        "ymax": 72,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zone C3 and Zone H3 (4X M3 THREADED, 2X M4 THREADED)",
+      "description": "The 4X M3 THREADED and 2X M4 THREADED callouts in the Left View (as well as 2X M4 THREADED in View A) omit thread pitch, internal thread tolerance class, and thread depth or THRU notation.",
+      "impact": "Leaves thread pitch (coarse vs. fine), thread fit class (e.g., 6H), and tap depth/breakthrough undefined, creating assembly and fastener engagement risks.",
+      "recommendedFix": "Fully specify every threaded hole callout with standard metric designation, pitch, tolerance class, and depth/THRU (e.g., 4X M3x0.5-6H THRU or explicit minimum full-thread depth).",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.10",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 358,
+        "xmin": 172,
+        "ymax": 398,
+        "xmax": 250
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section B-B (3:1), Zones A6 and C9 (Datums A and B)",
+      "description": "In Section B-B, Datum A is placed on the top horizontal planar surface and Datum B is placed on the parallel bottom horizontal planar surface separated by Basic 20. Additionally, neither Datum A, B, nor C has any form (flatness), orientation, or location tolerance specified.",
+      "impact": "Referencing parallel planes A and B as primary and secondary datums fails to constrain orthogonal translational/rotational DOFs, and omitting datum form/orientation controls prevents calculation of true geometric counterpart boundaries.",
+      "recommendedFix": "Reassign Datum B to a planar surface perpendicular to Datum A (such as the vertical back wall of the 33.39 width), apply flatness to primary Datum A, and apply perpendicularity and size tolerances to secondary Datum B relative to A.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 95,
+        "xmin": 442,
+        "ymax": 338,
+        "xmax": 708
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zone H2 (Duplicate Datum A)",
+      "description": "Datum Feature Symbol A is attached a second time on the left vertical edge in the Left View (the 20 mm side face), conflicting with Datum A on the top 33.39 mm horizontal surface in Section B-B.",
+      "impact": "Duplicate Datum A symbols on seemingly orthogonal faces create severe setup and CMM alignment ambiguity.",
+      "recommendedFix": "Remove the duplicate Datum A symbol from Zone H2 (or relocate it only if both views unequivocally reference the exact same planar surface with clear view projection).",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.2.1",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 900,
+        "xmin": 125,
+        "ymax": 938,
+        "xmax": 150
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Middle View, Zone A4 (Datum C)",
+      "description": "Datum Feature Symbol C is attached to the sharp top corner/edge of the mitered cut in the Middle View rather than a flat, stable, discernible planar feature.",
+      "impact": "A sharp mitered tip cannot reliably seat against a physical datum simulator or be probed repeatably on a CMM, causing inspection inconsistency.",
+      "recommendedFix": "Relocate Datum C to a stable, functional flat surface or squared end feature (or define a Datum Target point/line on a robust face) with perpendicularity controlled relative to Datums A and B.",
+      "asmeCitation": "ASME-Y14.5-2018 7.8",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 100,
+        "xmin": 308,
+        "ymax": 140,
+        "xmax": 332
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, View A (1:2), Zone F8 (2X M4 THREADED FCF) and Left View Position FCFs",
+      "description": "The Position FCF in View A (| Position | Ø0.2 | A | B |) references only parallel Datums A and B without a tertiary length datum C to locate 33.5 and 78.5, and the three Position FCFs in the Left View (| Position | Ø0.2 | B | C |) reference only two datums without a primary datum on the hole-entry face or orthogonal side wall.",
+      "impact": "All hole patterns are under-constrained relative to their Basic locating dimensions, leaving orientation and translation along one or more axes legally undefined.",
+      "recommendedFix": "Update all Position FCFs in the Left View and View A to reference a complete, mutually perpendicular 3-datum DRF (| A | B | C |) matching the origin planes of all Basic locating dimensions.",
+      "asmeCitation": "ASME-Y14.5-2018 10.2.1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 590,
+        "xmin": 485,
+        "ymax": 636,
+        "xmax": 566
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone G7-G8 (TOLERANCE STANDARD)",
+      "description": "The Title Block states TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory revision designation ASME Y14.5-2018.",
+      "impact": "Omission of the 2018 revision year creates legal ambiguity regarding which edition's defaults apply and defaults to ASME PDS-1.1-2013 if interpreted strictly without explicit standard year.",
+      "recommendedFix": "Change the Title Block standard designation to ASME Y14.5-2018 (or add the note INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018).",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 403,
+        "ymax": 838,
+        "xmax": 665
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Middle View Top, Zone A5 (| Angularity | 0.2 | A |)",
+      "description": "The Angularity FCF | ∠ | 0.2 | A | governs the top miter cut, but the associated 45° angle in 2X 45° × 30 is not enclosed in a Basic dimension rectangle.",
+      "impact": "Angularity requires a Basic nominal angle to orient its parallel-plane tolerance zone; a non-basic angle renders the Angularity control invalid.",
+      "recommendedFix": "Enclose the verified nominal miter angle in a Basic dimension rectangle (e.g., [45°] or corrected true angle) measured from Datum A (or appropriate datum plane).",
+      "asmeCitation": "ASME-Y14.5-2018 9.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 70,
+        "xmin": 345,
+        "ymax": 96,
+        "xmax": 400
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View Zone H3, Zone C3, and View A Zone F8 (Threaded Hole Position FCFs)",
+      "description": "None of the Position Feature Control Frames for the threaded holes (4X M3 THREADED, 2X M4 THREADED in Left View, and 2X M4 THREADED in View A) specify the mandatory Projected Tolerance Zone (Ⓟ) modifier and minimum projection height.",
+      "impact": "Without a projected tolerance zone, angular tilt of tapped threads within the wall thickness can cause mating screws to bind or interfere with attached components.",
+      "recommendedFix": "Add Ⓟ followed by the maximum mating part thickness (e.g., | ⌖ | Ø0.2 Ⓟ <height> | A | B | C |) to every threaded hole Position FCF.",
+      "asmeCitation": "ASME-Y14.5-2018 10.4.1",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 855,
+        "xmin": 172,
+        "ymax": 895,
+        "xmax": 250
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 2 (Zone F7-F11)",
+      "description": "Note 2 specifies 75-150 µm Akzo Nobel powder coat (with spelling error THICKENSS) without explicitly stating whether dimensional and geometric limits apply BEFORE or AFTER powder coating. A 75-150 µm build adds 0.15-0.30 mm on hole diameters and slot widths.",
+      "impact": "Powder coat buildup inside M3/M4 threads and Ø4.4 holes will cause fastener assembly interference unless manual thread masking/plugging or post-coat re-tapping is added, significantly increasing part cost and labor.",
+      "recommendedFix": "Add an explicit ASME 5.4.1 note stating whether dimensional limits apply BEFORE or AFTER powder coating, specify masking/plugging of all threaded and precision holes prior to coating, and fix the typo to THICKNESS.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4.1",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 650,
+        "xmin": 628,
+        "ymax": 682,
+        "xmax": 945
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zone B2 (8X [10] and 2XØ4.4 ⌵ Ø8.4 X 90°)",
+      "description": "The spacing dimension 8X [10] indicates 8 instances where only 2 counterbored holes exist at that location. In addition, 2XØ4.4 ⌵ Ø8.4 X 90° lacks the mandatory space between 2X and Ø4.4 (violating 4.6.5), includes a space between ⌵ and Ø8.4 (violating 6.3.14), and omits THRU or hole depth (4.5.10).",
+      "impact": "Ambiguous 8X count and missing THRU/depth specification risk wrong hole counts or incomplete drilling through the channel wall.",
+      "recommendedFix": "Correct 8X [10] to [10] (or 1X [10] if applicable), format the hole callout as 2X Ø4.4 THRU ⌵Ø8.4 X 90° with explicit tolerances, and clarify whether THRU penetrates one wall or the full profile.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 115,
+        "xmin": 106,
+        "ymax": 163,
+        "xmax": 276
+      }
+    },
+    {
+      "id": "finding-p1-p1-14",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zone A2 ([33.4] vs. [33.39] in Section B-B)",
+      "description": "The overall extrusion width is dimensioned as Basic [33.4] at the top of the Left View, which contradicts Basic [33.39] for the exact same extrusion width in Section B-B.",
+      "impact": "Conflicting Basic nominal dimensions across views create ambiguity when inspecting profile against nominal CAD geometry.",
+      "recommendedFix": "Unify both views to the exact nominal CAD width (33.39), or remove the redundant overall width dimension from the Left View.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 55,
+        "xmin": 108,
+        "ymax": 102,
+        "xmax": 178
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section B-B (3:1), Zone B6-C8 (2X R0.35 and narrow internal channels)",
+      "description": "The AL 6063-T5 extrusion cross-section calls out tight 2X R0.35 (0.35 mm) internal/corner radii alongside narrow 1 mm x 1.8 mm slots and a 1.5 mm gap adjacent to a 135° angled rib.",
+      "impact": "Sharp 0.35 mm radii and narrow die tongues in an aluminum extrusion die significantly increase die fabrication cost, accelerate die wear/breakage, slow extrusion press speeds, and increase scrap rates.",
+      "recommendedFix": "Increase 2X R0.35 to R0.5-R0.8 mm (or standard extrusion radius) and open narrow internal grooves where functionally acceptable to reduce die stress and unit extrusion price.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 135,
+        "xmin": 423,
+        "ymax": 295,
+        "xmax": 680
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zones A1-E1 (Baseline Dimensions 365.95 to 1078.15)",
+      "description": "All longitudinal hole locations (365.95, 722.05, 999.25, 1024.25, 1078.15) originate from the angled/mitered top tip rather than a square perpendicular surface or dedicated tooling hole.",
+      "impact": "Fixturing and probing a 1-meter-long frame from a sloped knife-edge miter cut requires custom angled stops/fixtures and stacks miter-cut variation directly into hole-pattern registration, increasing setup cost.",
+      "recommendedFix": "Reference longitudinal hole pattern coordinates from a stable squared datum or a dedicated primary locating/tooling hole, and align angled View A M4 holes to standard 3-axis orientations if possible.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 95,
+        "xmin": 15,
+        "ymax": 965,
+        "xmax": 112
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section C-C (2:1) SHOWING SURFACE FINISH, Zone D8-E10",
+      "description": "Section C-C highlights a CRITICAL SURFACE FINISH AREA using a dashed boundary without specifying any quantitative surface roughness (Ra/Rz), ASME Y14.36 texture symbol, or cosmetic acceptance standard, and uses a dashed outline instead of a standard thick chain line.",
+      "impact": "Without quantitative surface roughness or cosmetic defect limits (such as max extrusion die lines or pit limits), powder-coat incoming inspection is subjective and prone to supplier disputes.",
+      "recommendedFix": "Replace the dashed perimeter with a standard thick chain line per 4.4.3 and specify explicit surface texture (e.g., max Ra) or reference a formal cosmetic surface standard.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 365,
+        "xmin": 530,
+        "ymax": 532,
+        "xmax": 805
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, View A (1:2), Zone F7-H8 and Section B-B / C-C",
+      "description": "VIEW A (1:2) lacks a viewing-plane arrow or identifier on the primary views indicating where it is projected from, Section B-B and C-C are drawn rotated 90 degrees from their cutting planes without a rotation notation, and internal dimensions (1, 1.8, 1.8, 1.5, 1.15) in Section B-B overlap section hatching.",
+      "impact": "Ambiguous view projection and rotated section orientation without notation increase the risk of machining M4 holes on the wrong end or misreading cross-section features.",
+      "recommendedFix": "Add a labeled viewing arrow A on the main views pointing to the bottom mitered end, add explicit rotation notation on Sections B-B and C-C, and break hatching or relocate crowded internal dimensions outside the section outline.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 508,
+        "xmin": 400,
+        "ymax": 795,
+        "xmax": 566
+      }
+    },
+    {
+      "id": "finding-p1-p2-19",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H6-H8 (Approvals and Declared Weight)",
+      "description": "All Title Block sign-off fields (DRAWN, CHECKED, MFG. APPROVAL, QUALITY APPROVAL) are blank and DECLARED WEIGHT contains an unresolved placeholder [*], even though Revision A is marked INITIAL RELEASE.",
+      "impact": "Missing engineering, manufacturing, and quality sign-offs indicate the drawing has not completed formal release checks prior to procurement.",
+      "recommendedFix": "Complete all required engineering, manufacturing, and quality approval signatures/dates and replace [*] with the verified mass (0.734 kg).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 852,
+        "xmin": 403,
+        "ymax": 963,
+        "xmax": 665
+      }
+    },
+    {
+      "id": "finding-p1-p3-20",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block Zone G11 (ALL DIMENSIONS IN MM) and Clearance Hole FCF",
+      "description": "The Title Block uses abbreviated phrasing ALL DIMENSIONS IN MM rather than the mandatory full note UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (4.2.3), and the 2X Ø4.4 clearance hole Position FCF uses RFS (Ø0.2) rather than evaluating an MMC (Ⓜ) modifier for bonus tolerance.",
+      "impact": "Omitting Ⓜ on clearance hole positional tolerances unnecessarily forfeits bonus tolerance as holes approach LMC, tightening machining tolerances and increasing scrap risk.",
+      "recommendedFix": "Update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, add a space in 0.734 kg, and evaluate adding Ⓜ (Ø0.2Ⓜ) to the 2X Ø4.4 clearance hole Position FCF.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": true,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 855,
+        "ymax": 838,
+        "xmax": 987
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1540776 - FRAME-522, EXTRUSION-CUT\n\n**Verdict:** REVISE (20 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1540776 (FRAME-522, EXTRUSION-CUT) identified 20 total findings (3 P0 blockers, 11 P1 major issues, 5 P2 clarity/DFM issues, and 1 P3 suggestion) that prevent immediate shop-floor release. Critical blockers include the complete absence of a general tolerance block or Profile FCFs for Basic cut lengths and cross-section dimensions, unlocated and unspecified 2X M3 THREADED holes in the Middle View, and geometric conflicts between the top 2X 45° × 30 miter callout and the overall 1088/1027.72/1078.15 dimensions. Major GD&T and cost-impact issues include an under-constrained and parallel Datum A/B scheme with a duplicate Datum A and sharp-corner Datum C, omitted Projected Tolerance Zones (Ⓟ) and thread specs on M3/M4 holes, missing before/after powder-coat applicability for the 75-150 µm coating, and tight R0.35 extrusion radii with miter-referenced fixturing that drive unnecessary tooling and machining cost.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Global (All Views, Title Block, and General Note 5):** Almost all dimensions on the drawing—including extrusion profile dimensions in Section B-B, overall cut lengths (1088, 1027.72, 1078.15), miter cut dimensions (30.96, 19.46, 15.75), and hole/countersink sizes (Ø4.4, Ø8.4, 90°)—are enclosed in Basic dimension rectangles or left untoleranced, with no general tolerance block and no governing Profile of a Surface or Position Feature Control Frame. Note 5 invokes GB/T14846-2014 only for profile tolerances, leaving post-extrusion machined lengths, angled cuts, and hole sizes without defined tolerances. (ASME-Y14.5-2018 4.1(a)) -> Without a general tolerance block or governing ASME Y14.5 Profile FCFs paired with Basic dimensions, fabrication and QC have no legal upper or lower limits for cut lengths, miter geometry, or hole sizes, blocking production release and inspection. -> Add a general tolerance block (or a general Profile of a Surface FCF such as ALL OVER per 11.2.3) covering all machined Basic dimensions, apply explicit size tolerances to Ø4.4, Ø8.4, and 90°, and clarify that GB/T 14846-2014 applies solely to raw as-extruded cross-sectional tolerances.\n- **Sheet 1, Middle View, Zone G5-G6 (2X M3 THREADED):** The 2X M3 THREADED callout pointing to the lower section of the Middle View lacks any locating dimensions, lacks a Position Feature Control Frame, and omits thread pitch, tolerance class, and thread depth or THRU designation. (ASME-Y14.5-2018 4.1(b)) -> Machinists cannot determine the physical location, thread pitch, fit class, or tapping depth of these two M3 holes, making the feature impossible to fabricate. -> Add complete Basic locating dimensions and a Position FCF for the 2X M3 holes, and specify full thread data (e.g., 2X M3x0.5-6H with explicit depth or THRU).\n- **Sheet 1, Middle View Top Miter, Zone A5 (2X 45° × 30):** The top miter callout 2X 45° × 30 conflicts geometrically with the rest of the drawing: across the 20 mm profile thickness shown in Section B-B, subtracting 1027.72 and the bottom 30.96 drop from 1088 leaves a 29.32 mm drop at the top (~55.7 degrees, not 45 degrees), and 2X improperly implies identical cuts at both ends despite the bottom end being separately dimensioned as 30.96, 19.46, and 15.75. Note-style 45° chamfer syntax is also invalid for non-perpendicular miter cuts. (ASME-Y14.5-2018 4.1(d)) -> Conflicting nominal cut geometry prevents accurate CNC saw/milling programming and will cause scrapped frames or assembly interference at mitered corners. -> Remove the conflicting 2X 45° × 30 callout, verify the true top miter angle and leg lengths against 3D model 1540776, and dimension the top cut directly using Basic linear and angular dimensions consistent with 1088, 1027.72, and 1078.15.\n\n### P1 (Major)\n- **Sheet 1, Left View, Zone C3 and Zone H3 (4X M3 THREADED, 2X M4 THREADED):** The 4X M3 THREADED and 2X M4 THREADED callouts in the Left View (as well as 2X M4 THREADED in View A) omit thread pitch, internal thread tolerance class, and thread depth or THRU notation. (ASME-Y14.5-2018 4.5.10) -> Leaves thread pitch (coarse vs. fine), thread fit class (e.g., 6H), and tap depth/breakthrough undefined, creating assembly and fastener engagement risks. -> Fully specify every threaded hole callout with standard metric designation, pitch, tolerance class, and depth/THRU (e.g., 4X M3x0.5-6H THRU or explicit minimum full-thread depth).\n- **Sheet 1, Section B-B (3:1), Zones A6 and C9 (Datums A and B):** In Section B-B, Datum A is placed on the top horizontal planar surface and Datum B is placed on the parallel bottom horizontal planar surface separated by Basic 20. Additionally, neither Datum A, B, nor C has any form (flatness), orientation, or location tolerance specified. (ASME-Y14.5-2018 7.9) -> Referencing parallel planes A and B as primary and secondary datums fails to constrain orthogonal translational/rotational DOFs, and omitting datum form/orientation controls prevents calculation of true geometric counterpart boundaries. -> Reassign Datum B to a planar surface perpendicular to Datum A (such as the vertical back wall of the 33.39 width), apply flatness to primary Datum A, and apply perpendicularity and size tolerances to secondary Datum B relative to A.\n- **Sheet 1, Left View, Zone H2 (Duplicate Datum A):** Datum Feature Symbol A is attached a second time on the left vertical edge in the Left View (the 20 mm side face), conflicting with Datum A on the top 33.39 mm horizontal surface in Section B-B. (ASME-Y14.5-2018 6.3.2.1) -> Duplicate Datum A symbols on seemingly orthogonal faces create severe setup and CMM alignment ambiguity. -> Remove the duplicate Datum A symbol from Zone H2 (or relocate it only if both views unequivocally reference the exact same planar surface with clear view projection).\n- **Sheet 1, Middle View, Zone A4 (Datum C):** Datum Feature Symbol C is attached to the sharp top corner/edge of the mitered cut in the Middle View rather than a flat, stable, discernible planar feature. (ASME-Y14.5-2018 7.8) -> A sharp mitered tip cannot reliably seat against a physical datum simulator or be probed repeatably on a CMM, causing inspection inconsistency. -> Relocate Datum C to a stable, functional flat surface or squared end feature (or define a Datum Target point/line on a robust face) with perpendicularity controlled relative to Datums A and B.\n- **Sheet 1, View A (1:2), Zone F8 (2X M4 THREADED FCF) and Left View Position FCFs:** The Position FCF in View A (| Position | Ø0.2 | A | B |) references only parallel Datums A and B without a tertiary length datum C to locate 33.5 and 78.5, and the three Position FCFs in the Left View (| Position | Ø0.2 | B | C |) reference only two datums without a primary datum on the hole-entry face or orthogonal side wall. (ASME-Y14.5-2018 10.2.1.3) -> All hole patterns are under-constrained relative to their Basic locating dimensions, leaving orientation and translation along one or more axes legally undefined. -> Update all Position FCFs in the Left View and View A to reference a complete, mutually perpendicular 3-datum DRF (| A | B | C |) matching the origin planes of all Basic locating dimensions.\n- **Sheet 1, Title Block, Zone G7-G8 (TOLERANCE STANDARD):** The Title Block states TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory revision designation ASME Y14.5-2018. (ASME-Y14.5-2018 1.3) -> Omission of the 2018 revision year creates legal ambiguity regarding which edition's defaults apply and defaults to ASME PDS-1.1-2013 if interpreted strictly without explicit standard year. -> Change the Title Block standard designation to ASME Y14.5-2018 (or add the note INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018).\n- **Sheet 1, Middle View Top, Zone A5 (| Angularity | 0.2 | A |):** The Angularity FCF | ∠ | 0.2 | A | governs the top miter cut, but the associated 45° angle in 2X 45° × 30 is not enclosed in a Basic dimension rectangle. (ASME-Y14.5-2018 9.3) -> Angularity requires a Basic nominal angle to orient its parallel-plane tolerance zone; a non-basic angle renders the Angularity control invalid. -> Enclose the verified nominal miter angle in a Basic dimension rectangle (e.g., [45°] or corrected true angle) measured from Datum A (or appropriate datum plane).\n- **Sheet 1, Left View Zone H3, Zone C3, and View A Zone F8 (Threaded Hole Position FCFs):** None of the Position Feature Control Frames for the threaded holes (4X M3 THREADED, 2X M4 THREADED in Left View, and 2X M4 THREADED in View A) specify the mandatory Projected Tolerance Zone (Ⓟ) modifier and minimum projection height. (ASME-Y14.5-2018 10.4.1) -> Without a projected tolerance zone, angular tilt of tapped threads within the wall thickness can cause mating screws to bind or interfere with attached components. -> Add Ⓟ followed by the maximum mating part thickness (e.g., | ⌖ | Ø0.2 Ⓟ <height> | A | B | C |) to every threaded hole Position FCF.\n- **Sheet 1, General Notes, Note 2 (Zone F7-F11):** [High Cost Impact] Note 2 specifies 75-150 µm Akzo Nobel powder coat (with spelling error THICKENSS) without explicitly stating whether dimensional and geometric limits apply BEFORE or AFTER powder coating. A 75-150 µm build adds 0.15-0.30 mm on hole diameters and slot widths. (ASME-Y14.5-2018 5.4.1) -> Powder coat buildup inside M3/M4 threads and Ø4.4 holes will cause fastener assembly interference unless manual thread masking/plugging or post-coat re-tapping is added, significantly increasing part cost and labor. -> Add an explicit ASME 5.4.1 note stating whether dimensional limits apply BEFORE or AFTER powder coating, specify masking/plugging of all threaded and precision holes prior to coating, and fix the typo to THICKNESS.\n- **Sheet 1, Left View, Zone B2 (8X [10] and 2XØ4.4 ⌵ Ø8.4 X 90°):** The spacing dimension 8X [10] indicates 8 instances where only 2 counterbored holes exist at that location. In addition, 2XØ4.4 ⌵ Ø8.4 X 90° lacks the mandatory space between 2X and Ø4.4 (violating 4.6.5), includes a space between ⌵ and Ø8.4 (violating 6.3.14), and omits THRU or hole depth (4.5.10). (ASME-Y14.5-2018 4.6.5) -> Ambiguous 8X count and missing THRU/depth specification risk wrong hole counts or incomplete drilling through the channel wall. -> Correct 8X [10] to [10] (or 1X [10] if applicable), format the hole callout as 2X Ø4.4 THRU ⌵Ø8.4 X 90° with explicit tolerances, and clarify whether THRU penetrates one wall or the full profile.\n- **Sheet 1, Left View, Zone A2 ([33.4] vs. [33.39] in Section B-B):** The overall extrusion width is dimensioned as Basic [33.4] at the top of the Left View, which contradicts Basic [33.39] for the exact same extrusion width in Section B-B. (ASME-Y14.5-2018 4.1(c)) -> Conflicting Basic nominal dimensions across views create ambiguity when inspecting profile against nominal CAD geometry. -> Unify both views to the exact nominal CAD width (33.39), or remove the redundant overall width dimension from the Left View.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Section B-B (3:1), Zone B6-C8 (2X R0.35 and narrow internal channels):** [High Cost Impact] The AL 6063-T5 extrusion cross-section calls out tight 2X R0.35 (0.35 mm) internal/corner radii alongside narrow 1 mm x 1.8 mm slots and a 1.5 mm gap adjacent to a 135° angled rib. -> Sharp 0.35 mm radii and narrow die tongues in an aluminum extrusion die significantly increase die fabrication cost, accelerate die wear/breakage, slow extrusion press speeds, and increase scrap rates. -> Increase 2X R0.35 to R0.5-R0.8 mm (or standard extrusion radius) and open narrow internal grooves where functionally acceptable to reduce die stress and unit extrusion price.\n- **Sheet 1, Left View, Zones A1-E1 (Baseline Dimensions 365.95 to 1078.15):** [High Cost Impact] All longitudinal hole locations (365.95, 722.05, 999.25, 1024.25, 1078.15) originate from the angled/mitered top tip rather than a square perpendicular surface or dedicated tooling hole. (ASME-Y14.5-2018 4.1(d)) -> Fixturing and probing a 1-meter-long frame from a sloped knife-edge miter cut requires custom angled stops/fixtures and stacks miter-cut variation directly into hole-pattern registration, increasing setup cost. -> Reference longitudinal hole pattern coordinates from a stable squared datum or a dedicated primary locating/tooling hole, and align angled View A M4 holes to standard 3-axis orientations if possible.\n- **Sheet 1, Section C-C (2:1) SHOWING SURFACE FINISH, Zone D8-E10:** Section C-C highlights a CRITICAL SURFACE FINISH AREA using a dashed boundary without specifying any quantitative surface roughness (Ra/Rz), ASME Y14.36 texture symbol, or cosmetic acceptance standard, and uses a dashed outline instead of a standard thick chain line. (ASME-Y14.5-2018 4.4.3) -> Without quantitative surface roughness or cosmetic defect limits (such as max extrusion die lines or pit limits), powder-coat incoming inspection is subjective and prone to supplier disputes. -> Replace the dashed perimeter with a standard thick chain line per 4.4.3 and specify explicit surface texture (e.g., max Ra) or reference a formal cosmetic surface standard.\n- **Sheet 1, View A (1:2), Zone F7-H8 and Section B-B / C-C:** VIEW A (1:2) lacks a viewing-plane arrow or identifier on the primary views indicating where it is projected from, Section B-B and C-C are drawn rotated 90 degrees from their cutting planes without a rotation notation, and internal dimensions (1, 1.8, 1.8, 1.5, 1.15) in Section B-B overlap section hatching. (ASME-Y14.5-2018 4.4.8) -> Ambiguous view projection and rotated section orientation without notation increase the risk of machining M4 holes on the wrong end or misreading cross-section features. -> Add a labeled viewing arrow A on the main views pointing to the bottom mitered end, add explicit rotation notation on Sections B-B and C-C, and break hatching or relocate crowded internal dimensions outside the section outline.\n- **Sheet 1, Title Block, Zones H6-H8 (Approvals and Declared Weight):** All Title Block sign-off fields (DRAWN, CHECKED, MFG. APPROVAL, QUALITY APPROVAL) are blank and DECLARED WEIGHT contains an unresolved placeholder [*], even though Revision A is marked INITIAL RELEASE. -> Missing engineering, manufacturing, and quality sign-offs indicate the drawing has not completed formal release checks prior to procurement. -> Complete all required engineering, manufacturing, and quality approval signatures/dates and replace [*] with the verified mass (0.734 kg).\n\n### P3 (Suggestion)\n- **Sheet 1, Title Block Zone G11 (ALL DIMENSIONS IN MM) and Clearance Hole FCF:** [High Cost Impact] The Title Block uses abbreviated phrasing ALL DIMENSIONS IN MM rather than the mandatory full note UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (4.2.3), and the 2X Ø4.4 clearance hole Position FCF uses RFS (Ø0.2) rather than evaluating an MMC (Ⓜ) modifier for bonus tolerance. (ASME-Y14.5-2018 4.2.3) -> Omitting Ⓜ on clearance hole positional tolerances unnecessarily forfeits bonus tolerance as holes approach LMC, tightening machining tolerances and increasing scrap risk. -> Update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, add a space in 0.734 kg, and evaluate adding Ⓜ (Ø0.2Ⓜ) to the 2X Ø4.4 clearance hole Position FCF.",
+  "analyzedAt": "2026-12-16T06:39:30.895Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

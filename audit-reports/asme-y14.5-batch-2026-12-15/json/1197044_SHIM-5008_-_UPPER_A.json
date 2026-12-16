@@ -1,0 +1,222 @@
+{
+  "drawingName": "1197044_SHIM-5008_-_UPPER_A",
+  "executive_summary": "The review of drawing 1197044_SHIM-5008_-_UPPER_A identified 11 actionable findings (0 P0, 6 P1, 4 P2, and 1 P3), rendering the drawing not ready for release without revision. Major P1 blockers include untoleranced CAD-model features such as the '5008 - UPPER' text (ASME Y14.5-2018 4.1(a)), missing datums and coaxiality/orientation controls between Ø12, Ø30, and the shim faces (5.8.3), an undated 'ASME Y14.5' standard callout (1.3), solid internal bore lines in the unsectioned side view (4.1(d)), and conflicting 3D-printing versus molded-plastics/metallic-finishing notes alongside incomplete ASA-CF print parameters. Minor and cost-reduction items include a vertically oriented thickness dimension (4.4.5), missing DRAWN metadata and unexplained weight asterisk in the title block (4.2.3), contradictory label placement text in Note 5, unrefined face flatness/parallelism under Rule #1 (5.8.1), and unnecessary fragile-item packaging cost drivers in Note 4 (3 total cost-impact findings).",
+  "generalAssessment": "The review of drawing 1197044_SHIM-5008_-_UPPER_A identified 11 actionable findings (0 P0, 6 P1, 4 P2, and 1 P3), rendering the drawing not ready for release without revision. Major P1 blockers include untoleranced CAD-model features such as the '5008 - UPPER' text (ASME Y14.5-2018 4.1(a)), missing datums and coaxiality/orientation controls between Ø12, Ø30, and the shim faces (5.8.3), an undated 'ASME Y14.5' standard callout (1.3), solid internal bore lines in the unsectioned side view (4.1(d)), and conflicting 3D-printing versus molded-plastics/metallic-finishing notes alongside incomplete ASA-CF print parameters. Minor and cost-reduction items include a vertically oriented thickness dimension (4.4.5), missing DRAWN metadata and unexplained weight asterisk in the title block (4.2.3), contradictory label placement text in Note 5, unrefined face flatness/parallelism under Rule #1 (5.8.1), and unnecessary fragile-item packaging cost drivers in Note 4 (3 total cost-impact findings).",
+  "findings": [
+    {
+      "id": "finding-p1-p1-1",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Note 1 and Top/Front View, Zone B5-C7",
+      "description": "Note 1 directs unmarked dimensions (including the '5008 - UPPER' text height, depth, radial placement, and embossed vs. debossed direction, as well as edge breaks) to be taken from the supplied CAD model, yet no general Profile tolerance or general plus/minus tolerance block is provided on the drawing to tolerance those CAD-queried features.",
+      "impact": "Under ASME Y14.5-2018, unmarked CAD features are left completely untoleranced, preventing objective shop-floor inspection and risking assembly interference if embossed text protrudes from a shim seating face.",
+      "recommendedFix": "Add a general Profile of a Surface tolerance note per ASME Y14.5-2018 11.2.3 (e.g., UNLESS OTHERWISE SPECIFIED, PROFILE OF A SURFACE 0.4 RELATIVE TO DATUMS A-B) or explicitly dimension and tolerance the '5008 - UPPER' marking depth/height, and state the authoritative CAD file revision.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 574,
+        "xmin": 37,
+        "ymax": 605,
+        "xmax": 642
+      }
+    },
+    {
+      "id": "finding-p1-p1-2",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Top/Front Circular View, Zone C6-D7",
+      "description": "The drawing lacks Datum Feature Symbols and any geometric tolerances relating the Ø12 ±0.2 bore, the Ø30 ±0.2 outer diameter, and the planar shim faces (4.6 ±0.2), even though Note 1 designates the print as CRITICAL TO FUNCTION.",
+      "impact": "Limits of size do not control coaxiality or perpendicularity between individual features; excessive eccentricity or bore tilt relative to the mating faces cannot be rejected under ASME Y14.5-2018 and could cause fastener binding or radial misalignment.",
+      "recommendedFix": "Establish the primary mating face as Datum A and the Ø12 bore (or Ø30 OD) as Datum B, then apply a Position or Runout FCF to control coaxiality between Ø12 and Ø30 and a Perpendicularity FCF to control bore squareness to Datum A.",
+      "asmeCitation": "ASME-Y14.5-2018 5.8.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 90,
+        "xmin": 635,
+        "ymax": 486,
+        "xmax": 938
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone R7",
+      "description": "The title block states 'TOLERANCE STANDARD ASME Y14.5' without specifying the '-2018' revision year.",
+      "impact": "Omission of the exact 'ASME Y14.5-2018' designation violates mandatory standard invocation rules and causes the drawing to default to ASME PDS-1.1-2013 interpretation rather than ASME Y14.5-2018.",
+      "recommendedFix": "Update the title block standard callout to explicitly read 'TOLERANCE STANDARD ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 883,
+        "xmin": 791,
+        "ymax": 897,
+        "xmax": 898
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Projected Side View, Zone E6-F7",
+      "description": "In the unsectioned side orthographic view, the internal Ø12 through-hole edges are drawn as solid vertical object lines rather than dashed hidden lines (or a hatched section view), and the '5008 - UPPER' text relief profile is not depicted.",
+      "impact": "Solid internal lines falsely depict exterior steps on the outer profile, creating drawing ambiguity during fabrication and inspection regarding whether the feature is a through-bore, a stepped boss, or a blind pocket.",
+      "recommendedFix": "Change the internal Ø12 bore lines in the exterior side view to standard dashed hidden lines (or convert the view to a full section view with hatching) and clarify the embossed/debossed text relief.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 703,
+        "xmin": 682,
+        "ymax": 761,
+        "xmax": 937
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Notes 3, 6, and 7",
+      "description": "The general notes contain contradictory manufacturing process boilerplate: Note 3 specifies additive manufacturing ('PRINT FLAT ON BED', 'INFILL TYPE = GYROID', 'INFILL = 60%'), whereas Note 6 specifies 'MOLD RELEASE' and '(Molded Plastics)', and Note 7 references 'PLATING, ANODIZING, TUMBLING, SHOTPEEN'.",
+      "impact": "Conflicting process requirements cause supplier quoting confusion, unnecessary DFM clarifications, potential tooling/mold-release inspection disputes, and avoidable procurement delays and cost surcharges.",
+      "recommendedFix": "Remove the inapplicable molded-plastics boilerplate in Note 6 and metallic finishing examples in Note 7, replacing them with additive-specific post-processing and cleanliness requirements (e.g., removal of support marks, brim, and loose filament debris).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 874,
+        "xmin": 37,
+        "ymax": 907,
+        "xmax": 628
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Note 3",
+      "description": "Note 3 specifies generic 'ASA-CF' with 'PRINT FLAT ON BED', 'GYROID', and '60%' infill, but omits material grade/supplier, layer height, perimeter/wall count, and top/bottom solid layer counts, while holding ±0.2 mm on all dimensions including the 4.6 mm Z-height and Ø12 mm bore with fine surface text.",
+      "impact": "Carbon-fiber reinforced ASA filament requires larger hardened nozzles (>=0.4-0.6 mm) that struggle to resolve fine '5008 - UPPER' lettering and small bores; unspecified wall/layer parameters lead to inconsistent stiffness, Z-height warping, and high scrap or post-machining rework costs to hold ±0.2 mm.",
+      "recommendedFix": "Specify an approved ASA-CF filament grade/standard, minimum perimeter count and top/bottom solid layers (or 100% solid infill for a 4.6 mm structural shim), maximum layer height, and confirm whether ±0.2 mm is achievable as-printed or requires secondary facing/reaming.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 654,
+        "xmin": 37,
+        "ymax": 763,
+        "xmax": 158
+      }
+    },
+    {
+      "id": "finding-p1-p2-7",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Projected Side View, Zone E6",
+      "description": "The thickness dimension '4.6 ±0.2' is oriented vertically (rotated 90 degrees counterclockwise) to read from the right side of the sheet instead of horizontally.",
+      "impact": "Non-unidirectional dimension text reduces shop-floor readability and deviates from ASME Y14.5-2018 drafting conventions.",
+      "recommendedFix": "Rotate the '4.6 ±0.2' dimension text to read horizontally from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 663,
+        "xmin": 664,
+        "ymax": 704,
+        "xmax": 678
+      }
+    },
+    {
+      "id": "finding-p1-p2-8",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Zone R7",
+      "description": "The 'DRAWN:' block is blank, the weight entry '0.003kg [*]' includes an unexplained '[*]' footnote marker, and the unit statement 'ALL DIMENSIONS IN MM, UNLESS OTHERWISE SPECIFIED' uses abbreviated non-standard phrasing.",
+      "impact": "Missing authorship metadata impairs document traceability, the undefined '[*]' marker creates ambiguity about calculated vs. actual printed mass, and the unit note deviates from mandatory ASME phrasing.",
+      "recommendedFix": "Populate the 'DRAWN' field, remove or define the '[*]' footnote next to weight, and update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 894,
+        "xmin": 791,
+        "ymax": 952,
+        "xmax": 898
+      }
+    },
+    {
+      "id": "finding-p1-p2-9",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Notes, Note 5",
+      "description": "Note 5 states 'PLACE LABEL WHERE SHOWN' while sub-note 5a simultaneously specifies 'Bulk part label on bag or container', and no label location is shown on any drawing view.",
+      "impact": "Contradictory labeling instructions force suppliers to submit clarification requests regarding whether direct part marking is expected in addition to bulk bag labeling.",
+      "recommendedFix": "Delete 'PLACE LABEL WHERE SHOWN' from Note 5 so it aligns unambiguously with bulk bag/container labeling per Note 5a.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 37,
+        "ymax": 860,
+        "xmax": 588
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Projected Side View, Zone E6-F7",
+      "description": "No flatness or parallelism refinement is applied to the shim faces controlled by '4.6 ±0.2'. Under ASME Y14.5-2018 Rule #1, the two faces are permitted up to 0.4 mm of combined flatness and parallelism (wedge/warp) deviation across the Ø30 mm diameter.",
+      "impact": "Up to 0.4 mm of taper or warpage across a 30 mm critical-to-function shim can induce uneven clamping loads, misalignment, or bolt bending in the mating assembly.",
+      "recommendedFix": "Verify the maximum allowable shim wedge/warpage in the assembly stackup and add a Flatness control on Datum A and a Parallelism control on the opposite face if tighter than 0.4 mm is functionally required.",
+      "asmeCitation": "ASME-Y14.5-2018 5.8.1",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 663,
+        "xmin": 666,
+        "ymax": 761,
+        "xmax": 937
+      }
+    },
+    {
+      "id": "finding-p1-p3-11",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "General Notes, Note 4",
+      "description": "Note 4 mandates 'PROPER PADDING AND FIXTURING TO PREVENT DAMAGE DURING SHIPPING (Packaging Requirements for Fragile Items)' for a compact, tough Ø30 x 4.6 mm ASA-CF plastic shim.",
+      "impact": "Applying fragile-item fixturing and individual padding requirements to a durable bulk washer/shim unnecessarily increases packaging material, handling time, and shipping cost.",
+      "recommendedFix": "Replace the fragile-item fixturing boilerplate with standard bulk-bag packaging consistent with Note 5a.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 779,
+        "xmin": 37,
+        "ymax": 796,
+        "xmax": 630
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1197044_SHIM-5008_-_UPPER_A\n\n**Verdict:** REVISE (11 findings)\n\n**Executive Assessment:** The review of drawing 1197044_SHIM-5008_-_UPPER_A identified 11 actionable findings (0 P0, 6 P1, 4 P2, and 1 P3), rendering the drawing not ready for release without revision. Major P1 blockers include untoleranced CAD-model features such as the '5008 - UPPER' text (ASME Y14.5-2018 4.1(a)), missing datums and coaxiality/orientation controls between Ø12, Ø30, and the shim faces (5.8.3), an undated 'ASME Y14.5' standard callout (1.3), solid internal bore lines in the unsectioned side view (4.1(d)), and conflicting 3D-printing versus molded-plastics/metallic-finishing notes alongside incomplete ASA-CF print parameters. Minor and cost-reduction items include a vertically oriented thickness dimension (4.4.5), missing DRAWN metadata and unexplained weight asterisk in the title block (4.2.3), contradictory label placement text in Note 5, unrefined face flatness/parallelism under Rule #1 (5.8.1), and unnecessary fragile-item packaging cost drivers in Note 4 (3 total cost-impact findings).\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- None identified.\n\n### P1 (Major)\n- **General Notes, Note 1 and Top/Front View, Zone B5-C7:** Note 1 directs unmarked dimensions (including the '5008 - UPPER' text height, depth, radial placement, and embossed vs. debossed direction, as well as edge breaks) to be taken from the supplied CAD model, yet no general Profile tolerance or general plus/minus tolerance block is provided on the drawing to tolerance those CAD-queried features. (ASME-Y14.5-2018 4.1(a)) -> Under ASME Y14.5-2018, unmarked CAD features are left completely untoleranced, preventing objective shop-floor inspection and risking assembly interference if embossed text protrudes from a shim seating face. -> Add a general Profile of a Surface tolerance note per ASME Y14.5-2018 11.2.3 (e.g., UNLESS OTHERWISE SPECIFIED, PROFILE OF A SURFACE 0.4 RELATIVE TO DATUMS A-B) or explicitly dimension and tolerance the '5008 - UPPER' marking depth/height, and state the authoritative CAD file revision.\n- **Top/Front Circular View, Zone C6-D7:** The drawing lacks Datum Feature Symbols and any geometric tolerances relating the Ø12 ±0.2 bore, the Ø30 ±0.2 outer diameter, and the planar shim faces (4.6 ±0.2), even though Note 1 designates the print as CRITICAL TO FUNCTION. (ASME-Y14.5-2018 5.8.3) -> Limits of size do not control coaxiality or perpendicularity between individual features; excessive eccentricity or bore tilt relative to the mating faces cannot be rejected under ASME Y14.5-2018 and could cause fastener binding or radial misalignment. -> Establish the primary mating face as Datum A and the Ø12 bore (or Ø30 OD) as Datum B, then apply a Position or Runout FCF to control coaxiality between Ø12 and Ø30 and a Perpendicularity FCF to control bore squareness to Datum A.\n- **Title Block, Zone R7:** The title block states 'TOLERANCE STANDARD ASME Y14.5' without specifying the '-2018' revision year. (ASME-Y14.5-2018 1.3) -> Omission of the exact 'ASME Y14.5-2018' designation violates mandatory standard invocation rules and causes the drawing to default to ASME PDS-1.1-2013 interpretation rather than ASME Y14.5-2018. -> Update the title block standard callout to explicitly read 'TOLERANCE STANDARD ASME Y14.5-2018'.\n- **Projected Side View, Zone E6-F7:** In the unsectioned side orthographic view, the internal Ø12 through-hole edges are drawn as solid vertical object lines rather than dashed hidden lines (or a hatched section view), and the '5008 - UPPER' text relief profile is not depicted. (ASME-Y14.5-2018 4.1(d)) -> Solid internal lines falsely depict exterior steps on the outer profile, creating drawing ambiguity during fabrication and inspection regarding whether the feature is a through-bore, a stepped boss, or a blind pocket. -> Change the internal Ø12 bore lines in the exterior side view to standard dashed hidden lines (or convert the view to a full section view with hatching) and clarify the embossed/debossed text relief.\n- **General Notes, Notes 3, 6, and 7:** [High Cost Impact] The general notes contain contradictory manufacturing process boilerplate: Note 3 specifies additive manufacturing ('PRINT FLAT ON BED', 'INFILL TYPE = GYROID', 'INFILL = 60%'), whereas Note 6 specifies 'MOLD RELEASE' and '(Molded Plastics)', and Note 7 references 'PLATING, ANODIZING, TUMBLING, SHOTPEEN'. -> Conflicting process requirements cause supplier quoting confusion, unnecessary DFM clarifications, potential tooling/mold-release inspection disputes, and avoidable procurement delays and cost surcharges. -> Remove the inapplicable molded-plastics boilerplate in Note 6 and metallic finishing examples in Note 7, replacing them with additive-specific post-processing and cleanliness requirements (e.g., removal of support marks, brim, and loose filament debris).\n- **General Notes, Note 3:** [High Cost Impact] Note 3 specifies generic 'ASA-CF' with 'PRINT FLAT ON BED', 'GYROID', and '60%' infill, but omits material grade/supplier, layer height, perimeter/wall count, and top/bottom solid layer counts, while holding ±0.2 mm on all dimensions including the 4.6 mm Z-height and Ø12 mm bore with fine surface text. -> Carbon-fiber reinforced ASA filament requires larger hardened nozzles (>=0.4-0.6 mm) that struggle to resolve fine '5008 - UPPER' lettering and small bores; unspecified wall/layer parameters lead to inconsistent stiffness, Z-height warping, and high scrap or post-machining rework costs to hold ±0.2 mm. -> Specify an approved ASA-CF filament grade/standard, minimum perimeter count and top/bottom solid layers (or 100% solid infill for a 4.6 mm structural shim), maximum layer height, and confirm whether ±0.2 mm is achievable as-printed or requires secondary facing/reaming.\n\n### P2 (Minor / Clarity)\n- **Projected Side View, Zone E6:** The thickness dimension '4.6 ±0.2' is oriented vertically (rotated 90 degrees counterclockwise) to read from the right side of the sheet instead of horizontally. (ASME-Y14.5-2018 4.4.5) -> Non-unidirectional dimension text reduces shop-floor readability and deviates from ASME Y14.5-2018 drafting conventions. -> Rotate the '4.6 ±0.2' dimension text to read horizontally from the bottom of the drawing.\n- **Title Block, Zone R7:** The 'DRAWN:' block is blank, the weight entry '0.003kg [*]' includes an unexplained '[*]' footnote marker, and the unit statement 'ALL DIMENSIONS IN MM, UNLESS OTHERWISE SPECIFIED' uses abbreviated non-standard phrasing. (ASME-Y14.5-2018 4.2.3) -> Missing authorship metadata impairs document traceability, the undefined '[*]' marker creates ambiguity about calculated vs. actual printed mass, and the unit note deviates from mandatory ASME phrasing. -> Populate the 'DRAWN' field, remove or define the '[*]' footnote next to weight, and update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **General Notes, Note 5:** Note 5 states 'PLACE LABEL WHERE SHOWN' while sub-note 5a simultaneously specifies 'Bulk part label on bag or container', and no label location is shown on any drawing view. (ASME-Y14.5-2018 4.1(d)) -> Contradictory labeling instructions force suppliers to submit clarification requests regarding whether direct part marking is expected in addition to bulk bag labeling. -> Delete 'PLACE LABEL WHERE SHOWN' from Note 5 so it aligns unambiguously with bulk bag/container labeling per Note 5a.\n- **Projected Side View, Zone E6-F7:** No flatness or parallelism refinement is applied to the shim faces controlled by '4.6 ±0.2'. Under ASME Y14.5-2018 Rule #1, the two faces are permitted up to 0.4 mm of combined flatness and parallelism (wedge/warp) deviation across the Ø30 mm diameter. (ASME-Y14.5-2018 5.8.1) -> Up to 0.4 mm of taper or warpage across a 30 mm critical-to-function shim can induce uneven clamping loads, misalignment, or bolt bending in the mating assembly. -> Verify the maximum allowable shim wedge/warpage in the assembly stackup and add a Flatness control on Datum A and a Parallelism control on the opposite face if tighter than 0.4 mm is functionally required.\n\n### P3 (Suggestion)\n- **General Notes, Note 4:** [High Cost Impact] Note 4 mandates 'PROPER PADDING AND FIXTURING TO PREVENT DAMAGE DURING SHIPPING (Packaging Requirements for Fragile Items)' for a compact, tough Ø30 x 4.6 mm ASA-CF plastic shim. -> Applying fragile-item fixturing and individual padding requirements to a durable bulk washer/shim unnecessarily increases packaging material, handling time, and shipping cost. -> Replace the fragile-item fixturing boilerplate with standard bulk-bag packaging consistent with Note 5a.",
+  "analyzedAt": "2026-12-16T01:30:06.646Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

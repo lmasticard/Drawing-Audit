@@ -1,0 +1,432 @@
+{
+  "drawingName": "1172456 - LATCH LEVER WITH SET SCREW, WINDOW B2 (Rev B)",
+  "executive_summary": "The drawing for Latch Lever 1172456 (Rev B) is not ready for production release and requires revision to resolve 22 findings, comprising 5 P0 blockers, 11 P1 major compliance/clarity issues, 4 P2 minor drafting gaps, and 2 P3 suggestions. Critical blockers include a geometrically impossible perpendicularity callout on Datum C relative to Datum B, self-referential and misattached Feature Control Frames with a missing upper clevis bore callout in Section A-A, missing part label placement graphics for Note 6, and post-powder-coat final dimensional requirements (Note 8) with no masking callouts for the M4 threads, Ø8 bore, or 3 mm slot. Major ASME Y14.5-2018 violations—including the deprecated Concentricity symbol (◎), conflicting plus/minus and positional controls on the M4 hole, missing diameter symbols, unreferenced CAD/finish specifications, an unfilled declared weight, and excessively loose 1 mm Datum A/B orientation/form controls—must be corrected, while three findings (powder-coat masking/rework, CMM concentricity evaluation, and the tight 3 +0.1/0 clevis slot) represent significant manufacturing cost drivers.",
+  "generalAssessment": "The drawing for Latch Lever 1172456 (Rev B) is not ready for production release and requires revision to resolve 22 findings, comprising 5 P0 blockers, 11 P1 major compliance/clarity issues, 4 P2 minor drafting gaps, and 2 P3 suggestions. Critical blockers include a geometrically impossible perpendicularity callout on Datum C relative to Datum B, self-referential and misattached Feature Control Frames with a missing upper clevis bore callout in Section A-A, missing part label placement graphics for Note 6, and post-powder-coat final dimensional requirements (Note 8) with no masking callouts for the M4 threads, Ø8 bore, or 3 mm slot. Major ASME Y14.5-2018 violations—including the deprecated Concentricity symbol (◎), conflicting plus/minus and positional controls on the M4 hole, missing diameter symbols, unreferenced CAD/finish specifications, an unfilled declared weight, and excessively loose 1 mm Datum A/B orientation/form controls—must be corrected, while three findings (powder-coat masking/rework, CMM concentricity evaluation, and the tight 3 +0.1/0 clevis slot) represent significant manufacturing cost drivers.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Right View, Zone D7-D8",
+      "description": "Datum C planar side wall is controlled by Perpendicularity to both Datums A and B (|⊥|1|A|B|). Because Datum B is a bore axis perpendicular to Datum A and Datum C is a side wall running parallel to Datum B's axis, Datum C cannot be geometrically perpendicular to Datum B.",
+      "impact": "Geometrically impossible requirement that cannot be fabricated or inspected as specified and invalidates the primary Datum Reference Frame [A|B|C].",
+      "recommendedFix": "Change the Datum C control to Perpendicularity to Datum A only (|⊥|1|A|) and control its rotational/locational relationship to Datum B using Profile of a Surface or Angularity relative to |A|B|.",
+      "asmeCitation": "ASME-Y14.5-2018 9.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 444,
+        "xmin": 526,
+        "ymax": 489,
+        "xmax": 582
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Section A-A, Zone D10 (Revision B-4)",
+      "description": "The lower B-4 Feature Control Frame (|⊥|Ø1Ⓜ|A| / |◎|Ø0.5|B|) is attached to the 4.2 ±0.2 mm arm thickness extension line rather than a cylindrical feature, duplicates the |⊥|Ø1Ⓜ|A| control already applied to the 8 +0.1/0 bore, and references Datum B to make Datum B concentric to itself.",
+      "impact": "Self-referential datum and conflicting Feature Control Frames render the lower clevis bore non-inspectable and cause immediate shop-floor rejection.",
+      "recommendedFix": "Remove the misattached FCF from the 4.2 ±0.2 mm wall thickness, eliminate the self-referential Datum B callout, and apply a single valid FCF directly to the lower bore dimension.",
+      "asmeCitation": "ASME-Y14.5-2018 7.10",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 356,
+        "xmin": 802,
+        "ymax": 439,
+        "xmax": 834
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Section A-A, Zone B10 (Revision B-4)",
+      "description": "The upper clevis arm bore has no diameter or count callout on the drawing (8 +0.1/0 on the lower arm lacks a 2X prefix), and the upper B-4 FCF (|⊥|Ø1Ⓜ|A| / |◎|Ø0.5|B|) is improperly attached to the 7.5 ±0.2 mm arm thickness extension line.",
+      "impact": "Fabricators cannot determine the required size tolerance or coaxiality relationship for the upper clevis bore without guessing or scaling the print.",
+      "recommendedFix": "Explicitly dimension the upper bore diameter (or apply 2X Ø8 +0.1/0 if identical to the lower bore) and attach a valid Position FCF relative to |A|B| directly to that hole callout.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 178,
+        "xmin": 761,
+        "ymax": 258,
+        "xmax": 805
+      }
+    },
+    {
+      "id": "finding-p1-p0-4",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "General Notes 4a and 8, Zone G1-G4",
+      "description": "Note 4a specifies powder coating while Note 8 mandates that all dimensions apply to the final coated product, yet no masking callouts are provided for the M4 x 0.7 THRU threaded hole, the 8 +0.1/0 bore, or the 3 +0.1/0 clevis slot.",
+      "impact": "Typical powder coat buildup (0.05-0.125 mm per wall) will clog M4 threads and exceed the +0.1 mm tolerance on the bore and slot, forcing costly manual masking, thread chasing, or post-coat re-machining.",
+      "recommendedFix": "Add explicit masking instructions (using chain lines or a local note) for the M4 x 0.7 threads, Ø8 bore, and 3 mm slot, or specify that pre-coat machining dimensions apply before powder coating.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 754,
+        "xmin": 19,
+        "ymax": 868,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p0-5",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "General Note 6, Zone G1-G4",
+      "description": "Note 6 directs manufacturing to 'PLACE LABEL WHERE SHOWN ON PART' (Part Label: Type G per LS-TS-0001), but no label box, zone, or leader callout appears on any orthographic view.",
+      "impact": "Prevents compliant part marking and traceability verification during incoming inspection and assembly.",
+      "recommendedFix": "Add a clearly dimensioned label placement area with a leader or dashed outline on an accessible non-mating surface in the orthographic views.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 806,
+        "xmin": 19,
+        "ymax": 829,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A, Zones B10 & D10 (Revision B-4)",
+      "description": "Both stacked FCFs in Section A-A invoke the deprecated Concentricity symbol (◎), and Revision B-4 explicitly logs 'CONCENTRICITYTOLERANCE ADDED'.",
+      "impact": "Violates ASME Y14.5-2018 mandatory symbol prohibitions and forces complex, costly opposing-point CMM scanning to evaluate derived median points.",
+      "recommendedFix": "Replace Concentricity (◎) with Position (⌖) relative to |A|B| (for example |⌖|Ø0.5|A|B|) and update the Revision B-4 description.",
+      "asmeCitation": "ASME-Y14.5-2018 Foreword",
+      "costImpact": true,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 178,
+        "xmin": 773,
+        "ymax": 439,
+        "xmax": 834
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Left View, Zone B2-C3",
+      "description": "The M4 x 0.7 THRU hole is located by directly toleranced plus/minus dimensions (10.8 ±0.5 and 12 ±0.5) referenced from local part edges while simultaneously controlled by a Position FCF referencing |A|B|C|, with no basic dimensions relating the hole to Datums B and C.",
+      "impact": "Directly applied plus/minus location tolerances on features of size have no defined meaning in ASME Y14.5-2018 and conflict with the Position FCF, making true-position inspection impossible.",
+      "recommendedFix": "Replace 10.8 ±0.5 and 12 ±0.5 with Basic dimensions originating directly from Datum B and Datum C so the |⌖|... |A|B|C| control is unambiguously inspectable.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 191,
+        "xmin": 69,
+        "ymax": 353,
+        "xmax": 224
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Left View, Zone C2-C3",
+      "description": "The Position FCF on M4 x 0.7 THRU (|⌖|0.5|A|B|C|) omits the mandatory diameter symbol (Ø) before 0.5 and omits a Projected Tolerance Zone (Ⓟ) modifier for a threaded fastener hole.",
+      "impact": "Omitting Ø changes the tolerance zone from a cylinder to two ambiguous parallel planes, and omitting Ⓟ risks fastener tilt interference with the mating component.",
+      "recommendedFix": "Insert Ø before 0.5 and add Ⓟ with the minimum mating part thickness (for example |⌖|Ø0.5Ⓟ[height]|A|B|C|).",
+      "asmeCitation": "ASME-Y14.5-2018 6.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 327,
+        "xmin": 148,
+        "ymax": 353,
+        "xmax": 224
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A, Zone C11",
+      "description": "The cylindrical clevis bore dimension '8 +0.1 0' omits the mandatory preceding diameter symbol (Ø).",
+      "impact": "Creates dimensional ambiguity between a linear width and a circular hole despite the cylindrical Ø1Ⓜ perpendicularity FCF attached to it.",
+      "recommendedFix": "Prefix the dimension with the diameter symbol with no intervening space (Ø8 +0.1/0).",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.1",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 318,
+        "xmin": 838,
+        "ymax": 366,
+        "xmax": 860
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone G6-G8",
+      "description": "The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation.",
+      "impact": "Leaves the governing standard revision undefined; without explicit ASME Y14.5-2018 invocation, interpretation defaults to ASME PDS-1.1-2013 or legacy standards.",
+      "recommendedFix": "Update the title block entry to 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 793,
+        "xmin": 405,
+        "ymax": 831,
+        "xmax": 623
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Central View, Zone D4",
+      "description": "Primary Datum A specifies a 1 mm flatness tolerance (|⏥|1|), which equals the entire 1.0 mm (±0.5) size tolerance range on major part dimensions and allows severe rocking on the primary datum simulator.",
+      "impact": "Causes large datum stabilization uncertainty across inspections and prevents repeatable orientation of Datums B and C.",
+      "recommendedFix": "Tighten Primary Datum A flatness to a functional value strictly smaller than associated size tolerances (e.g., 0.1 mm to 0.2 mm) or define 3 datum targets.",
+      "asmeCitation": "ASME-Y14.5-2018 7.11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 404,
+        "xmin": 330,
+        "ymax": 449,
+        "xmax": 357
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A, Zone C11",
+      "description": "Secondary Datum B is controlled only by |⊥|Ø1Ⓜ|A|, permitting up to 1.1 mm of axis tilt over a short ~4.2 mm to 14.7 mm clevis thickness (several degrees of angular wobble) with no positional control.",
+      "impact": "An unrestrained ~4+ degree tilt on the secondary datum axis destabilizes the entire Datum Reference Frame [A|B|C] for all downstream profile and M4 hole checks.",
+      "recommendedFix": "Tighten Datum B perpendicularity (e.g., |⊥|Ø0.05|A| or Ø0.1) to match the functional pin alignment requirement and clarify Datum B location relative to the part.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 285,
+        "xmin": 856,
+        "ymax": 362,
+        "xmax": 894
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section B-B, Zone A3",
+      "description": "The 90° angular dimension in Section B-B has no direct tolerance, no Basic dimension rectangle, and no general angular tolerance block on the drawing.",
+      "impact": "Leaves the angled feature untoleranced and open to dispute during inspection.",
+      "recommendedFix": "Either enclose 90° in a Basic rectangle governed by the general profile tolerance or add an explicit angular tolerance (and general angular tolerance note).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 48,
+        "xmin": 204,
+        "ymax": 131,
+        "xmax": 266
+      }
+    },
+    {
+      "id": "finding-p1-p1-14",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone G7-H8",
+      "description": "The 'DECLARED WEIGHT' field contains an unfilled placeholder '[*]', while Note 10 requires actual part mass to be verified within 5% of the mass listed in the title block.",
+      "impact": "Blocks Note 10 quality inspection sign-off because it is ambiguous whether the 0.125 kg computed weight or an unentered declared weight governs acceptance.",
+      "recommendedFix": "Populate the 'DECLARED WEIGHT' cell with the approved target mass (e.g., 0.125 kg) or clarify Note 10 to reference 'COMPUTED WEIGHT'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 853,
+        "xmin": 550,
+        "ymax": 878,
+        "xmax": 693
+      }
+    },
+    {
+      "id": "finding-p1-p1-15",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Note 4b, Zone G1-G4",
+      "description": "Note 4b references 'LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT' without specifying a document number, revision level, color code, or coating thickness.",
+      "impact": "Vendors cannot quote, procure powder, or inspect color and finish compliance without an unambiguous specification identifier.",
+      "recommendedFix": "Insert the exact document ID, revision, color code, and target powder coat film thickness in Note 4b.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 763,
+        "xmin": 24,
+        "ymax": 780,
+        "xmax": 355
+      }
+    },
+    {
+      "id": "finding-p1-p1-16",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Note 1, Zone F1-G4",
+      "description": "Note 1 relies on an external 3D CAD model ('3D MODEL OF SAME PART NUMBER') for nearly all nominal geometry, but omits the authoritative CAD file revision, native/STEP identifier, and coordinate system definition.",
+      "impact": "Creates configuration-control risk if the 3D model is revised independently of Drawing Rev B, leaving CMM programming without a locked nominal baseline.",
+      "recommendedFix": "Explicitly specify the authoritative 3D CAD filename, revision, and coordinate system per ASME Y14.41 / Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 705,
+        "xmin": 19,
+        "ymax": 730,
+        "xmax": 392
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Left and Central Views, Zones E4 & F5-F6",
+      "description": "Radius callouts 'R 2' and both 'R 5' entries include an improper space between 'R' and the numeral, duplicate 'R 5' instead of using '2X R5', and lack direct tolerances or Basic boxes.",
+      "impact": "Violates ASME Y14.5-2018 prefix spacing conventions and creates minor ambiguity as to whether Note 12 profile tolerance or an unstated fillet tolerance governs.",
+      "recommendedFix": "Remove spaces after 'R' (R2, 2X R5) and enclose them in Basic frames if governed by Note 12 profile or add explicit tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 576,
+        "xmin": 297,
+        "ymax": 674,
+        "xmax": 462
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Right View, Zone C9 & Note 12, Zone H1-H2",
+      "description": "The |⌓|1|A|B|C| callout in the Right View duplicates Note 12 without defining transition boundaries (↔), and Note 12 uses non-standard 'UNSPECIFIED PROFILE TOLERANCES TO BE' phrasing instead of 'ALL OVER'.",
+      "impact": "Creates ambiguity about the exact surface extent covered by the Right View profile leader versus the general profile note.",
+      "recommendedFix": "Remove the redundant |⌓|1|A|B|C| callout in the Right View (or bound its extent with ↔) and revise Note 12 to 'UNLESS OTHERWISE SPECIFIED: |⌓|1|A|B|C| ALL OVER'.",
+      "asmeCitation": "ASME-Y14.5-2018 11.3.1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 259,
+        "xmin": 645,
+        "ymax": 284,
+        "xmax": 710
+      }
+    },
+    {
+      "id": "finding-p1-p2-19",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Note 9, Zone H1-H3",
+      "description": "Note 9 specifies 'BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM' with no upper limit or maximum radius.",
+      "impact": "An unbounded minimum-only edge break permits excessive corner removal that could compromise the 3 +0.1/0 slot or 8 +0.1/0 bore bearing edges.",
+      "recommendedFix": "Specify a bounded edge-break range such as 'R0.2-R0.5' (or 'R0.2 MIN - R0.5 MAX').",
+      "asmeCitation": "ASME-Y14.5-2018 5.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 868,
+        "xmin": 19,
+        "ymax": 882,
+        "xmax": 326
+      }
+    },
+    {
+      "id": "finding-p1-p2-20",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Left View, Zone B3-C4",
+      "description": "The Section B-B arrows lack a connecting cutting-plane line and clear projection alignment to Section B-B (Zone A3), and the Section A-A FCFs are rotated vertically rather than reading horizontally from the bottom.",
+      "impact": "Reduces drawing readability and makes the exact cut plane for Section B-B harder to interpret on the shop floor.",
+      "recommendedFix": "Add a standard cutting-plane line between the B-B arrows, clarify Section B-B orientation, and orient all FCFs horizontally to read from the bottom.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 199,
+        "xmin": 209,
+        "ymax": 250,
+        "xmax": 290
+      }
+    },
+    {
+      "id": "finding-p1-p3-21",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Left View, Zone B3",
+      "description": "The 3 +0.1/0 mm clevis slot is narrow and deep relative to the 7.5 mm and 4.2 mm arms, requiring slender, low-rigidity endmills or a dedicated slitting-saw/EDM operation to hold the +0.1 mm width tolerance.",
+      "impact": "Increases CNC cycle time, tool breakage risk, and setup cost on 6061-T6 aluminum.",
+      "recommendedFix": "Evaluate widening the slot or relaxing the +0.1/0 tolerance if mating clearance permits, and confirm standard slitting-saw accessibility.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 207,
+        "xmin": 224,
+        "ymax": 315,
+        "xmax": 275
+      }
+    },
+    {
+      "id": "finding-p1-p3-22",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Title Block, Zone G11-G12",
+      "description": "The unit note reads 'ALL DIMENSIONS IN MM' rather than the full ASME Y14.5-2018 recommended phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and Note 4b mixes lowercase prose into otherwise uppercase notes.",
+      "impact": "Minor drafting standards non-uniformity.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and format Note 4b in all uppercase lettering.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 793,
+        "xmin": 864,
+        "ymax": 819,
+        "xmax": 986
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1172456 - LATCH LEVER WITH SET SCREW, WINDOW B2 (Rev B)\n\n**Verdict:** REVISE (22 findings)\n\n**Executive Assessment:** The drawing for Latch Lever 1172456 (Rev B) is not ready for production release and requires revision to resolve 22 findings, comprising 5 P0 blockers, 11 P1 major compliance/clarity issues, 4 P2 minor drafting gaps, and 2 P3 suggestions. Critical blockers include a geometrically impossible perpendicularity callout on Datum C relative to Datum B, self-referential and misattached Feature Control Frames with a missing upper clevis bore callout in Section A-A, missing part label placement graphics for Note 6, and post-powder-coat final dimensional requirements (Note 8) with no masking callouts for the M4 threads, Ø8 bore, or 3 mm slot. Major ASME Y14.5-2018 violations—including the deprecated Concentricity symbol (◎), conflicting plus/minus and positional controls on the M4 hole, missing diameter symbols, unreferenced CAD/finish specifications, an unfilled declared weight, and excessively loose 1 mm Datum A/B orientation/form controls—must be corrected, while three findings (powder-coat masking/rework, CMM concentricity evaluation, and the tight 3 +0.1/0 clevis slot) represent significant manufacturing cost drivers.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Right View, Zone D7-D8:** Datum C planar side wall is controlled by Perpendicularity to both Datums A and B (|⊥|1|A|B|). Because Datum B is a bore axis perpendicular to Datum A and Datum C is a side wall running parallel to Datum B's axis, Datum C cannot be geometrically perpendicular to Datum B. (ASME-Y14.5-2018 9.3) -> Geometrically impossible requirement that cannot be fabricated or inspected as specified and invalidates the primary Datum Reference Frame [A|B|C]. -> Change the Datum C control to Perpendicularity to Datum A only (|⊥|1|A|) and control its rotational/locational relationship to Datum B using Profile of a Surface or Angularity relative to |A|B|.\n- **Section A-A, Zone D10 (Revision B-4):** The lower B-4 Feature Control Frame (|⊥|Ø1Ⓜ|A| / |◎|Ø0.5|B|) is attached to the 4.2 ±0.2 mm arm thickness extension line rather than a cylindrical feature, duplicates the |⊥|Ø1Ⓜ|A| control already applied to the 8 +0.1/0 bore, and references Datum B to make Datum B concentric to itself. (ASME-Y14.5-2018 7.10) -> Self-referential datum and conflicting Feature Control Frames render the lower clevis bore non-inspectable and cause immediate shop-floor rejection. -> Remove the misattached FCF from the 4.2 ±0.2 mm wall thickness, eliminate the self-referential Datum B callout, and apply a single valid FCF directly to the lower bore dimension.\n- **Section A-A, Zone B10 (Revision B-4):** The upper clevis arm bore has no diameter or count callout on the drawing (8 +0.1/0 on the lower arm lacks a 2X prefix), and the upper B-4 FCF (|⊥|Ø1Ⓜ|A| / |◎|Ø0.5|B|) is improperly attached to the 7.5 ±0.2 mm arm thickness extension line. (ASME-Y14.5-2018 4.1(b)) -> Fabricators cannot determine the required size tolerance or coaxiality relationship for the upper clevis bore without guessing or scaling the print. -> Explicitly dimension the upper bore diameter (or apply 2X Ø8 +0.1/0 if identical to the lower bore) and attach a valid Position FCF relative to |A|B| directly to that hole callout.\n- **General Notes 4a and 8, Zone G1-G4:** [High Cost Impact] Note 4a specifies powder coating while Note 8 mandates that all dimensions apply to the final coated product, yet no masking callouts are provided for the M4 x 0.7 THRU threaded hole, the 8 +0.1/0 bore, or the 3 +0.1/0 clevis slot. (ASME-Y14.5-2018 5.4) -> Typical powder coat buildup (0.05-0.125 mm per wall) will clog M4 threads and exceed the +0.1 mm tolerance on the bore and slot, forcing costly manual masking, thread chasing, or post-coat re-machining. -> Add explicit masking instructions (using chain lines or a local note) for the M4 x 0.7 threads, Ø8 bore, and 3 mm slot, or specify that pre-coat machining dimensions apply before powder coating.\n- **General Note 6, Zone G1-G4:** Note 6 directs manufacturing to 'PLACE LABEL WHERE SHOWN ON PART' (Part Label: Type G per LS-TS-0001), but no label box, zone, or leader callout appears on any orthographic view. (ASME-Y14.5-2018 4.1(b)) -> Prevents compliant part marking and traceability verification during incoming inspection and assembly. -> Add a clearly dimensioned label placement area with a leader or dashed outline on an accessible non-mating surface in the orthographic views.\n\n### P1 (Major)\n- **Section A-A, Zones B10 & D10 (Revision B-4):** [High Cost Impact] Both stacked FCFs in Section A-A invoke the deprecated Concentricity symbol (◎), and Revision B-4 explicitly logs 'CONCENTRICITYTOLERANCE ADDED'. (ASME-Y14.5-2018 Foreword) -> Violates ASME Y14.5-2018 mandatory symbol prohibitions and forces complex, costly opposing-point CMM scanning to evaluate derived median points. -> Replace Concentricity (◎) with Position (⌖) relative to |A|B| (for example |⌖|Ø0.5|A|B|) and update the Revision B-4 description.\n- **Left View, Zone B2-C3:** The M4 x 0.7 THRU hole is located by directly toleranced plus/minus dimensions (10.8 ±0.5 and 12 ±0.5) referenced from local part edges while simultaneously controlled by a Position FCF referencing |A|B|C|, with no basic dimensions relating the hole to Datums B and C. (ASME-Y14.5-2018 I-2) -> Directly applied plus/minus location tolerances on features of size have no defined meaning in ASME Y14.5-2018 and conflict with the Position FCF, making true-position inspection impossible. -> Replace 10.8 ±0.5 and 12 ±0.5 with Basic dimensions originating directly from Datum B and Datum C so the |⌖|... |A|B|C| control is unambiguously inspectable.\n- **Left View, Zone C2-C3:** The Position FCF on M4 x 0.7 THRU (|⌖|0.5|A|B|C|) omits the mandatory diameter symbol (Ø) before 0.5 and omits a Projected Tolerance Zone (Ⓟ) modifier for a threaded fastener hole. (ASME-Y14.5-2018 6.6) -> Omitting Ø changes the tolerance zone from a cylinder to two ambiguous parallel planes, and omitting Ⓟ risks fastener tilt interference with the mating component. -> Insert Ø before 0.5 and add Ⓟ with the minimum mating part thickness (for example |⌖|Ø0.5Ⓟ[height]|A|B|C|).\n- **Section A-A, Zone C11:** The cylindrical clevis bore dimension '8 +0.1 0' omits the mandatory preceding diameter symbol (Ø). (ASME-Y14.5-2018 4.5.1) -> Creates dimensional ambiguity between a linear width and a circular hole despite the cylindrical Ø1Ⓜ perpendicularity FCF attached to it. -> Prefix the dimension with the diameter symbol with no intervening space (Ø8 +0.1/0).\n- **Title Block, Zone G6-G8:** The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation. (ASME-Y14.5-2018 1.3) -> Leaves the governing standard revision undefined; without explicit ASME Y14.5-2018 invocation, interpretation defaults to ASME PDS-1.1-2013 or legacy standards. -> Update the title block entry to 'ASME Y14.5-2018'.\n- **Central View, Zone D4:** Primary Datum A specifies a 1 mm flatness tolerance (|⏥|1|), which equals the entire 1.0 mm (±0.5) size tolerance range on major part dimensions and allows severe rocking on the primary datum simulator. (ASME-Y14.5-2018 7.11.2) -> Causes large datum stabilization uncertainty across inspections and prevents repeatable orientation of Datums B and C. -> Tighten Primary Datum A flatness to a functional value strictly smaller than associated size tolerances (e.g., 0.1 mm to 0.2 mm) or define 3 datum targets.\n- **Section A-A, Zone C11:** Secondary Datum B is controlled only by |⊥|Ø1Ⓜ|A|, permitting up to 1.1 mm of axis tilt over a short ~4.2 mm to 14.7 mm clevis thickness (several degrees of angular wobble) with no positional control. (ASME-Y14.5-2018 7.9) -> An unrestrained ~4+ degree tilt on the secondary datum axis destabilizes the entire Datum Reference Frame [A|B|C] for all downstream profile and M4 hole checks. -> Tighten Datum B perpendicularity (e.g., |⊥|Ø0.05|A| or Ø0.1) to match the functional pin alignment requirement and clarify Datum B location relative to the part.\n- **Section B-B, Zone A3:** The 90° angular dimension in Section B-B has no direct tolerance, no Basic dimension rectangle, and no general angular tolerance block on the drawing. (ASME-Y14.5-2018 4.1(a)) -> Leaves the angled feature untoleranced and open to dispute during inspection. -> Either enclose 90° in a Basic rectangle governed by the general profile tolerance or add an explicit angular tolerance (and general angular tolerance note).\n- **Title Block, Zone G7-H8:** The 'DECLARED WEIGHT' field contains an unfilled placeholder '[*]', while Note 10 requires actual part mass to be verified within 5% of the mass listed in the title block. -> Blocks Note 10 quality inspection sign-off because it is ambiguous whether the 0.125 kg computed weight or an unentered declared weight governs acceptance. -> Populate the 'DECLARED WEIGHT' cell with the approved target mass (e.g., 0.125 kg) or clarify Note 10 to reference 'COMPUTED WEIGHT'.\n- **General Note 4b, Zone G1-G4:** Note 4b references 'LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT' without specifying a document number, revision level, color code, or coating thickness. (ASME-Y14.5-2018 4.1(e)) -> Vendors cannot quote, procure powder, or inspect color and finish compliance without an unambiguous specification identifier. -> Insert the exact document ID, revision, color code, and target powder coat film thickness in Note 4b.\n- **General Note 1, Zone F1-G4:** Note 1 relies on an external 3D CAD model ('3D MODEL OF SAME PART NUMBER') for nearly all nominal geometry, but omits the authoritative CAD file revision, native/STEP identifier, and coordinate system definition. (ASME-Y14.5-2018 1.4.8) -> Creates configuration-control risk if the 3D model is revised independently of Drawing Rev B, leaving CMM programming without a locked nominal baseline. -> Explicitly specify the authoritative 3D CAD filename, revision, and coordinate system per ASME Y14.41 / Y14.5-2018.\n\n### P2 (Minor / Clarity)\n- **Left and Central Views, Zones E4 & F5-F6:** Radius callouts 'R 2' and both 'R 5' entries include an improper space between 'R' and the numeral, duplicate 'R 5' instead of using '2X R5', and lack direct tolerances or Basic boxes. (ASME-Y14.5-2018 4.5.2) -> Violates ASME Y14.5-2018 prefix spacing conventions and creates minor ambiguity as to whether Note 12 profile tolerance or an unstated fillet tolerance governs. -> Remove spaces after 'R' (R2, 2X R5) and enclose them in Basic frames if governed by Note 12 profile or add explicit tolerances.\n- **Right View, Zone C9 & Note 12, Zone H1-H2:** The |⌓|1|A|B|C| callout in the Right View duplicates Note 12 without defining transition boundaries (↔), and Note 12 uses non-standard 'UNSPECIFIED PROFILE TOLERANCES TO BE' phrasing instead of 'ALL OVER'. (ASME-Y14.5-2018 11.3.1.3) -> Creates ambiguity about the exact surface extent covered by the Right View profile leader versus the general profile note. -> Remove the redundant |⌓|1|A|B|C| callout in the Right View (or bound its extent with ↔) and revise Note 12 to 'UNLESS OTHERWISE SPECIFIED: |⌓|1|A|B|C| ALL OVER'.\n- **General Note 9, Zone H1-H3:** Note 9 specifies 'BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM' with no upper limit or maximum radius. (ASME-Y14.5-2018 5.5) -> An unbounded minimum-only edge break permits excessive corner removal that could compromise the 3 +0.1/0 slot or 8 +0.1/0 bore bearing edges. -> Specify a bounded edge-break range such as 'R0.2-R0.5' (or 'R0.2 MIN - R0.5 MAX').\n- **Left View, Zone B3-C4:** The Section B-B arrows lack a connecting cutting-plane line and clear projection alignment to Section B-B (Zone A3), and the Section A-A FCFs are rotated vertically rather than reading horizontally from the bottom. (ASME-Y14.5-2018 4.1(d)) -> Reduces drawing readability and makes the exact cut plane for Section B-B harder to interpret on the shop floor. -> Add a standard cutting-plane line between the B-B arrows, clarify Section B-B orientation, and orient all FCFs horizontally to read from the bottom.\n\n### P3 (Suggestion)\n- **Left View, Zone B3:** [High Cost Impact] The 3 +0.1/0 mm clevis slot is narrow and deep relative to the 7.5 mm and 4.2 mm arms, requiring slender, low-rigidity endmills or a dedicated slitting-saw/EDM operation to hold the +0.1 mm width tolerance. -> Increases CNC cycle time, tool breakage risk, and setup cost on 6061-T6 aluminum. -> Evaluate widening the slot or relaxing the +0.1/0 tolerance if mating clearance permits, and confirm standard slitting-saw accessibility.\n- **Title Block, Zone G11-G12:** The unit note reads 'ALL DIMENSIONS IN MM' rather than the full ASME Y14.5-2018 recommended phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and Note 4b mixes lowercase prose into otherwise uppercase notes. (ASME-Y14.5-2018 4.2.3) -> Minor drafting standards non-uniformity. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and format Note 4b in all uppercase lettering.",
+  "analyzedAt": "2026-12-16T01:20:49.288Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

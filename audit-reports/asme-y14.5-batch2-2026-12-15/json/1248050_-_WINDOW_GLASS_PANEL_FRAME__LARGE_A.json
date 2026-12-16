@@ -1,0 +1,328 @@
+{
+  "drawingName": "1248050 - WINDOW GLASS PANEL FRAME, LARGE (Rev A)",
+  "executive_summary": "This manufacturing design review of drawing 1248050 (WINDOW GLASS PANEL FRAME, LARGE, Rev A) identified 17 actionable issues comprising 3 P0 blockers, 8 P1 major issues, 5 P2 minor clarity/cost issues, and 1 P3 suggestion, spanning 15 GD&T/BOM/DFM findings and 2 AWS A2.4:2007 welding compliance findings. The drawing is not ready for fabrication release because it lacks a Bill of Materials and item balloons for its multi-profile welded assembly, omits all locating and Basic dimensions for the four Position-toleranced hole patterns, and leaves critical frame member and notch geometry under-dimensioned. Major compliance and manufacturability gaps include mixing ASME Y14.5 with ISO 2768-mK without the -2018 edition year, an unqualified '4 corners' V-groove weld symbol with prose flushness notes instead of AWS A2.4 contour/finishing and process callouts, missing projected tolerance zones and pre/post-powder-coating notes, and high-cost risks from mixed imperial/metric fasteners tapped into thin 3.175 mm 5052-H32 aluminum and an overly tight ±0.1 mm formed flange tolerance.",
+  "generalAssessment": "This manufacturing design review of drawing 1248050 (WINDOW GLASS PANEL FRAME, LARGE, Rev A) identified 17 actionable issues comprising 3 P0 blockers, 8 P1 major issues, 5 P2 minor clarity/cost issues, and 1 P3 suggestion, spanning 15 GD&T/BOM/DFM findings and 2 AWS A2.4:2007 welding compliance findings. The drawing is not ready for fabrication release because it lacks a Bill of Materials and item balloons for its multi-profile welded assembly, omits all locating and Basic dimensions for the four Position-toleranced hole patterns, and leaves critical frame member and notch geometry under-dimensioned. Major compliance and manufacturability gaps include mixing ASME Y14.5 with ISO 2768-mK without the -2018 edition year, an unqualified '4 corners' V-groove weld symbol with prose flushness notes instead of AWS A2.4 contour/finishing and process callouts, missing projected tolerance zones and pre/post-powder-coating notes, and high-cost risks from mixed imperial/metric fasteners tapped into thin 3.175 mm 5052-H32 aluminum and an overly tight ±0.1 mm formed flange tolerance.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Entire Drawing (Missing BOM / Parts List & Balloons)",
+      "description": "The drawing represents a multi-member welded assembly (WINDOW GLASS PANEL FRAME, LARGE) with distinct upper, side, and lower cross-sectional profiles (Sections B-B, A-A, and C-C) and threaded mounting features (2x Ø 5/16\"-18 and 2 M 3), yet it completely omits a Bill of Materials (BOM) / Parts List and item balloons. No subcomponent part numbers, cut lengths, member quantities, or fastener/insert hardware specifications are defined.",
+      "impact": "Fabrication and procurement cannot determine subcomponent quantities, cut lengths, formed profiles, or hardware items (e.g., clinch nuts vs. tapped bosses), completely blocking manufacturing and assembly.",
+      "recommendedFix": "Add a complete BOM / Parts List table (Item No., Qty, Part Number, Description, Material/Spec) on Sheet 1 and place matching item balloons on every individual frame member and hardware item across the views.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View & Left Side View",
+      "description": "All four hole patterns controlled by Positional Feature Control Frames (|⌖|Ø1Ⓜ|A|B|C|)—specifically 6xØ5 (top flange), 6x Ø 4 (bottom flange), Ø 6.5 (left flange), and 2x Ø 5/16\"-18 (left flange)—have zero locating dimensions from Datums A, B, or C and zero hole-to-hole spacing dimensions, and lack the Basic dimension boxes required for positional tolerancing.",
+      "impact": "Holes cannot be programmed, punched, drilled, or CMM-inspected because their X, Y, and Z coordinates on the 1389.3 x 929.9 mm frame are undefined, and scaling from the drawing is prohibited.",
+      "recommendedFix": "Add Basic locating dimensions enclosed in rectangles from Datums A, B, and C (plus Basic pattern spacing) for every hole and fastener group (6X Ø5, 6X Ø4, Ø6.5, and 2X 5/16-18 UNC).",
+      "asmeCitation": "ASME-Y14.5-2018 10.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 180,
+        "xmin": 100,
+        "ymax": 805,
+        "xmax": 760
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Left Side View & Sections A-A, B-B, C-C",
+      "description": "Essential frame geometry is under-dimensioned: the right-hand vertical member width is omitted on the Front View (only the left member is dimensioned as 55.4 ±0.5), the overall flange width of Section A-A is missing, the horizontal extent of the lower cutout/step (71.6 ±0.5 / 389 ±0.5) relative to the right edge is undefined, and the 2 M 3 features lack horizontal location dimensions from Datum A.",
+      "impact": "Shop personnel cannot determine the right-side member width, lower cutout geometry, or M3 mounting locations without guessing or scaling the 2D views, preventing fabrication.",
+      "recommendedFix": "Fully dimension the right vertical frame member width, Section A-A overall width, lower step/notch horizontal extent, and horizontal/depth coordinates for the 2X M3 features.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 232,
+        "xmin": 74,
+        "ymax": 770,
+        "xmax": 968
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone Q22-Q23",
+      "description": "The title block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision designation, and immediately below specifies 'unless otherwise stated, ISO 2768-mK applies'. Invoking ISO 2768-mK alongside ASME Y14.5 introduces conflicting default principles (Rule #1 Envelope Principle vs. ISO 8015 Independency, plus ISO 2768-K general geometric tolerances).",
+      "impact": "Omitting the exact ASME Y14.5-2018 designation and mixing ISO 2768-mK creates contractual and CMM inspection ambiguity over form, orientation, and size-envelope defaults.",
+      "recommendedFix": "Update the title block standard citation to 'ASME Y14.5-2018', remove the conflicting 'ISO 2768-mK' reference, and replace it with an explicit ASME-compliant general Profile tolerance note or general ± linear/angular tolerance table.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 891,
+        "xmin": 702,
+        "ymax": 916,
+        "xmax": 825
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Top-Left Corner Weld Symbol",
+      "description": "The corner welding symbol calls out an other-side V-groove weld with '4 corners' in the tail, but omits groove angle, root opening, depth of bevel/weld size, and welding process designation (Tables A.2-A.4), and applies a single '4 corners' callout across top and bottom miter joints that have different cross-sections (Section B-B 35.2 mm vs. Section C-C 78 mm).",
+      "impact": "Top and bottom corner joints are not identical, so the unqualified '4 corners' callout leaves groove preparation, weld process, and weld sizing to shop discretion, risking improper penetration or structural weakness.",
+      "recommendedFix": "Remove the unqualified '4 corners' tail note and provide distinct AWS A2.4 welding symbols (or dimensioned joint detail references in the tail) for the top and bottom corner geometries, specifying the official AWS process code (e.g., GTAW or GMAW), groove angle, root opening, and weld size S(E).",
+      "asmeCitation": "AWS-A2.4-2007 5.11.3",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 268,
+        "xmin": 205,
+        "ymax": 303,
+        "xmax": 275
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View, Top-Left Weld Note & Front View Weld Symbol",
+      "description": "Postweld flush finishing at Datum A is specified using a separate prose note ('welds must be flush with datum A surface') instead of placing the standard AWS A2.4 flush contour symbol paired with a mechanical finishing designator (G, M, C, or U) directly on the welding symbol.",
+      "impact": "Welders and fabricators may overlook the prose note or be uncertain whether as-welded flushness or mechanical grinding/machining is required, risking weld crown interference on the primary Datum A mounting surface.",
+      "recommendedFix": "Add the AWS A2.4 flush contour symbol with the required finishing letter (e.g., 'G' for grinding or 'M' for machining) on the other-side (Datum A) groove weld symbol and delete the separate prose note.",
+      "asmeCitation": "AWS-A2.4-2007 6.6.2",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 196,
+        "xmin": 15,
+        "ymax": 224,
+        "xmax": 75
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View, 2x Ø 5/16\"-18 Callout",
+      "description": "The Position FCF (|⌖|Ø1Ⓜ|A|B|C|) on the 2x Ø 5/16\"-18 threaded feature omits the mandatory Projected Tolerance Zone modifier (Ⓟ) and minimum projection height, and applies an MMC modifier (Ⓜ) to an untoleranced nominal screw thread callout without specifying pitch-cylinder or minor-diameter limits.",
+      "impact": "Without Ⓟ, angular tilt of the threaded holes within the 1 mm positional zone can cause 5/16\"-18 fasteners to interfere with mating parts; additionally, MMC bonus tolerance is undefined on a screw thread without explicit size limits.",
+      "recommendedFix": "Add the Projected Tolerance Zone modifier (Ⓟ) followed by the minimum projection height (maximum mating part thickness), remove Ⓜ (defaulting to RFS), and specify complete thread limits/class.",
+      "asmeCitation": "ASME-Y14.5-2018 10.4.1",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 596,
+        "xmin": 118,
+        "ymax": 625,
+        "xmax": 164
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Notes 5-8",
+      "description": "Requirements 5-8 mandate powder coating ('19-4004 TPG \"Tap Shoe\"', 'Glimmer Fine Texture', 'Tiger Drylac'), but the drawing fails to state whether dimensional limits and hole tolerances apply BEFORE or AFTER powder coating and specifies no masking requirements for threaded features or Datum A.",
+      "impact": "Powder coating typically adds 0.05-0.13 mm per surface (0.10-0.26 mm on hole diameters), which will cause undersized holes and clogged M3 and 5/16\"-18 threads unless masking or pre-coat limits are defined.",
+      "recommendedFix": "Add an explicit general note stating whether dimensional limits apply BEFORE or AFTER powder coating per ASME Y14.5-2018 5.4.1, and specify masking plugs/caps for all threaded holes and Datum A contact zones if required.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 882,
+        "xmin": 172,
+        "ymax": 960,
+        "xmax": 380
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View (2 M 3 & 2x Ø 5/16\"-18)",
+      "description": "The drawing mixes imperial (5/16\"-18) and metric (M3) fasteners on a 3.175 mm thick Aluminum 5052-H32 frame without specifying self-clinching nuts (PEM) or weld nuts. Tapping 5/16\"-18 (1.41 mm pitch) directly into 3.175 mm soft 5052-H32 aluminum yields only ~2.25 engaged threads.",
+      "impact": "Directly tapped 5/16\"-18 threads in 3.175 mm 5052-H32 aluminum face high thread-stripping risk under assembly torque, and mixing imperial and metric threads increases tooling, kitting, and assembly error costs.",
+      "recommendedFix": "Specify self-clinching nuts (PEM) or weld nuts in the BOM/callouts to guarantee full thread engagement, and standardize the 5/16\"-18 fasteners to metric (e.g., M8) to avoid dual-system tooling setups.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 265,
+        "xmin": 74,
+        "ymax": 625,
+        "xmax": 164
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View, 2x Ø 5/16\"-18 Callout",
+      "description": "An inch thread callout ('2x Ø 5/16\"-18') appears on a millimeter drawing ('ALL DIMENSIONS IN MM') without the mandatory 'IN' suffix, erroneously prefixes a screw thread with the diameter symbol 'Ø' and quotation mark '\"', and omits thread series and class (e.g., UNC-2B).",
+      "impact": "Suppliers cannot verify the intended thread class of fit or whether inch vs. metric inspection gages apply.",
+      "recommendedFix": "Remove 'Ø' and '\"', add thread series/class and 'IN' suffix (e.g., '2X 5/16-18 UNC-2B IN'), or convert the feature to a standard metric thread callout.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 596,
+        "xmin": 118,
+        "ymax": 625,
+        "xmax": 164
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (3.175), Section A-A (3.175) & Section C-C (3.18)",
+      "description": "The sheet metal wall thickness is specified inconsistently as 3.175 mm in the Front View and Section A-A versus 3.18 mm in Section C-C, without a linear stock tolerance or commercial plate/gage reference for nominal 1/8 in (0.125 in) 5052-H32 aluminum sheet.",
+      "impact": "Conflicting thickness values across views and unstated stock tolerances create ambiguity as to whether standard ASTM B209 sheet thickness tolerances apply or precision thickness machining is expected.",
+      "recommendedFix": "Unify the nominal sheet thickness value across all views and sections (e.g., 3.18 mm) and explicitly reference commercial stock thickness tolerances (or specify an explicit tolerance).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(i)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 422,
+        "xmin": 788,
+        "ymax": 761,
+        "xmax": 860
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View, Ø 6.5 Callout",
+      "description": "The 'Ø 6.5' callout leader points to a single hole on the left vertical flange while multiple identical holes are drawn along the same flange, omitting the repetitive feature count prefix (e.g., '<N>X').",
+      "impact": "Manufacturing and inspection cannot verify how many Ø6.5 holes are required or governed by the attached |⌖|Ø1Ⓜ|A|B|C| FCF.",
+      "recommendedFix": "Prefix the callout with the exact hole count in uppercase 'X' format (e.g., '6X Ø6.5') or dimension each hole individually.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 398,
+        "xmin": 120,
+        "ymax": 424,
+        "xmax": 162
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Left Side View & Sections A-A, B-B",
+      "description": "Multiple feature and prefix syntax errors violate ASME Y14.5-2018 rules: repetitive 'X' uses lowercase 'x' with inconsistent spacing ('6xØ5', '6x Ø 4', '2x Ø 5/16\"-18', and '2 M 3' omits 'X'); diameter 'Ø' and radius 'R' prefixes include spaces before numeric values ('Ø 4', 'Ø 6.5', 'R 4').",
+      "impact": "Inconsistent symbol formatting causes drafting confusion and degrades automated drawing extraction/inspection planning.",
+      "recommendedFix": "Standardize all repetitive and prefix callouts to uppercase 'X' with one space after 'X' and zero space after 'Ø' or 'R' (e.g., '6X Ø5', '6X Ø4', '2X M3', 'Ø6.5', 'R4').",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 181,
+        "xmin": 74,
+        "ymax": 790,
+        "xmax": 912
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Side View, Bottom Flange (19 ±0.1)",
+      "description": "The flange depth at the bottom of the Left Side View is toleranced at 19 ±0.1 mm, whereas the corresponding flange depth in Section B-B is 19 ±0.5 mm on a 930 mm long formed and welded 5052-H32 assembly.",
+      "impact": "Holding ±0.1 mm on a formed sheet-metal flange over a welded frame exceeds standard press-brake capability and forces secondary machining or tight fixture calibration, unnecessarily increasing part cost.",
+      "recommendedFix": "Relax '19 ±0.1' to '19 ±0.5' to match Section B-B and standard sheet-metal forming capability unless a mating interface strictly requires ±0.1 mm.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 783,
+        "xmin": 111,
+        "ymax": 797,
+        "xmax": 133
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section Views B-B, A-A & C-C",
+      "description": "Section views B-B, A-A, and C-C omit cross-hatching on the cut material cross-sections, and Section A-A is rotated 90 degrees relative to its horizontal cutting plane on the Front View without an orientation note.",
+      "impact": "Lack of section hatching and unlabeled section rotation make it harder for fabricators to distinguish cut wall profiles from background flanges.",
+      "recommendedFix": "Add standard 45-degree section hatching to all cut walls in Sections A-A, B-B, and C-C, and align Section A-A to its cutting plane or add a 'ROTATED 90°' notation.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 232,
+        "xmin": 842,
+        "ymax": 768,
+        "xmax": 968
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block Approval & Weight Cells",
+      "description": "Title block sign-off fields (CHECKED, MFG. APPROVAL, QUALITY APPROVAL) are blank, and both DECLARED WEIGHT and COMPUTED WEIGHT display placeholder '[*]' text.",
+      "impact": "Missing part mass prevents handling/freight estimation, and unapproved sign-off fields prevent controlled production release beyond initial RFQ.",
+      "recommendedFix": "Populate the computed/declared assembly weight and obtain engineering, manufacturing, and quality approvals prior to production release.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 916,
+        "xmin": 702,
+        "ymax": 978,
+        "xmax": 882
+      }
+    },
+    {
+      "id": "finding-p1-p3-17",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Notes 1-3",
+      "description": "General Requirements 1-3 use subjective workmanship criteria ('free of defects, obvious scratches, dents, or blemishes' and 'sanded and deburred until smooth to the touch') without defining viewing conditions or quantitative edge-break limits.",
+      "impact": "Subjective cosmetic and deburring criteria can trigger receiving-inspection disputes or excessive manual sanding labor.",
+      "recommendedFix": "Quantify edge-break tolerances (e.g., 'BREAK SHARP EDGES 0.2-0.5 MM') and reference an objective cosmetic inspection specification defining viewing distance and lighting.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": false,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 830,
+        "xmin": 172,
+        "ymax": 882,
+        "xmax": 600
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1248050 - WINDOW GLASS PANEL FRAME, LARGE (Rev A)\n\n**Verdict:** REVISE (17 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1248050 (WINDOW GLASS PANEL FRAME, LARGE, Rev A) identified 17 actionable issues comprising 3 P0 blockers, 8 P1 major issues, 5 P2 minor clarity/cost issues, and 1 P3 suggestion, spanning 15 GD&T/BOM/DFM findings and 2 AWS A2.4:2007 welding compliance findings. The drawing is not ready for fabrication release because it lacks a Bill of Materials and item balloons for its multi-profile welded assembly, omits all locating and Basic dimensions for the four Position-toleranced hole patterns, and leaves critical frame member and notch geometry under-dimensioned. Major compliance and manufacturability gaps include mixing ASME Y14.5 with ISO 2768-mK without the -2018 edition year, an unqualified '4 corners' V-groove weld symbol with prose flushness notes instead of AWS A2.4 contour/finishing and process callouts, missing projected tolerance zones and pre/post-powder-coating notes, and high-cost risks from mixed imperial/metric fasteners tapped into thin 3.175 mm 5052-H32 aluminum and an overly tight ±0.1 mm formed flange tolerance.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Entire Drawing (Missing BOM / Parts List & Balloons):** The drawing represents a multi-member welded assembly (WINDOW GLASS PANEL FRAME, LARGE) with distinct upper, side, and lower cross-sectional profiles (Sections B-B, A-A, and C-C) and threaded mounting features (2x Ø 5/16\"-18 and 2 M 3), yet it completely omits a Bill of Materials (BOM) / Parts List and item balloons. No subcomponent part numbers, cut lengths, member quantities, or fastener/insert hardware specifications are defined. -> Fabrication and procurement cannot determine subcomponent quantities, cut lengths, formed profiles, or hardware items (e.g., clinch nuts vs. tapped bosses), completely blocking manufacturing and assembly. -> Add a complete BOM / Parts List table (Item No., Qty, Part Number, Description, Material/Spec) on Sheet 1 and place matching item balloons on every individual frame member and hardware item across the views.\n- **Sheet 1, Front View & Left Side View:** All four hole patterns controlled by Positional Feature Control Frames (|⌖|Ø1Ⓜ|A|B|C|)—specifically 6xØ5 (top flange), 6x Ø 4 (bottom flange), Ø 6.5 (left flange), and 2x Ø 5/16\"-18 (left flange)—have zero locating dimensions from Datums A, B, or C and zero hole-to-hole spacing dimensions, and lack the Basic dimension boxes required for positional tolerancing. (ASME-Y14.5-2018 10.2) -> Holes cannot be programmed, punched, drilled, or CMM-inspected because their X, Y, and Z coordinates on the 1389.3 x 929.9 mm frame are undefined, and scaling from the drawing is prohibited. -> Add Basic locating dimensions enclosed in rectangles from Datums A, B, and C (plus Basic pattern spacing) for every hole and fastener group (6X Ø5, 6X Ø4, Ø6.5, and 2X 5/16-18 UNC).\n- **Sheet 1, Front View, Left Side View & Sections A-A, B-B, C-C:** Essential frame geometry is under-dimensioned: the right-hand vertical member width is omitted on the Front View (only the left member is dimensioned as 55.4 ±0.5), the overall flange width of Section A-A is missing, the horizontal extent of the lower cutout/step (71.6 ±0.5 / 389 ±0.5) relative to the right edge is undefined, and the 2 M 3 features lack horizontal location dimensions from Datum A. (ASME-Y14.5-2018 4.1(b)) -> Shop personnel cannot determine the right-side member width, lower cutout geometry, or M3 mounting locations without guessing or scaling the 2D views, preventing fabrication. -> Fully dimension the right vertical frame member width, Section A-A overall width, lower step/notch horizontal extent, and horizontal/depth coordinates for the 2X M3 features.\n\n### P1 (Major)\n- **Sheet 1, Title Block, Zone Q22-Q23:** The title block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision designation, and immediately below specifies 'unless otherwise stated, ISO 2768-mK applies'. Invoking ISO 2768-mK alongside ASME Y14.5 introduces conflicting default principles (Rule #1 Envelope Principle vs. ISO 8015 Independency, plus ISO 2768-K general geometric tolerances). (ASME-Y14.5-2018 1.3) -> Omitting the exact ASME Y14.5-2018 designation and mixing ISO 2768-mK creates contractual and CMM inspection ambiguity over form, orientation, and size-envelope defaults. -> Update the title block standard citation to 'ASME Y14.5-2018', remove the conflicting 'ISO 2768-mK' reference, and replace it with an explicit ASME-compliant general Profile tolerance note or general ± linear/angular tolerance table.\n- **Sheet 1, Left Side View, 2x Ø 5/16\"-18 Callout:** The Position FCF (|⌖|Ø1Ⓜ|A|B|C|) on the 2x Ø 5/16\"-18 threaded feature omits the mandatory Projected Tolerance Zone modifier (Ⓟ) and minimum projection height, and applies an MMC modifier (Ⓜ) to an untoleranced nominal screw thread callout without specifying pitch-cylinder or minor-diameter limits. (ASME-Y14.5-2018 10.4.1) -> Without Ⓟ, angular tilt of the threaded holes within the 1 mm positional zone can cause 5/16\"-18 fasteners to interfere with mating parts; additionally, MMC bonus tolerance is undefined on a screw thread without explicit size limits. -> Add the Projected Tolerance Zone modifier (Ⓟ) followed by the minimum projection height (maximum mating part thickness), remove Ⓜ (defaulting to RFS), and specify complete thread limits/class.\n- **Sheet 1, Requirements Notes 5-8:** Requirements 5-8 mandate powder coating ('19-4004 TPG \"Tap Shoe\"', 'Glimmer Fine Texture', 'Tiger Drylac'), but the drawing fails to state whether dimensional limits and hole tolerances apply BEFORE or AFTER powder coating and specifies no masking requirements for threaded features or Datum A. (ASME-Y14.5-2018 5.4) -> Powder coating typically adds 0.05-0.13 mm per surface (0.10-0.26 mm on hole diameters), which will cause undersized holes and clogged M3 and 5/16\"-18 threads unless masking or pre-coat limits are defined. -> Add an explicit general note stating whether dimensional limits apply BEFORE or AFTER powder coating per ASME Y14.5-2018 5.4.1, and specify masking plugs/caps for all threaded holes and Datum A contact zones if required.\n- **Sheet 1, Left Side View (2 M 3 & 2x Ø 5/16\"-18):** [High Cost Impact] The drawing mixes imperial (5/16\"-18) and metric (M3) fasteners on a 3.175 mm thick Aluminum 5052-H32 frame without specifying self-clinching nuts (PEM) or weld nuts. Tapping 5/16\"-18 (1.41 mm pitch) directly into 3.175 mm soft 5052-H32 aluminum yields only ~2.25 engaged threads. -> Directly tapped 5/16\"-18 threads in 3.175 mm 5052-H32 aluminum face high thread-stripping risk under assembly torque, and mixing imperial and metric threads increases tooling, kitting, and assembly error costs. -> Specify self-clinching nuts (PEM) or weld nuts in the BOM/callouts to guarantee full thread engagement, and standardize the 5/16\"-18 fasteners to metric (e.g., M8) to avoid dual-system tooling setups.\n- **Sheet 1, Left Side View, 2x Ø 5/16\"-18 Callout:** An inch thread callout ('2x Ø 5/16\"-18') appears on a millimeter drawing ('ALL DIMENSIONS IN MM') without the mandatory 'IN' suffix, erroneously prefixes a screw thread with the diameter symbol 'Ø' and quotation mark '\"', and omits thread series and class (e.g., UNC-2B). (ASME-Y14.5-2018 4.2.4) -> Suppliers cannot verify the intended thread class of fit or whether inch vs. metric inspection gages apply. -> Remove 'Ø' and '\"', add thread series/class and 'IN' suffix (e.g., '2X 5/16-18 UNC-2B IN'), or convert the feature to a standard metric thread callout.\n- **Sheet 1, Front View (3.175), Section A-A (3.175) & Section C-C (3.18):** The sheet metal wall thickness is specified inconsistently as 3.175 mm in the Front View and Section A-A versus 3.18 mm in Section C-C, without a linear stock tolerance or commercial plate/gage reference for nominal 1/8 in (0.125 in) 5052-H32 aluminum sheet. (ASME-Y14.5-2018 4.1(i)) -> Conflicting thickness values across views and unstated stock tolerances create ambiguity as to whether standard ASTM B209 sheet thickness tolerances apply or precision thickness machining is expected. -> Unify the nominal sheet thickness value across all views and sections (e.g., 3.18 mm) and explicitly reference commercial stock thickness tolerances (or specify an explicit tolerance).\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Left Side View, Ø 6.5 Callout:** The 'Ø 6.5' callout leader points to a single hole on the left vertical flange while multiple identical holes are drawn along the same flange, omitting the repetitive feature count prefix (e.g., '<N>X'). (ASME-Y14.5-2018 4.6.5) -> Manufacturing and inspection cannot verify how many Ø6.5 holes are required or governed by the attached |⌖|Ø1Ⓜ|A|B|C| FCF. -> Prefix the callout with the exact hole count in uppercase 'X' format (e.g., '6X Ø6.5') or dimension each hole individually.\n- **Sheet 1, Front View, Left Side View & Sections A-A, B-B:** Multiple feature and prefix syntax errors violate ASME Y14.5-2018 rules: repetitive 'X' uses lowercase 'x' with inconsistent spacing ('6xØ5', '6x Ø 4', '2x Ø 5/16\"-18', and '2 M 3' omits 'X'); diameter 'Ø' and radius 'R' prefixes include spaces before numeric values ('Ø 4', 'Ø 6.5', 'R 4'). (ASME-Y14.5-2018 6.3.4) -> Inconsistent symbol formatting causes drafting confusion and degrades automated drawing extraction/inspection planning. -> Standardize all repetitive and prefix callouts to uppercase 'X' with one space after 'X' and zero space after 'Ø' or 'R' (e.g., '6X Ø5', '6X Ø4', '2X M3', 'Ø6.5', 'R4').\n- **Sheet 1, Left Side View, Bottom Flange (19 ±0.1):** [High Cost Impact] The flange depth at the bottom of the Left Side View is toleranced at 19 ±0.1 mm, whereas the corresponding flange depth in Section B-B is 19 ±0.5 mm on a 930 mm long formed and welded 5052-H32 assembly. -> Holding ±0.1 mm on a formed sheet-metal flange over a welded frame exceeds standard press-brake capability and forces secondary machining or tight fixture calibration, unnecessarily increasing part cost. -> Relax '19 ±0.1' to '19 ±0.5' to match Section B-B and standard sheet-metal forming capability unless a mating interface strictly requires ±0.1 mm.\n- **Sheet 1, Section Views B-B, A-A & C-C:** Section views B-B, A-A, and C-C omit cross-hatching on the cut material cross-sections, and Section A-A is rotated 90 degrees relative to its horizontal cutting plane on the Front View without an orientation note. -> Lack of section hatching and unlabeled section rotation make it harder for fabricators to distinguish cut wall profiles from background flanges. -> Add standard 45-degree section hatching to all cut walls in Sections A-A, B-B, and C-C, and align Section A-A to its cutting plane or add a 'ROTATED 90°' notation.\n- **Sheet 1, Title Block Approval & Weight Cells:** Title block sign-off fields (CHECKED, MFG. APPROVAL, QUALITY APPROVAL) are blank, and both DECLARED WEIGHT and COMPUTED WEIGHT display placeholder '[*]' text. -> Missing part mass prevents handling/freight estimation, and unapproved sign-off fields prevent controlled production release beyond initial RFQ. -> Populate the computed/declared assembly weight and obtain engineering, manufacturing, and quality approvals prior to production release.\n\n### P3 (Suggestion)\n- **Sheet 1, Requirements Notes 1-3:** General Requirements 1-3 use subjective workmanship criteria ('free of defects, obvious scratches, dents, or blemishes' and 'sanded and deburred until smooth to the touch') without defining viewing conditions or quantitative edge-break limits. (ASME-Y14.5-2018 4.1(s)) -> Subjective cosmetic and deburring criteria can trigger receiving-inspection disputes or excessive manual sanding labor. -> Quantify edge-break tolerances (e.g., 'BREAK SHARP EDGES 0.2-0.5 MM') and reference an objective cosmetic inspection specification defining viewing distance and lighting.\n\n## Welding standard Audit\n\n**Welding Standard:** AWS A2.4:2007\n\n### P0 (Critical / Blocker)\n- None identified.\n\n### P1 (Major)\n- **Sheet 1, Front View, Top-Left Corner Weld Symbol:** The corner welding symbol calls out an other-side V-groove weld with '4 corners' in the tail, but omits groove angle, root opening, depth of bevel/weld size, and welding process designation (Tables A.2-A.4), and applies a single '4 corners' callout across top and bottom miter joints that have different cross-sections (Section B-B 35.2 mm vs. Section C-C 78 mm). (AWS-A2.4-2007 5.11.3) -> Top and bottom corner joints are not identical, so the unqualified '4 corners' callout leaves groove preparation, weld process, and weld sizing to shop discretion, risking improper penetration or structural weakness. -> Remove the unqualified '4 corners' tail note and provide distinct AWS A2.4 welding symbols (or dimensioned joint detail references in the tail) for the top and bottom corner geometries, specifying the official AWS process code (e.g., GTAW or GMAW), groove angle, root opening, and weld size S(E).\n- **Sheet 1, Left Side View, Top-Left Weld Note & Front View Weld Symbol:** Postweld flush finishing at Datum A is specified using a separate prose note ('welds must be flush with datum A surface') instead of placing the standard AWS A2.4 flush contour symbol paired with a mechanical finishing designator (G, M, C, or U) directly on the welding symbol. (AWS-A2.4-2007 6.6.2) -> Welders and fabricators may overlook the prose note or be uncertain whether as-welded flushness or mechanical grinding/machining is required, risking weld crown interference on the primary Datum A mounting surface. -> Add the AWS A2.4 flush contour symbol with the required finishing letter (e.g., 'G' for grinding or 'M' for machining) on the other-side (Datum A) groove weld symbol and delete the separate prose note.\n\n### P2 (Minor / Clarity)\n- None identified.\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T04:42:14.048Z",
+  "rulebookVersion": "ASME Y14.5-2018 + AWS A2.4:2007",
+  "ruleCount": 437,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": true,
+  "weldingStandard": "AWS A2.4:2007"
+}

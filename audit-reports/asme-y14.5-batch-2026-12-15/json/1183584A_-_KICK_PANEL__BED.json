@@ -1,0 +1,394 @@
+{
+  "drawingName": "1183584A - KICK PANEL, BED",
+  "executive_summary": "A manufacturing design review of drawing 1183584A - KICK PANEL, BED identified 20 findings (1 P0, 10 P1, 7 P2, and 2 P3) that currently prevent unambiguous fabrication and inspection under ASME Y14.5-2018. Critical blockers and major issues include an un-dimensioned vertical slot alongside a missing second slot feature that conflicts with the 16X Ø7mm callout, non-basic locating dimensions paired with a Position FCF, missing form/size/orientation controls and restraint guidance for the 1.52 mm flexible sheet Datum Reference Frame A|B|C, lack of a general profile tolerance for CAD-defined perimeter notches, missing pre/post-coating applicability in Note 5, an un-updated Isometric View still showing removed bends, duplicate Revision A entries, and an omitted -2018 standard designation. Three cost-impact items were also flagged where RFS Ø0.5 positional tolerancing over a 1957.1 mm sheet span, non-standard 1.52 mm stock thickness, and unbounded cosmetic scratch requirements unnecessarily drive scrap and inspection cost.",
+  "generalAssessment": "A manufacturing design review of drawing 1183584A - KICK PANEL, BED identified 20 findings (1 P0, 10 P1, 7 P2, and 2 P3) that currently prevent unambiguous fabrication and inspection under ASME Y14.5-2018. Critical blockers and major issues include an un-dimensioned vertical slot alongside a missing second slot feature that conflicts with the 16X Ø7mm callout, non-basic locating dimensions paired with a Position FCF, missing form/size/orientation controls and restraint guidance for the 1.52 mm flexible sheet Datum Reference Frame A|B|C, lack of a general profile tolerance for CAD-defined perimeter notches, missing pre/post-coating applicability in Note 5, an un-updated Isometric View still showing removed bends, duplicate Revision A entries, and an omitted -2018 standard designation. Three cost-impact items were also flagged where RFS Ø0.5 positional tolerancing over a 1957.1 mm sheet span, non-standard 1.52 mm stock thickness, and unbounded cosmetic scratch requirements unnecessarily drive scrap and inspection cost.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View, Zones J5-K13",
+      "description": "The elongated vertical slot located at 368.6 mm from the left edge and 38.4 mm from the bottom edge has no width, length, or end-radius dimensions, and the second feature implied by the 2X 38.4 and 5X 1588.6 counts is completely missing from the Front View at (1588.6, 38.4) even though a second slot appears in the Isometric View.",
+      "impact": "Fabrication cannot proceed because the slot size and geometry are undefined and a required feature is omitted from the primary orthographic view, creating severe risk of scrapped parts or missing mating cutouts.",
+      "recommendedFix": "Add the missing slot geometry at (1588.6, 38.4) to the Front View and explicitly dimension slot width, overall length, and fully rounded end radii (with R only per 4.5.4) or govern via a separate slot callout and basic location dimensions.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 556,
+        "xmin": 168,
+        "ymax": 584,
+        "xmax": 530
+      }
+    },
+    {
+      "id": "finding-p1-p1-2",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zones G12-H13",
+      "description": "The Positional Feature Control Frame (Position diameter 0.5 relative to A, B, C) is paired with non-basic locating dimensions (86, 368.6, 978.6, 1588.6, 1871.1, and vertical coordinates 38.4 through 428.4) that are instead governed by Note 6 (ALL POINT TO POINT DIMENSIONS ±1.5MM).",
+      "impact": "Direct plus-minus locating tolerances have no defined meaning for features of size under ASME Y14.5-2018 and directly conflict with the diameter 0.5 positional tolerance zone, causing inspection ambiguity and conflicting acceptance criteria.",
+      "recommendedFix": "Enclose all hole and slot true-position locating dimensions from Datums B and C in Basic dimension rectangles and exclude them from Note 6 plus-minus tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 10.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 425,
+        "xmin": 463,
+        "ymax": 452,
+        "xmax": 526
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Hole Callout, Zone G12",
+      "description": "The callout 16X Ø7mm conflicts with the visible geometry of 14 round holes plus 1 visible vertical slot (and 1 missing slot location implied by 2X 38.4), erroneously lumping elongated slots under a Ø7mm round-hole size specification.",
+      "impact": "The shop floor cannot determine whether 16 round holes are required or if 2 of the 16 features are slots, leading to mis-punched or mis-drilled panels.",
+      "recommendedFix": "Correct the round hole callout to 14X Ø7 (verify exact count) and add a separate callout and FCF for the 2X vertical slots with explicit width and length.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 425,
+        "xmin": 463,
+        "ymax": 440,
+        "xmax": 505
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Hole FCF, Zone G12",
+      "description": "The Positional tolerance diameter 0.5 is applied RFS (no MMC modifier) across a 1957.1 mm long by 1.52 mm thick 5052-H32 aluminum sheet relative to raw edge Datums B and C.",
+      "impact": "Denying MMC bonus tolerance on Ø7mm ±0.15mm clearance holes over a nearly 2-meter flexible sheet significantly increases fabrication setup precision, CMM/hard-gage fixturing cost, and scrap rates compared to standard sheet-metal tolerances.",
+      "recommendedFix": "Apply the MMC modifier to the positional tolerance (e.g., Ø0.8M or Ø1.0M depending on mating fastener clearance) to capture up to 0.30 mm of bonus tolerance and relax non-critical positioning cost.",
+      "asmeCitation": "ASME-Y14.5-2018 10.3.1",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 436,
+        "xmin": 463,
+        "ymax": 450,
+        "xmax": 505
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View & Front View, Datums A, B, C (Zones F12-G17, K2, L2)",
+      "description": "Primary planar Datum A has no flatness control and its thickness (NOMINAL THICKNESS : 1.52mm) has no tolerance, while secondary Datum B and tertiary Datum C have no perpendicularity or form tolerances relating them to higher-precedence datums.",
+      "impact": "Under Note 6 (ALL ANGLES ±2°), edges B and C could be out of square by up to 68 mm over the 1957.1 mm length, making the Datum Reference Frame A|B|C geometrically unstable and impossible to inspect consistently.",
+      "recommendedFix": "Add a flatness tolerance to Primary Datum A, specify a thickness tolerance (or commercial sheet tolerance), and apply explicit perpendicularity tolerances to Datum B relative to A and Datum C relative to A and B.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 350,
+        "xmin": 463,
+        "ymax": 386,
+        "xmax": 700
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View, Datum A, Zones F16-J17",
+      "description": "Primary Datum A is the full planar face of a 1.52 mm thick, 1957.1 mm by 503.9 mm 5052-H32 aluminum sheet, yet no restraint note or datum target scheme is specified for this non-rigid part.",
+      "impact": "Sheet-metal bow or twist in the free state will cause the 2-meter panel to rock on a surface plate, producing non-repeatable Datum A simulation and false positional failures for the 16X features.",
+      "recommendedFix": "Add an explicit inspection restraint note per ASME Y14.5-2018 7.20 (or define a 3-point datum target set A1, A2, A3 per 7.24.4) if the panel is inspected clamped in its installed condition.",
+      "asmeCitation": "ASME-Y14.5-2018 7.20",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 363,
+        "xmin": 668,
+        "ymax": 590,
+        "xmax": 700
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Note 2 & Note 6, Zones G19-M24",
+      "description": "Note 2 and Note 6 defer un-dimensioned part geometry (such as the stepped perimeter notches and corner cutouts in the Front View) to 3D Model 1468536 with Note 6 applying plus-minus point-to-point/radii/angle tolerances instead of a General Profile of a Surface tolerance.",
+      "impact": "Omitting dimensions for irregular perimeter cutouts while relying on a CAD model without a general Profile FCF leaves the 3D surface boundaries untoleranced and ambiguous for inspection.",
+      "recommendedFix": "Add a General Profile of a Surface FCF (e.g., UNLESS OTHERWISE SPECIFIED, PROFILE OF A SURFACE 1.0 | A | B | C ALL OVER) to govern queried 3D CAD nominal geometry, or fully dimension all perimeter notches.",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 578,
+        "xmin": 772,
+        "ymax": 675,
+        "xmax": 955
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes, Note 5, Zones J19-J24",
+      "description": "Note 5 specifies that Color and Finish are to be applied after welding and prior to hardware installation, but omits whether drawing dimensional and geometric limits apply before or after coating and references welding not shown on this detail drawing.",
+      "impact": "Inspectors cannot determine whether hole sizes (Ø7mm ±0.15mm) and positional tolerances must be met before or after paint/coating buildup or post-welding distortion.",
+      "recommendedFix": "Explicitly state in Note 5 whether all dimensional and geometric limits apply BEFORE or AFTER coating/finishing per 5.4.1, and clarify which requirements apply at the detail level versus post-weld assembly.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 530,
+        "xmin": 772,
+        "ymax": 565,
+        "xmax": 980
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Isometric View & Note NEW EIN A-1, Zones B14-E23",
+      "description": "The Isometric View still displays three bent sheet-metal flanges marked with three A-1 flags and the singular note A-1 : BEND REMOVED, directly contradicting the Front, Right, and Bottom orthographic views which depict a completely flat panel.",
+      "impact": "Shop personnel may mistakenly form bends shown in the isometric view, question which bend was removed, or reject flat parts during receiving inspection.",
+      "recommendedFix": "Regenerate the Isometric View from the updated flat 3D CAD model so it agrees with the orthographic views, and update the EIN note to clarify that all three flanges/bends were removed.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 78,
+        "xmin": 563,
+        "ymax": 298,
+        "xmax": 952
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone R17",
+      "description": "The Title Block states TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory -2018 revision year designation.",
+      "impact": "Under ASME Y14.5-2018 Section 1.3 and 1.5, omitting the exact ASME Y14.5-2018 designation fails to formally invoke the 2018 standard and leaves legacy interpretation defaults ambiguous.",
+      "recommendedFix": "Update the Title Block or General Notes to state the exact designation ASME Y14.5-2018 (e.g., INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018).",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 914,
+        "xmin": 702,
+        "ymax": 928,
+        "xmax": 815
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Revision History Table, Zone A22-A24",
+      "description": "Both entries in the Revision History Table (INITIAL RELEASE dated 4/28/2025 and SEE NOTES dated 1/23/2026) carry Revision A, failing to increment the revision identifier after a major geometric change (removing bends per EIN A-1).",
+      "impact": "Duplicate Revision A across two distinct manufacturing configurations creates severe configuration-management and revision-control risk between old bent panels and new flat panels.",
+      "recommendedFix": "Increment the 1/23/2026 revision and the Title Block MAJOR REVISION field to B, and replace the vague description SEE NOTES with BEND REMOVED PER EIN A-1.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 6,
+        "xmin": 885,
+        "ymax": 50,
+        "xmax": 992
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View, Bottom-Left Dimensions, Zones K2-K5",
+      "description": "Two identical horizontal dimensions 5X 368.6 and 4X 368.6 are stacked on the same vertical feature column.",
+      "impact": "Redundant and conflicting feature counts (5X vs 4X) on the same dimension value cause confusion over how many features lie at 368.6 mm.",
+      "recommendedFix": "Delete the redundant 368.6 dimension line and ensure the remaining count accurately reflects the exact number of features on that X coordinate.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 600,
+        "xmin": 72,
+        "ymax": 626,
+        "xmax": 184
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Bottom View, Zone M2-M16",
+      "description": "The overall panel length 1957.1 is dimensioned redundantly on both the Front View and the Bottom View without enclosing either in reference parentheses.",
+      "impact": "Double dimensioning violates ASME Y14.5-2018 4.1(c) and creates potential discrepancy if only one view is updated during future revisions.",
+      "recommendedFix": "Remove the duplicate 1957.1 dimension from the Bottom View or enclose it in parentheses (1957.1) as a reference dimension.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 722,
+        "xmin": 72,
+        "ymax": 758,
+        "xmax": 628
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View & Right View, Thickness Callout, Zones F12-F16",
+      "description": "Material thickness is specified as NOMINAL THICKNESS : 1.52mm, which is a direct metric conversion of non-metric 0.060 in sheet rather than standard metric 1.5 mm or 1.6 mm (0.063 in) 5052-H32 aluminum stock, and omits a linear tolerance or commercial gage notation.",
+      "impact": "Calling out 1.52 mm on a metric drawing without a tolerance or standard sheet gage forces confusion with standard 1.5 mm metric or 0.063 in (1.60 mm) US aluminum sheet inventory and may trigger special material sourcing cost.",
+      "recommendedFix": "Verify design intent and specify standard stock thickness (e.g., 1.5 mm or 1.6 mm) with an explicit sheet thickness tolerance (or ASTM B209 / commercial sheet tolerance reference) per 4.1(i).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(i)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 350,
+        "xmin": 463,
+        "ymax": 368,
+        "xmax": 660
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Notes, Note 3, Zones H19-H23",
+      "description": "Note 3 requires that THE SURFACE SHOULD BE FREE OF DEFECTS, OBVIOUS SCRATCHES, DENTS, OR BLEMISHES across the entire part using subjective terms without defining cosmetic zones, viewing distance, or non-cosmetic backsides.",
+      "impact": "Enforcing subjective zero-blemish cosmetic quality on both sides of a 2-meter raw 5052-H32 aluminum sheet drives unnecessary protective film handling, special packaging, and high cosmetic rejection rates.",
+      "recommendedFix": "Identify the specific visible show-surface side (e.g., side opposite Datum A), specify a quantitative cosmetic acceptance standard or viewing distance, and permit minor handling marks on hidden/back surfaces.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 470,
+        "xmin": 772,
+        "ymax": 495,
+        "xmax": 960
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block & Field Callouts, Zone R23-R24",
+      "description": "The Title Block states ALL DIMENSIONS IN MM rather than the full ASME Y14.5-2018 4.2.3 unit note, and individual millimeter values redundantly include mm suffixes (16X Ø7mm, 1.52mm, Note 6 ±0.15MM / ±1.5MM / ±2MM).",
+      "impact": "Minor standard non-conformance and inconsistent unit formatting across the drawing.",
+      "recommendedFix": "Update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS and remove redundant mm suffixes from individual metric dimensions.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 914,
+        "xmin": 932,
+        "ymax": 928,
+        "xmax": 990
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View, Left Vertical Dimension Stack, Zones G1-K2",
+      "description": "All vertical hole-locating dimensions (503.9, 3X 428.4, 3X 363.4, 3X 298.4, 2X 258.1, 3X 164.9, 2X 38.4) are oriented vertically instead of horizontally (unidirectional), and 2X 38.4 crowds adjacent extension lines near Datum B and C.",
+      "impact": "Reduces drawing legibility and deviates from ASME Y14.5-2018 unidirectional reading direction recommendations.",
+      "recommendedFix": "Reorient all dimension numerals horizontally to read from the bottom of the sheet and increase spacing around 2X 38.4 and Datums B and C.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 393,
+        "xmin": 24,
+        "ymax": 638,
+        "xmax": 76
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block Sign-Off Fields, Zone R17-R19",
+      "description": "The CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks in the Title Block are blank on a Revision A drawing.",
+      "impact": "Lack of formal engineering, manufacturing, and quality sign-off indicates an unreviewed release and creates governance and audit non-compliance.",
+      "recommendedFix": "Obtain and record dated CHECKED, MFG. APPROVAL, and QUALITY APPROVAL signatures prior to production release.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 938,
+        "xmin": 702,
+        "ymax": 966,
+        "xmax": 785
+      }
+    },
+    {
+      "id": "finding-p1-p3-19",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "General Notes, Note 4, Zones H19-H21",
+      "description": "Note 4 (REMOVE ALL BURRS AND SHARP EDGES) does not specify a quantitative edge-break dimension or maximum radius range.",
+      "impact": "Leaves deburring extent open to operator interpretation during shop fabrication and inspection.",
+      "recommendedFix": "Specify an explicit edge-break range such as BREAK SHARP EDGES 0.1-0.4 MM MAX.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 505,
+        "xmin": 772,
+        "ymax": 520,
+        "xmax": 890
+      }
+    },
+    {
+      "id": "finding-p1-p3-20",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Front View, Baseline Dimension Stacks, Zones K2-K16",
+      "description": "Dense overlapping baseline coordinate dimensions are used to locate 16 features across the panel.",
+      "impact": "Crowded extension and dimension lines increase the risk of misreading X/Y coordinates during manual programming or inspection.",
+      "recommendedFix": "Consider converting the hole and slot locations to a clean tabular coordinate hole chart with unique feature IDs referenced to Datums B and C.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.2",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 595,
+        "xmin": 72,
+        "ymax": 660,
+        "xmax": 628
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1183584A - KICK PANEL, BED\n\n**Verdict:** REVISE (20 findings)\n\n**Executive Assessment:** A manufacturing design review of drawing 1183584A - KICK PANEL, BED identified 20 findings (1 P0, 10 P1, 7 P2, and 2 P3) that currently prevent unambiguous fabrication and inspection under ASME Y14.5-2018. Critical blockers and major issues include an un-dimensioned vertical slot alongside a missing second slot feature that conflicts with the 16X Ø7mm callout, non-basic locating dimensions paired with a Position FCF, missing form/size/orientation controls and restraint guidance for the 1.52 mm flexible sheet Datum Reference Frame A|B|C, lack of a general profile tolerance for CAD-defined perimeter notches, missing pre/post-coating applicability in Note 5, an un-updated Isometric View still showing removed bends, duplicate Revision A entries, and an omitted -2018 standard designation. Three cost-impact items were also flagged where RFS Ø0.5 positional tolerancing over a 1957.1 mm sheet span, non-standard 1.52 mm stock thickness, and unbounded cosmetic scratch requirements unnecessarily drive scrap and inspection cost.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Front View, Zones J5-K13:** The elongated vertical slot located at 368.6 mm from the left edge and 38.4 mm from the bottom edge has no width, length, or end-radius dimensions, and the second feature implied by the 2X 38.4 and 5X 1588.6 counts is completely missing from the Front View at (1588.6, 38.4) even though a second slot appears in the Isometric View. (ASME-Y14.5-2018 4.1(b)) -> Fabrication cannot proceed because the slot size and geometry are undefined and a required feature is omitted from the primary orthographic view, creating severe risk of scrapped parts or missing mating cutouts. -> Add the missing slot geometry at (1588.6, 38.4) to the Front View and explicitly dimension slot width, overall length, and fully rounded end radii (with R only per 4.5.4) or govern via a separate slot callout and basic location dimensions.\n\n### P1 (Major)\n- **Front View, Zones G12-H13:** The Positional Feature Control Frame (Position diameter 0.5 relative to A, B, C) is paired with non-basic locating dimensions (86, 368.6, 978.6, 1588.6, 1871.1, and vertical coordinates 38.4 through 428.4) that are instead governed by Note 6 (ALL POINT TO POINT DIMENSIONS ±1.5MM). (ASME-Y14.5-2018 10.2) -> Direct plus-minus locating tolerances have no defined meaning for features of size under ASME Y14.5-2018 and directly conflict with the diameter 0.5 positional tolerance zone, causing inspection ambiguity and conflicting acceptance criteria. -> Enclose all hole and slot true-position locating dimensions from Datums B and C in Basic dimension rectangles and exclude them from Note 6 plus-minus tolerances.\n- **Front View, Hole Callout, Zone G12:** The callout 16X Ø7mm conflicts with the visible geometry of 14 round holes plus 1 visible vertical slot (and 1 missing slot location implied by 2X 38.4), erroneously lumping elongated slots under a Ø7mm round-hole size specification. (ASME-Y14.5-2018 4.1(d)) -> The shop floor cannot determine whether 16 round holes are required or if 2 of the 16 features are slots, leading to mis-punched or mis-drilled panels. -> Correct the round hole callout to 14X Ø7 (verify exact count) and add a separate callout and FCF for the 2X vertical slots with explicit width and length.\n- **Front View, Hole FCF, Zone G12:** [High Cost Impact] The Positional tolerance diameter 0.5 is applied RFS (no MMC modifier) across a 1957.1 mm long by 1.52 mm thick 5052-H32 aluminum sheet relative to raw edge Datums B and C. (ASME-Y14.5-2018 10.3.1) -> Denying MMC bonus tolerance on Ø7mm ±0.15mm clearance holes over a nearly 2-meter flexible sheet significantly increases fabrication setup precision, CMM/hard-gage fixturing cost, and scrap rates compared to standard sheet-metal tolerances. -> Apply the MMC modifier to the positional tolerance (e.g., Ø0.8M or Ø1.0M depending on mating fastener clearance) to capture up to 0.30 mm of bonus tolerance and relax non-critical positioning cost.\n- **Right View & Front View, Datums A, B, C (Zones F12-G17, K2, L2):** Primary planar Datum A has no flatness control and its thickness (NOMINAL THICKNESS : 1.52mm) has no tolerance, while secondary Datum B and tertiary Datum C have no perpendicularity or form tolerances relating them to higher-precedence datums. (ASME-Y14.5-2018 7.9) -> Under Note 6 (ALL ANGLES ±2°), edges B and C could be out of square by up to 68 mm over the 1957.1 mm length, making the Datum Reference Frame A|B|C geometrically unstable and impossible to inspect consistently. -> Add a flatness tolerance to Primary Datum A, specify a thickness tolerance (or commercial sheet tolerance), and apply explicit perpendicularity tolerances to Datum B relative to A and Datum C relative to A and B.\n- **Right View, Datum A, Zones F16-J17:** Primary Datum A is the full planar face of a 1.52 mm thick, 1957.1 mm by 503.9 mm 5052-H32 aluminum sheet, yet no restraint note or datum target scheme is specified for this non-rigid part. (ASME-Y14.5-2018 7.20) -> Sheet-metal bow or twist in the free state will cause the 2-meter panel to rock on a surface plate, producing non-repeatable Datum A simulation and false positional failures for the 16X features. -> Add an explicit inspection restraint note per ASME Y14.5-2018 7.20 (or define a 3-point datum target set A1, A2, A3 per 7.24.4) if the panel is inspected clamped in its installed condition.\n- **General Notes, Note 2 & Note 6, Zones G19-M24:** Note 2 and Note 6 defer un-dimensioned part geometry (such as the stepped perimeter notches and corner cutouts in the Front View) to 3D Model 1468536 with Note 6 applying plus-minus point-to-point/radii/angle tolerances instead of a General Profile of a Surface tolerance. (ASME-Y14.5-2018 11.2) -> Omitting dimensions for irregular perimeter cutouts while relying on a CAD model without a general Profile FCF leaves the 3D surface boundaries untoleranced and ambiguous for inspection. -> Add a General Profile of a Surface FCF (e.g., UNLESS OTHERWISE SPECIFIED, PROFILE OF A SURFACE 1.0 | A | B | C ALL OVER) to govern queried 3D CAD nominal geometry, or fully dimension all perimeter notches.\n- **General Notes, Note 5, Zones J19-J24:** Note 5 specifies that Color and Finish are to be applied after welding and prior to hardware installation, but omits whether drawing dimensional and geometric limits apply before or after coating and references welding not shown on this detail drawing. (ASME-Y14.5-2018 5.4) -> Inspectors cannot determine whether hole sizes (Ø7mm ±0.15mm) and positional tolerances must be met before or after paint/coating buildup or post-welding distortion. -> Explicitly state in Note 5 whether all dimensional and geometric limits apply BEFORE or AFTER coating/finishing per 5.4.1, and clarify which requirements apply at the detail level versus post-weld assembly.\n- **Isometric View & Note NEW EIN A-1, Zones B14-E23:** The Isometric View still displays three bent sheet-metal flanges marked with three A-1 flags and the singular note A-1 : BEND REMOVED, directly contradicting the Front, Right, and Bottom orthographic views which depict a completely flat panel. (ASME-Y14.5-2018 4.1(d)) -> Shop personnel may mistakenly form bends shown in the isometric view, question which bend was removed, or reject flat parts during receiving inspection. -> Regenerate the Isometric View from the updated flat 3D CAD model so it agrees with the orthographic views, and update the EIN note to clarify that all three flanges/bends were removed.\n- **Title Block, Zone R17:** The Title Block states TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory -2018 revision year designation. (ASME-Y14.5-2018 1.3) -> Under ASME Y14.5-2018 Section 1.3 and 1.5, omitting the exact ASME Y14.5-2018 designation fails to formally invoke the 2018 standard and leaves legacy interpretation defaults ambiguous. -> Update the Title Block or General Notes to state the exact designation ASME Y14.5-2018 (e.g., INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018).\n- **Revision History Table, Zone A22-A24:** Both entries in the Revision History Table (INITIAL RELEASE dated 4/28/2025 and SEE NOTES dated 1/23/2026) carry Revision A, failing to increment the revision identifier after a major geometric change (removing bends per EIN A-1). -> Duplicate Revision A across two distinct manufacturing configurations creates severe configuration-management and revision-control risk between old bent panels and new flat panels. -> Increment the 1/23/2026 revision and the Title Block MAJOR REVISION field to B, and replace the vague description SEE NOTES with BEND REMOVED PER EIN A-1.\n\n### P2 (Minor / Clarity)\n- **Front View, Bottom-Left Dimensions, Zones K2-K5:** Two identical horizontal dimensions 5X 368.6 and 4X 368.6 are stacked on the same vertical feature column. (ASME-Y14.5-2018 4.1(c)) -> Redundant and conflicting feature counts (5X vs 4X) on the same dimension value cause confusion over how many features lie at 368.6 mm. -> Delete the redundant 368.6 dimension line and ensure the remaining count accurately reflects the exact number of features on that X coordinate.\n- **Bottom View, Zone M2-M16:** The overall panel length 1957.1 is dimensioned redundantly on both the Front View and the Bottom View without enclosing either in reference parentheses. (ASME-Y14.5-2018 4.1(c)) -> Double dimensioning violates ASME Y14.5-2018 4.1(c) and creates potential discrepancy if only one view is updated during future revisions. -> Remove the duplicate 1957.1 dimension from the Bottom View or enclose it in parentheses (1957.1) as a reference dimension.\n- **Front View & Right View, Thickness Callout, Zones F12-F16:** [High Cost Impact] Material thickness is specified as NOMINAL THICKNESS : 1.52mm, which is a direct metric conversion of non-metric 0.060 in sheet rather than standard metric 1.5 mm or 1.6 mm (0.063 in) 5052-H32 aluminum stock, and omits a linear tolerance or commercial gage notation. (ASME-Y14.5-2018 4.1(i)) -> Calling out 1.52 mm on a metric drawing without a tolerance or standard sheet gage forces confusion with standard 1.5 mm metric or 0.063 in (1.60 mm) US aluminum sheet inventory and may trigger special material sourcing cost. -> Verify design intent and specify standard stock thickness (e.g., 1.5 mm or 1.6 mm) with an explicit sheet thickness tolerance (or ASTM B209 / commercial sheet tolerance reference) per 4.1(i).\n- **General Notes, Note 3, Zones H19-H23:** [High Cost Impact] Note 3 requires that THE SURFACE SHOULD BE FREE OF DEFECTS, OBVIOUS SCRATCHES, DENTS, OR BLEMISHES across the entire part using subjective terms without defining cosmetic zones, viewing distance, or non-cosmetic backsides. (ASME-Y14.5-2018 4.1(d)) -> Enforcing subjective zero-blemish cosmetic quality on both sides of a 2-meter raw 5052-H32 aluminum sheet drives unnecessary protective film handling, special packaging, and high cosmetic rejection rates. -> Identify the specific visible show-surface side (e.g., side opposite Datum A), specify a quantitative cosmetic acceptance standard or viewing distance, and permit minor handling marks on hidden/back surfaces.\n- **Title Block & Field Callouts, Zone R23-R24:** The Title Block states ALL DIMENSIONS IN MM rather than the full ASME Y14.5-2018 4.2.3 unit note, and individual millimeter values redundantly include mm suffixes (16X Ø7mm, 1.52mm, Note 6 ±0.15MM / ±1.5MM / ±2MM). (ASME-Y14.5-2018 4.2.3) -> Minor standard non-conformance and inconsistent unit formatting across the drawing. -> Update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS and remove redundant mm suffixes from individual metric dimensions.\n- **Front View, Left Vertical Dimension Stack, Zones G1-K2:** All vertical hole-locating dimensions (503.9, 3X 428.4, 3X 363.4, 3X 298.4, 2X 258.1, 3X 164.9, 2X 38.4) are oriented vertically instead of horizontally (unidirectional), and 2X 38.4 crowds adjacent extension lines near Datum B and C. (ASME-Y14.5-2018 4.4.5) -> Reduces drawing legibility and deviates from ASME Y14.5-2018 unidirectional reading direction recommendations. -> Reorient all dimension numerals horizontally to read from the bottom of the sheet and increase spacing around 2X 38.4 and Datums B and C.\n- **Title Block Sign-Off Fields, Zone R17-R19:** The CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks in the Title Block are blank on a Revision A drawing. -> Lack of formal engineering, manufacturing, and quality sign-off indicates an unreviewed release and creates governance and audit non-compliance. -> Obtain and record dated CHECKED, MFG. APPROVAL, and QUALITY APPROVAL signatures prior to production release.\n\n### P3 (Suggestion)\n- **General Notes, Note 4, Zones H19-H21:** Note 4 (REMOVE ALL BURRS AND SHARP EDGES) does not specify a quantitative edge-break dimension or maximum radius range. (ASME-Y14.5-2018 4.1(s)) -> Leaves deburring extent open to operator interpretation during shop fabrication and inspection. -> Specify an explicit edge-break range such as BREAK SHARP EDGES 0.1-0.4 MM MAX.\n- **Front View, Baseline Dimension Stacks, Zones K2-K16:** Dense overlapping baseline coordinate dimensions are used to locate 16 features across the panel. (ASME-Y14.5-2018 4.6.2) -> Crowded extension and dimension lines increase the risk of misreading X/Y coordinates during manual programming or inspection. -> Consider converting the hole and slot locations to a clean tabular coordinate hole chart with unique feature IDs referenced to Datums B and C.",
+  "analyzedAt": "2026-12-16T01:26:29.819Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

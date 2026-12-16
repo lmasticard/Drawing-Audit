@@ -1,0 +1,277 @@
+{
+  "drawingName": "1189264 - FRONT CLOSING PANEL, KITCHEN (Rev A)",
+  "executive_summary": "This formal design review of drawing 1189264 (Front Closing Panel, Kitchen, Rev A) identified 14 total findings: 2 P0 critical blockers, 7 P1 major issues, 4 P2 minor clarity/drafting gaps, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily due to the two P0 blockers—omitted blind-hole depth for the 8X Ø3.175 ±0.2 mounting holes and a 5.4 mm hole-location contradiction caused by dimensioning the unlabeled Rear View from the edge opposite Datum B—alongside major P1 gaps including missing BOM adhesive specifications, an undefined manufacturer-discretion core that conflicts with the ±5% mass requirement, a high-cost single-sided lamination layup with an overly tight ±0.25 mm thickness profile, incomplete ASME Y14.5-2018 and datum qualifications, and ambiguous edgebanding extent callouts.",
+  "generalAssessment": "This formal design review of drawing 1189264 (Front Closing Panel, Kitchen, Rev A) identified 14 total findings: 2 P0 critical blockers, 7 P1 major issues, 4 P2 minor clarity/drafting gaps, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily due to the two P0 blockers—omitted blind-hole depth for the 8X Ø3.175 ±0.2 mounting holes and a 5.4 mm hole-location contradiction caused by dimensioning the unlabeled Rear View from the edge opposite Datum B—alongside major P1 gaps including missing BOM adhesive specifications, an undefined manufacturer-discretion core that conflicts with the ±5% mass requirement, a high-cost single-sided lamination layup with an overly tight ±0.25 mm thickness profile, incomplete ASME Y14.5-2018 and datum qualifications, and ambiguous edgebanding extent callouts.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Back View, Zone H13-J15",
+      "description": "The 8X Ø3.175 ±0.2 hole callout omits both a blind-hole depth specification and a THRU designation, and no hole depth or hidden/sectioned hole geometry appears in the Side View or Section A-A. Because the Front View depicts an unbroken Item 2 decorative laminate surface, these appear to be blind mounting holes in the 25.4 mm core, leaving depth completely undefined.",
+      "impact": "The holes are unmanufacturable without engineering clarification; drilling through the 25.4 mm core will pierce the 0.7 mm FENIX decorative front laminate and scrap the panel, whereas under-drilling prevents proper fastener engagement.",
+      "recommendedFix": "Add an explicit blind-hole depth with tolerance to the 8X Ø3.175 ±0.2 callout (or show a sectioned hole detail in Section A-A) and clarify the intended fastener/pilot-hole function.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 475,
+        "xmin": 528,
+        "ymax": 505,
+        "xmax": 598
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Back View, Zone J13-Q23",
+      "description": "In Third Angle Projection, the unlabeled Back View (projected to the right of the Right Side View) reverses left and right relative to the Front View, placing Datum B (left edge of Front View) on the RIGHT edge of the Back View. However, the basic hole-locating dimensions 4X 27.8 and 4X 669.1 originate from the LEFT edge of the Back View while the governing Position FCF (⌖|Ø0.5|A|B|C) references Datum B, and no datum symbols or view labels are shown on the Back View.",
+      "impact": "Fatal datum-origin contradiction; because the hole pattern is asymmetric horizontally (27.8 mm from one edge versus 691.5 - 669.1 = 22.4 mm from the opposite edge), inspecting or machining from the wrong edge shifts all 8 mounting holes by 5.4 mm and causes assembly failure.",
+      "recommendedFix": "Explicitly label the view (e.g., REAR VIEW), display Datum Feature Symbols B and C on the corresponding edges of that view, and re-anchor 4X 27.8 and 4X 669.1 directly from the edge establishing Datum B.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 475,
+        "xmin": 528,
+        "ymax": 818,
+        "xmax": 936
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bill of Materials & Note 2, Zone A12-C19",
+      "description": "General Note 2 mandates that adhesive performance shall not degrade below 60C as specified by the manufacturer, yet the Bill of Materials lists only Item 1 (Composite Core), Item 2 (Top Laminate), and Item 3 (Edge Banding) with no laminating or edgebanding adhesive line items specified.",
+      "impact": "Incomplete assembly BOM; uncontrolled adhesive selection by the supplier risks delamination at 60C or RoHS non-compliance under Note 3.",
+      "recommendedFix": "Add approved laminating and edge-banding adhesive line items (Qty AR, Supplier, and Part Number or specification) to the BOM, or explicitly cite approved adhesive specifications in Note 2.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 50,
+        "xmin": 480,
+        "ymax": 126,
+        "xmax": 782
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bill of Materials (Item 1), Zone B12-B19",
+      "description": "BOM Item 1 specifies COMPOSITE CORE, AT MANUFACTURER DISCRETION 1IN THICK with dash placeholders for Supplier and Part Number, and the Title Block states MATERIAL: COMPOSITE, GENERIC. This directly conflicts with Note 1 (CRITICAL TO FUNCTION DRAWING) and Note 11, which mandates actual panel mass verification within 5% of 4.845 kg (~600 kg/m3 effective density).",
+      "impact": "High cost and functional risk; leaving core material to vendor discretion can result in immediate rejection under Note 11's 5% mass tolerance (e.g., light foam/honeycomb vs. dense phenolic/fiberglass), inadequate screw retention in the Ø3.175 holes, and costly supplier requalification delays.",
+      "recommendedFix": "Specify an exact approved composite core material, density/grade, and qualified supplier/part number in BOM Item 1 and the Title Block, or define mandatory mechanical, density, and fastener pull-out requirements.",
+      "costImpact": true,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 65,
+        "xmin": 480,
+        "ymax": 88,
+        "xmax": 782
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail B (2:1) & Side View, Zone D17-G20",
+      "description": "Detail B and the BOM specify a 0.7 mm FENIX top laminate (Item 2) bonded to ONLY one face of the 1 IN (25.4 mm) composite core without a balancing backer sheet on the rear face, while the basic overall thickness 26.1 is controlled by Note 12's general Profile tolerance (⌓|0.5|A|B|C), allowing only ±0.25 mm total thickness variation including adhesive bondline.",
+      "impact": "Major manufacturing cost and scrap driver; single-sided lamination causes asymmetric thermal/hygroscopic bowing across the 691.5 x 447.48 mm panel, and standard 1-inch commercial core tolerances plus adhesive bondline variation routinely exceed ±0.25 mm unless expensive core calibration and fixturing are added.",
+      "recommendedFix": "Add a balancing backer laminate to the rear face to prevent warping, and relax the 26.1 thickness tolerance (or specify calibrated core thickness tolerances consistent with adhesive bondline variation).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 165,
+        "xmin": 690,
+        "ymax": 398,
+        "xmax": 830
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone Q18-Q19",
+      "description": "The Title Block lists TOLERANCE STANDARD: ASME Y14.5 without the mandatory -2018 revision designation required by ASME Y14.5-2018 Section 1.3.",
+      "impact": "Contractual and inspection ambiguity; omitting the exact standard designation leaves default interpretation undefined under Section 1.5 (potentially reverting to ASME PDS-1.1-2013 or earlier Y14.5 editions).",
+      "recommendedFix": "Update the Title Block standard callout to ASME Y14.5-2018 or add a general note stating INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 902,
+        "xmin": 702,
+        "ymax": 918,
+        "xmax": 780
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes (Note 12) & Front/Side Views, Zone G1-G5",
+      "description": "Primary datum A (laminate face), secondary datum B (left edgebanded surface), and tertiary datum C (top edgebanded surface) have no independent flatness or perpendicularity controls. Note 12 applies ⌓|0.5|A|B|C globally, making the datum features self-referential while locating datums B and C on flexible 1 mm polymer edgebanding.",
+      "impact": "Ambiguous Datum Reference Frame establishment during inspection; self-referential bilateral profile halves usable outward variation on datum A per 11.4.3.1 and fails to independently qualify perpendicularity between A, B, and C.",
+      "recommendedFix": "Add an explicit Flatness tolerance to Datum A, Perpendicularity to Datum B relative to A, and Perpendicularity to Datum C relative to A|B (or apply unilateral into-material profile Ⓤ 0 per 11.4.3.1 where intended).",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 375,
+        "xmin": 22,
+        "ymax": 394,
+        "xmax": 195
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zone J3-P11",
+      "description": "The Front View calls out 3 EDGEBANDING A ↔ B pointing to the top edge with A and B placed near the bottom-left and bottom-right corners without leader dots or path clarity indicating whether banding covers the bottom edge or wraps clockwise across the left, top, and right edges. Additionally, letters A and B collide with Datum A, Datum B, Section A-A, and Detail B, while the Back View places balloon 3 only on the top and right edges.",
+      "impact": "High risk of shop-floor misinterpretation causing edgebanding to be applied to the wrong edges or omitted on one side.",
+      "recommendedFix": "Replace extent labels A and B with unused letters (e.g., X and Y) terminated with leader dots on the exact corner extremities, add a chain line or explicit note (e.g., 3 EDGES: LEFT, TOP, RIGHT), and ensure consistent ballooning across views.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.19",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 470,
+        "xmin": 95,
+        "ymax": 805,
+        "xmax": 425
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bill of Materials (Items 2 & 3) & Note 7, Zone B12-C19",
+      "description": "BOM Items 2 and 3 both reference SEE NOTE 7 in their Part Number column, while Note 7 specifies MARK PART NUMBER W/ TAG OR LABEL WHERE SHOWN (For Harnesses/Other Misc Parts). No tag or label location is shown on the drawing, and Items 2 and 3 are permanently bonded laminate and edgebanding stock.",
+      "impact": "Conflicting assembly instructions that can trigger unnecessary QA rejections over missing individual tags on laminated subcomponents.",
+      "recommendedFix": "Remove SEE NOTE 7 from BOM Items 2 and 3, and either delete boilerplate Note 7 or add a clearly defined marking area on the rear face for the finished assembly part number and Note 6 lot/batch traceability label.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 88,
+        "xmin": 480,
+        "ymax": 126,
+        "xmax": 782
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone Q23-Q24",
+      "description": "The Title Block states ALL DIMENSIONS IN MM rather than the mandatory ASME Y14.5-2018 unit note wording UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, which is particularly important since BOM Item 1 uses 1IN THICK.",
+      "impact": "Minor standard non-compliance and slight unit-interpretation ambiguity where imperial nominal text appears in the BOM.",
+      "recommendedFix": "Update the Title Block or General Notes to state UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 902,
+        "xmin": 924,
+        "ymax": 918,
+        "xmax": 990
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone Q18-R21",
+      "description": "On this Revision A INITIAL RELEASE drawing, the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are all blank, and DECLARED WEIGHT contains an unpopulated placeholder [*] while Note 11 requires mass verification against the title block.",
+      "impact": "Document control non-compliance; unapproved release status and ambiguity over whether Note 11 checks against COMPUTED WEIGHT (4.845kg) or the missing DECLARED WEIGHT.",
+      "recommendedFix": "Obtain and record all required engineering, manufacturing, and quality sign-offs, and populate DECLARED WEIGHT (or revise Note 11 to reference COMPUTED WEIGHT explicitly).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 918,
+        "xmin": 702,
+        "ymax": 976,
+        "xmax": 848
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Back View (Right Side) & Front View (Left Side), Zone H22-M23",
+      "description": "Dimensions 2X 23.4, 2X 68.4, 2X 302.4, 2X 347.4 (Back View), 447.48 (Front View), and (1) (Detail B) are oriented vertically instead of horizontally (unidirectional reading from the bottom). In addition, 2X 23.4 and 2X 68.4 are tightly crowded near the top-right corner of the Back View with extension-line overlap.",
+      "impact": "Reduced drawing readability and increased risk of shop-floor misreading of basic hole Y-coordinates.",
+      "recommendedFix": "Orient all dimension text horizontally to read from the bottom of the drawing and increase spacing between the 2X 23.4 and 2X 68.4 dimension lines.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 462,
+        "xmin": 892,
+        "ymax": 680,
+        "xmax": 936
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes (Note 4 & Note 10), Zone C1-G8",
+      "description": "Note 10 states R 0.2MM MINIMUM with a prohibited space after R, an unnecessary MM suffix, MINIMUM instead of MIN, and no upper bound (which conflicts with Note 12's 0.5 mm profile zone while leaving WHERE APPLICABLE undefined). Note 4 also cites LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT without a document number or revision, and Note 2 writes 60C without a degree symbol.",
+      "impact": "Ambiguity regarding allowable corner rounding on laminated/edgebanded edges and inability to locate the exact governing finish specification.",
+      "recommendedFix": "Format Note 10 as BREAK ALL SHARP EDGES R0.2-R0.4 (or specify an upper limit with clear edge applicability), add the exact document number/revision to Note 4, and correct 60C to 60°C in Note 2.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 128,
+        "xmin": 22,
+        "ymax": 345,
+        "xmax": 295
+      }
+    },
+    {
+      "id": "finding-p1-p3-14",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail B (2:1), Zone E19-F20",
+      "description": "In Detail B (2:1), the leader from item balloon 1 enters the hatched cross-section of the composite core and terminates with an arrowhead inside the surface area rather than a dot.",
+      "impact": "Minor drafting inconsistency compared to dot-terminated surface leaders elsewhere on the sheet.",
+      "recommendedFix": "Change the termination of balloon 1's leader in Detail B to a dot within the hatched core area.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.4",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 265,
+        "xmin": 765,
+        "ymax": 305,
+        "xmax": 805
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1189264 - FRONT CLOSING PANEL, KITCHEN (Rev A)\n\n**Verdict:** REVISE (14 findings)\n\n**Executive Assessment:** This formal design review of drawing 1189264 (Front Closing Panel, Kitchen, Rev A) identified 14 total findings: 2 P0 critical blockers, 7 P1 major issues, 4 P2 minor clarity/drafting gaps, and 1 P3 suggestion. The drawing is not ready for manufacturing release primarily due to the two P0 blockers—omitted blind-hole depth for the 8X Ø3.175 ±0.2 mounting holes and a 5.4 mm hole-location contradiction caused by dimensioning the unlabeled Rear View from the edge opposite Datum B—alongside major P1 gaps including missing BOM adhesive specifications, an undefined manufacturer-discretion core that conflicts with the ±5% mass requirement, a high-cost single-sided lamination layup with an overly tight ±0.25 mm thickness profile, incomplete ASME Y14.5-2018 and datum qualifications, and ambiguous edgebanding extent callouts.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Back View, Zone H13-J15:** The 8X Ø3.175 ±0.2 hole callout omits both a blind-hole depth specification and a THRU designation, and no hole depth or hidden/sectioned hole geometry appears in the Side View or Section A-A. Because the Front View depicts an unbroken Item 2 decorative laminate surface, these appear to be blind mounting holes in the 25.4 mm core, leaving depth completely undefined. (ASME-Y14.5-2018 4.1(b)) -> The holes are unmanufacturable without engineering clarification; drilling through the 25.4 mm core will pierce the 0.7 mm FENIX decorative front laminate and scrap the panel, whereas under-drilling prevents proper fastener engagement. -> Add an explicit blind-hole depth with tolerance to the 8X Ø3.175 ±0.2 callout (or show a sectioned hole detail in Section A-A) and clarify the intended fastener/pilot-hole function.\n- **Sheet 1, Back View, Zone J13-Q23:** In Third Angle Projection, the unlabeled Back View (projected to the right of the Right Side View) reverses left and right relative to the Front View, placing Datum B (left edge of Front View) on the RIGHT edge of the Back View. However, the basic hole-locating dimensions 4X 27.8 and 4X 669.1 originate from the LEFT edge of the Back View while the governing Position FCF (⌖|Ø0.5|A|B|C) references Datum B, and no datum symbols or view labels are shown on the Back View. (ASME-Y14.5-2018 4.6) -> Fatal datum-origin contradiction; because the hole pattern is asymmetric horizontally (27.8 mm from one edge versus 691.5 - 669.1 = 22.4 mm from the opposite edge), inspecting or machining from the wrong edge shifts all 8 mounting holes by 5.4 mm and causes assembly failure. -> Explicitly label the view (e.g., REAR VIEW), display Datum Feature Symbols B and C on the corresponding edges of that view, and re-anchor 4X 27.8 and 4X 669.1 directly from the edge establishing Datum B.\n\n### P1 (Major)\n- **Sheet 1, Bill of Materials & Note 2, Zone A12-C19:** General Note 2 mandates that adhesive performance shall not degrade below 60C as specified by the manufacturer, yet the Bill of Materials lists only Item 1 (Composite Core), Item 2 (Top Laminate), and Item 3 (Edge Banding) with no laminating or edgebanding adhesive line items specified. -> Incomplete assembly BOM; uncontrolled adhesive selection by the supplier risks delamination at 60C or RoHS non-compliance under Note 3. -> Add approved laminating and edge-banding adhesive line items (Qty AR, Supplier, and Part Number or specification) to the BOM, or explicitly cite approved adhesive specifications in Note 2.\n- **Sheet 1, Bill of Materials (Item 1), Zone B12-B19:** [High Cost Impact] BOM Item 1 specifies COMPOSITE CORE, AT MANUFACTURER DISCRETION 1IN THICK with dash placeholders for Supplier and Part Number, and the Title Block states MATERIAL: COMPOSITE, GENERIC. This directly conflicts with Note 1 (CRITICAL TO FUNCTION DRAWING) and Note 11, which mandates actual panel mass verification within 5% of 4.845 kg (~600 kg/m3 effective density). -> High cost and functional risk; leaving core material to vendor discretion can result in immediate rejection under Note 11's 5% mass tolerance (e.g., light foam/honeycomb vs. dense phenolic/fiberglass), inadequate screw retention in the Ø3.175 holes, and costly supplier requalification delays. -> Specify an exact approved composite core material, density/grade, and qualified supplier/part number in BOM Item 1 and the Title Block, or define mandatory mechanical, density, and fastener pull-out requirements.\n- **Sheet 1, Detail B (2:1) & Side View, Zone D17-G20:** [High Cost Impact] Detail B and the BOM specify a 0.7 mm FENIX top laminate (Item 2) bonded to ONLY one face of the 1 IN (25.4 mm) composite core without a balancing backer sheet on the rear face, while the basic overall thickness 26.1 is controlled by Note 12's general Profile tolerance (⌓|0.5|A|B|C), allowing only ±0.25 mm total thickness variation including adhesive bondline. -> Major manufacturing cost and scrap driver; single-sided lamination causes asymmetric thermal/hygroscopic bowing across the 691.5 x 447.48 mm panel, and standard 1-inch commercial core tolerances plus adhesive bondline variation routinely exceed ±0.25 mm unless expensive core calibration and fixturing are added. -> Add a balancing backer laminate to the rear face to prevent warping, and relax the 26.1 thickness tolerance (or specify calibrated core thickness tolerances consistent with adhesive bondline variation).\n- **Sheet 1, Title Block, Zone Q18-Q19:** The Title Block lists TOLERANCE STANDARD: ASME Y14.5 without the mandatory -2018 revision designation required by ASME Y14.5-2018 Section 1.3. (ASME-Y14.5-2018 1.3) -> Contractual and inspection ambiguity; omitting the exact standard designation leaves default interpretation undefined under Section 1.5 (potentially reverting to ASME PDS-1.1-2013 or earlier Y14.5 editions). -> Update the Title Block standard callout to ASME Y14.5-2018 or add a general note stating INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018.\n- **Sheet 1, General Notes (Note 12) & Front/Side Views, Zone G1-G5:** Primary datum A (laminate face), secondary datum B (left edgebanded surface), and tertiary datum C (top edgebanded surface) have no independent flatness or perpendicularity controls. Note 12 applies ⌓|0.5|A|B|C globally, making the datum features self-referential while locating datums B and C on flexible 1 mm polymer edgebanding. (ASME-Y14.5-2018 7.9) -> Ambiguous Datum Reference Frame establishment during inspection; self-referential bilateral profile halves usable outward variation on datum A per 11.4.3.1 and fails to independently qualify perpendicularity between A, B, and C. -> Add an explicit Flatness tolerance to Datum A, Perpendicularity to Datum B relative to A, and Perpendicularity to Datum C relative to A|B (or apply unilateral into-material profile Ⓤ 0 per 11.4.3.1 where intended).\n- **Sheet 1, Front View, Zone J3-P11:** The Front View calls out 3 EDGEBANDING A ↔ B pointing to the top edge with A and B placed near the bottom-left and bottom-right corners without leader dots or path clarity indicating whether banding covers the bottom edge or wraps clockwise across the left, top, and right edges. Additionally, letters A and B collide with Datum A, Datum B, Section A-A, and Detail B, while the Back View places balloon 3 only on the top and right edges. (ASME-Y14.5-2018 6.3.19) -> High risk of shop-floor misinterpretation causing edgebanding to be applied to the wrong edges or omitted on one side. -> Replace extent labels A and B with unused letters (e.g., X and Y) terminated with leader dots on the exact corner extremities, add a chain line or explicit note (e.g., 3 EDGES: LEFT, TOP, RIGHT), and ensure consistent ballooning across views.\n- **Sheet 1, Bill of Materials (Items 2 & 3) & Note 7, Zone B12-C19:** BOM Items 2 and 3 both reference SEE NOTE 7 in their Part Number column, while Note 7 specifies MARK PART NUMBER W/ TAG OR LABEL WHERE SHOWN (For Harnesses/Other Misc Parts). No tag or label location is shown on the drawing, and Items 2 and 3 are permanently bonded laminate and edgebanding stock. -> Conflicting assembly instructions that can trigger unnecessary QA rejections over missing individual tags on laminated subcomponents. -> Remove SEE NOTE 7 from BOM Items 2 and 3, and either delete boilerplate Note 7 or add a clearly defined marking area on the rear face for the finished assembly part number and Note 6 lot/batch traceability label.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Title Block, Zone Q23-Q24:** The Title Block states ALL DIMENSIONS IN MM rather than the mandatory ASME Y14.5-2018 unit note wording UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, which is particularly important since BOM Item 1 uses 1IN THICK. (ASME-Y14.5-2018 4.2.3) -> Minor standard non-compliance and slight unit-interpretation ambiguity where imperial nominal text appears in the BOM. -> Update the Title Block or General Notes to state UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.\n- **Sheet 1, Title Block, Zone Q18-R21:** On this Revision A INITIAL RELEASE drawing, the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are all blank, and DECLARED WEIGHT contains an unpopulated placeholder [*] while Note 11 requires mass verification against the title block. -> Document control non-compliance; unapproved release status and ambiguity over whether Note 11 checks against COMPUTED WEIGHT (4.845kg) or the missing DECLARED WEIGHT. -> Obtain and record all required engineering, manufacturing, and quality sign-offs, and populate DECLARED WEIGHT (or revise Note 11 to reference COMPUTED WEIGHT explicitly).\n- **Sheet 1, Back View (Right Side) & Front View (Left Side), Zone H22-M23:** Dimensions 2X 23.4, 2X 68.4, 2X 302.4, 2X 347.4 (Back View), 447.48 (Front View), and (1) (Detail B) are oriented vertically instead of horizontally (unidirectional reading from the bottom). In addition, 2X 23.4 and 2X 68.4 are tightly crowded near the top-right corner of the Back View with extension-line overlap. (ASME-Y14.5-2018 4.4.5) -> Reduced drawing readability and increased risk of shop-floor misreading of basic hole Y-coordinates. -> Orient all dimension text horizontally to read from the bottom of the drawing and increase spacing between the 2X 23.4 and 2X 68.4 dimension lines.\n- **Sheet 1, General Notes (Note 4 & Note 10), Zone C1-G8:** Note 10 states R 0.2MM MINIMUM with a prohibited space after R, an unnecessary MM suffix, MINIMUM instead of MIN, and no upper bound (which conflicts with Note 12's 0.5 mm profile zone while leaving WHERE APPLICABLE undefined). Note 4 also cites LIGHTSHIP COLOR AND FINISH SPECIFICATION DOCUMENT without a document number or revision, and Note 2 writes 60C without a degree symbol. (ASME-Y14.5-2018 4.5.2) -> Ambiguity regarding allowable corner rounding on laminated/edgebanded edges and inability to locate the exact governing finish specification. -> Format Note 10 as BREAK ALL SHARP EDGES R0.2-R0.4 (or specify an upper limit with clear edge applicability), add the exact document number/revision to Note 4, and correct 60C to 60°C in Note 2.\n\n### P3 (Suggestion)\n- **Sheet 1, Detail B (2:1), Zone E19-F20:** In Detail B (2:1), the leader from item balloon 1 enters the hatched cross-section of the composite core and terminates with an arrowhead inside the surface area rather than a dot. (ASME-Y14.5-2018 4.4.4) -> Minor drafting inconsistency compared to dot-terminated surface leaders elsewhere on the sheet. -> Change the termination of balloon 1's leader in Detail B to a dot within the hatched core area.",
+  "analyzedAt": "2026-12-16T01:27:31.642Z",
+  "rulebookVersion": "ASME Y14.5-2018 (Assembly)",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": false,
+  "weldingStandard": null
+}

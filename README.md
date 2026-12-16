@@ -176,6 +176,21 @@ Findings are strictly categorized into four engineering priority tiers and forma
    NODE_ENV=production npm start
    ```
 
+### Self-Hosting for External Users
+
+A multi-stage `Dockerfile`, `docker-compose.yml`, and full production deployment guide ([SELF_HOSTING.md](SELF_HOSTING.md)) are included for deploying Drawing Audit on your own VPS, Cloud Run, Railway, Render, or Fly.io instance with:
+
+- Optional shared workspace access passcode (`APP_ACCESS_CODE`) backed by HMAC-signed Bearer tokens
+- Per-IP sliding-window rate limiting (`AUDIT_RATE_LIMIT_MAX`) and concurrency capping (`MAX_CONCURRENT_AUDITS`)
+- Reverse-proxy support (`TRUST_PROXY`), strict optional CORS origin allowlist (`ALLOWED_ORIGINS`), and configurable `GEMINI_MODEL`
+- Toggleable Google Drive integration (`VITE_ENABLE_GOOGLE_DRIVE=false`) so external visitors do not see personal Drive links
+
+```bash
+cp .env.example .env
+# Edit .env with GEMINI_API_KEY and optional APP_ACCESS_CODE
+docker compose up -d --build
+```
+
 ---
 
 ## Scope & Limitations

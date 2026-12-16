@@ -1,0 +1,354 @@
+{
+  "drawingName": "1192558_CRANK__WINDOW_HANDLE_A (CRANK, WINDOW HANDLE)",
+  "executive_summary": "This manufacturing design review of drawing 1192558 (CRANK, WINDOW HANDLE, Rev A) identified 18 actionable findings comprising 3 critical P0 blockers, 11 major P1 issues, and 4 minor P2 clarity items, making the drawing not ready for release. The three P0 blockers stem from a circular datum dependency between Datums A and B, missing locating dimensions for the positioned Ø5.5, Ø6, and Ø5.1 hole features, and a placeholder '[*]' in the Title Block DECLARED WEIGHT field that prevents execution of Note 10's mandatory 5% mass verification. Major P1 gaps include conflicting dual standards (ASME Y14.5 without '-2018' alongside ISO 2768-mK and Note 12's general Profile), missing Ø symbols in Position FCFs, a plus/minus locating dimension (16 ±0.2) on the Ø6 dowel hole, Detail B geometry mismatching Detail Circle B, a missing Type G part label location, and significant cost drivers including an IT6 (0.010 mm) bore in 316L stainless steel with unmarked 1.67 Cpk/100% inspection requirements and zero-radius sharp internal corners in Detail B.",
+  "generalAssessment": "This manufacturing design review of drawing 1192558 (CRANK, WINDOW HANDLE, Rev A) identified 18 actionable findings comprising 3 critical P0 blockers, 11 major P1 issues, and 4 minor P2 clarity items, making the drawing not ready for release. The three P0 blockers stem from a circular datum dependency between Datums A and B, missing locating dimensions for the positioned Ø5.5, Ø6, and Ø5.1 hole features, and a placeholder '[*]' in the Title Block DECLARED WEIGHT field that prevents execution of Note 10's mandatory 5% mass verification. Major P1 gaps include conflicting dual standards (ASME Y14.5 without '-2018' alongside ISO 2768-mK and Note 12's general Profile), missing Ø symbols in Position FCFs, a plus/minus locating dimension (16 ±0.2) on the Ø6 dowel hole, Detail B geometry mismatching Detail Circle B, a missing Type G part label location, and significant cost drivers including an IT6 (0.010 mm) bore in 316L stainless steel with unmarked 1.67 Cpk/100% inspection requirements and zero-radius sharp internal corners in Detail B.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F3) & Detail B (Zone C8)",
+      "description": "Circular datum dependency between Datum A and Datum B: in the Left View, Datum B is oriented relative to Datum A (perpendicularity 1 to A), whereas in Detail B, Datum A is oriented relative to Datum B and D (perpendicularity 0.2 to B and D) while Datum A is simultaneously used as the primary datum in multiple Position and Profile FCFs.",
+      "impact": "A circular datum reference (A controlled to B while B is controlled to A) makes the Datum Reference Frame mathematically indeterminate and impossible to set up or inspect reliably. Additionally, controlling Datum B to A with 1.0 mm perpendicularity while tolerancing features relative to |A|B| at 0.2 mm and 0.5 mm creates severe datum instability.",
+      "recommendedFix": "Break the circular reference by establishing a strict hierarchical DRF: control primary Datum A with a Flatness tolerance only, orient secondary Datum B perpendicular to A with a tight tolerance (e.g., 0.05 mm), and orient/locate tertiary Datum C (or D) relative to A and B.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 313,
+        "xmin": 204,
+        "ymax": 748,
+        "xmax": 725
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F1-G3), Main View (Zone F7-G8) & Detail B (Zone B6-C7)",
+      "description": "Missing locating dimensions for positioned features of size: the three Ø5.5±0.1 blind holes (|⌖|0.2Ⓜ|A|B|) lack basic locating coordinates from Datums A and B (and '3x 10' is ambiguous without defining center-to-center pitch or centerline alignment); the Ø5.1 +0.2/0 hole and 6 +0.2/0 cutout in Detail B lack locating dimensions; and the Ø6 dowel pin hole lacks a horizontal locating dimension. While Note 1 defers nominal geometry to the 3D model, the drawing does not invoke 'UNTOLERANCED DIMENSIONS ARE BASIC' and mixes untoleranced dimensions with plus/minus tolerances.",
+      "impact": "Machinists and CMM/gage inspectors cannot determine true position targets from the 2D drawing alone, halting fabrication and inspection or forcing unverified assumptions from CAD.",
+      "recommendedFix": "Add explicit Basic locating dimensions from Datums A, B, and C for the Ø5.5 hole pattern, Ø6 dowel hole, and Ø5.1 hole/cutout, or explicitly invoke ASME Y14.41 CAD-querying with 'UNTOLERANCED DIMENSIONS ARE BASIC' (removing conflicting plus/minus locating dimensions).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 130,
+        "xmin": 82,
+        "ymax": 821,
+        "xmax": 630
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zone H7-H8) & Requirements Note 10 (Zone C1-C3)",
+      "description": "Requirements Note 10 mandates 'ACTUAL MASS TO BE MEASURED AND VERIFIED TO BE WITHIN 5% OF MASS LISTED IN TITLE BLOCK', but the Title Block 'DECLARED WEIGHT' field contains the placeholder '[*]' rather than a numeric value (while 'COMPUTED WEIGHT' reads 0.036kg).",
+      "impact": "Quality control cannot complete mandatory mass acceptance verification against an undefined '[*]' declared weight, blocking part release; additionally, enforcing a ±5% mass check on a 36 g part (±1.8 g) adds 100% precision weighing cost.",
+      "recommendedFix": "Replace '[*]' in DECLARED WEIGHT with the verified numeric target mass (e.g., 0.036 kg) or amend Note 10 to reference COMPUTED WEIGHT, and confirm whether 100% mass verification is functionally necessary.",
+      "costImpact": true,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 338,
+        "xmin": 41,
+        "ymax": 903,
+        "xmax": 690
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zone G7-H8)",
+      "description": "The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year, and immediately beneath it invokes 'Unless otherwise stated, ISO 2768-mK applies', creating a dual-standard conflict with ASME Y14.5 and Note 12's general Profile tolerance (|⌓|1|A|B|C|).",
+      "impact": "Omitting '-2018' fails to legally invoke ASME Y14.5-2018 defaults (per 1.5), while combining ASME Y14.5 with ISO 2768-mK introduces contradictory Rule #1 (Envelope) vs. ISO 8015 (Independency) interpretations and ambiguous general tolerances.",
+      "recommendedFix": "Update the Title Block standard designation to 'ASME Y14.5-2018' and delete the 'ISO 2768-mK' statement so Note 12's general Profile of a Surface tolerance cleanly governs untoleranced Basic features.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 828,
+        "xmin": 405,
+        "ymax": 868,
+        "xmax": 690
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (Zone G8)",
+      "description": "A direct plus/minus locating tolerance ('16 ±0.2') is used to locate the Ø6 +0.01/0 dowel pin hole, which is simultaneously controlled by a Position FCF (|⌖|Ø0.5Ⓜ|A|B|C|).",
+      "impact": "Per Mandatory Appendix I-2, directly applied plus/minus location tolerances on regular features of size have no defined meaning in ASME Y14.5-2018 and conflict with the Ø0.5 positional tolerance zone.",
+      "recommendedFix": "Convert '16 ±0.2' into a Basic dimension ('[16]') referenced from the appropriate datum feature so the Position FCF solely governs hole location.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 685,
+        "xmin": 603,
+        "ymax": 767,
+        "xmax": 619
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F2) & Detail B (Zone B6-B7)",
+      "description": "The Position Feature Control Frames for the round Ø5.5 holes (|⌖|0.2Ⓜ|A|B|) and the round Ø5.1 hole (|⌖|0.2Ⓜ|A|B|) omit the diameter symbol ('Ø') preceding the 0.2 tolerance value.",
+      "impact": "Omitting 'Ø' transforms the intended cylindrical tolerance zone into an oriented pair of parallel planes of undefined direction, causing CMM/functional gage ambiguity.",
+      "recommendedFix": "Insert the diameter symbol 'Ø' immediately before '0.2' in both Position FCFs (|⌖|Ø0.2Ⓜ|A|B|C|).",
+      "asmeCitation": "ASME-Y14.5-2018 6.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 152,
+        "xmin": 149,
+        "ymax": 663,
+        "xmax": 558
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F2-F3) & Detail B (Zone B6-D8)",
+      "description": "Incomplete datum controls and under-constrained DRFs: (1) Primary planar Datum A in Detail B only has 2D line-element Straightness (|⏤|0.2|) instead of Flatness (⏥); (2) Datum D in Detail B has no form, orientation, or location control relative to A or B; (3) Datum C (attached to Ø5.1) and the Ø5.5 hole pattern use only two datums (|A|B|), leaving one translational degree of freedom unconstrained.",
+      "impact": "Without Flatness on Datum A, surface twist across the primary datum plane is uncontrolled; without full 3-datum constraint on Ø5.5 and Ø5.1 (which establishes Datum C), the features float along the A-B intersection axis and cannot accurately establish Datum C.",
+      "recommendedFix": "Apply Flatness (⏥) to primary planar Datum A, clarify/control or remove Datum D, and add the tertiary datum reference to the Ø5.5 and Ø5.1 Position FCFs.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 152,
+        "xmin": 149,
+        "ymax": 434,
+        "xmax": 725
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (Zone G7)",
+      "description": "In the 'Ø6 0 / +0.01' dowel pin hole size tolerance, the zero limit ('0') is stacked above '+0.01' instead of placing the plus/upper value above the minus/lower value.",
+      "impact": "Violates ASME Y14.5-2018 unilateral tolerance ordering and risks operators misreading the limits as negative/undersized (-0.01 / 0).",
+      "recommendedFix": "Reorder the stacked unilateral tolerance so '+0.01' appears above '0' (matching the formatting used on Ø5.1 +0.2/0 and 6 +0.2/0 in Detail B).",
+      "asmeCitation": "ASME-Y14.5-2018 5.3",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 739,
+        "xmin": 446,
+        "ymax": 764,
+        "xmax": 488
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (Zone G7)",
+      "description": "A Profile of a Surface FCF (|⌓|1|A|B|C|) is stacked beneath the '6mm Dowel Pin Hole' (Ø6 0/+0.01) leader callout.",
+      "impact": "Attaching a 1.0 mm Profile tolerance to a round hole governed by a 0.01 mm size tolerance and Ø0.5 mm Position FCF creates conflicting control (a refining Profile zone must be smaller than the size tolerance) and duplicates General Note 12.",
+      "recommendedFix": "Remove |⌓|1|A|B|C| from the Ø6 dowel pin hole callout; if intended for the external crank perimeter, move it to an exterior profile surface with an All-Around leader or rely on Note 12.",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 799,
+        "xmin": 513,
+        "ymax": 821,
+        "xmax": 582
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (Zone E7-F8) & Detail B (Zone B6-D9)",
+      "description": "Detail View 'B (4:1)' does not match the geometry enclosed by Detail Circle 'B' in the Main View: Circle B encompasses the upper Ø20 boss with the Ø6 dowel pin hole, whereas Detail B depicts a Ø5.1 +0.2/0 hole, a 6 +0.2/0 stepped cutout, and width '20' with no Ø6 hole shown.",
+      "impact": "Shop-floor personnel and inspectors cannot reconcile which physical end or face of the crank Detail B represents, risking machining features on the wrong end or side.",
+      "recommendedFix": "Reposition Detail Circle B (or add a rear/bottom projected view with hidden lines or view arrow) so the detail boundary unambiguously matches the features shown in Detail B (4:1).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 130,
+        "xmin": 469,
+        "ymax": 690,
+        "xmax": 725
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A (Zone E10-G11), Detail B (Zone D7) & Main View (Zone F7)",
+      "description": "Basic-boxed dimensions in Section A-A ('7.45', '10', '18', '10') have no associated Profile/Position FCF on the view (relying implicitly on Note 12's 1.0 mm Profile tolerance, which gives ±0.5 mm on a 2-decimal '7.45' dimension), while 'Ø20' (Main View) and '20' (Detail B) are untoleranced without Basic boxes, leaving it unclear whether ISO 2768-mK or Note 12 applies. Additionally, the '10', '18', and '10' stack in Section A-A sums to 38 mm if additive, conflicting visually with the 36 ±0.2 mm overall height.",
+      "impact": "Ambiguous tolerance assignment between ±0.1/0.2 mm (ISO 2768-mK) and ±0.5 mm (Note 12 Profile 1) and unclear vertical stackup in Section A-A can cause assembly interference or unnecessary scrap.",
+      "recommendedFix": "Clarify exact extension-line origins for '10', '18', and '10' in Section A-A relative to '36 ±0.2', remove ISO 2768-mK, enclose 'Ø20' and '20' in Basic boxes if governed by Note 12, and apply an explicit tighter tolerance to '7.45' if ±0.5 mm is too loose.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 572,
+        "xmin": 755,
+        "ymax": 766,
+        "xmax": 868
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 6 (Zone B1-B4)",
+      "description": "Note 6 states 'PLACE LABEL WHERE SHOWN ON PART' ('PART LABEL: TYPE G'), yet no label zone, flag, or leader indicating the Type G label placement appears anywhere on any view of the drawing.",
+      "impact": "Incomplete manufacturing/traceability definition prevents part marking compliance with LS-TS-0001 and will cause a receiving/shipping hold.",
+      "recommendedFix": "Add a chained/boxed label placement area with dimensions and a leader stating 'PART LABEL TYPE G PER LS-TS-0001' on an accessible flat surface of the crank.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 247,
+        "xmin": 41,
+        "ymax": 279,
+        "xmax": 422
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View (Zone G7) & Requirements Note 11 (Zone C1-C3)",
+      "description": "Tight 0.010 mm (IT6) bore tolerance on the 'Ø6 0/+0.01' dowel pin hole in work-hardening AISI Type 316L stainless steel, paired with Note 11 ('SC = SIGNIFICANT CHARACTERISTIC. MUST DEMONSTRATE PROCESS CONTROL CAPABILITY OF 1.67 cPk OR 100% INSPECTION') without actually marking any 'SC' symbols on the drawing.",
+      "impact": "Holding a 10 µm tolerance in 316L requires precision reaming/honing and temperature-stabilized air-gage/CMM inspection, and ambiguity over which features are 'SC' risks applying expensive 1.67 Cpk / 100% inspection across the entire part.",
+      "recommendedFix": "Evaluate whether a standard H7 (+0.012/0) or H8 (+0.018/0) fit satisfies dowel pin retention/slip function to reduce machining cost, and explicitly tag only true critical-to-function dimensions with the 'SC' symbol (or remove Note 11 if unused).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 350,
+        "xmin": 41,
+        "ymax": 821,
+        "xmax": 581
+      }
+    },
+    {
+      "id": "finding-p1-p1-14",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail B (Zone C6-C7)",
+      "description": "The '6 +0.2/0' stepped cutout/slot in Detail B is drawn with sharp 90-degree internal corners with no internal corner fillet radius specified (Note 9 only covers external edge breaks), in AISI Type 316L stainless steel.",
+      "impact": "Dead-sharp internal corners cannot be produced with standard rotary CNC endmills and force expensive wire EDM, sinker EDM, or broaching secondary operations in 316L stainless steel.",
+      "recommendedFix": "Specify the maximum functionally acceptable internal corner fillet radius (e.g., R0.5 MAX or R1.0 MAX) to allow standard CNC endmilling, or add an explicit relief undercut if sharp corner clearance is functionally required.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 292,
+        "xmin": 480,
+        "ymax": 365,
+        "xmax": 560
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F2 & G2), Main View (Zone F7) & Note 9 (Zone C1-C3)",
+      "description": "Drafting syntax errors: (1) '⌀5.5±0.1mm ↧5±0.1mmmm' contains a duplicate 'mmmm' typo and superfluous 'mm' suffixes on a millimeter drawing (violating 4.2.4); (2) '3x 10' uses lowercase 'x' with a space instead of '3X Ø5.5...' without a space before X (violating 4.6.5); (3) '⌀ 20' (Main View) and 'R 0.2MM' (Note 9) insert an illegal space after the Ø and R prefix symbols (violating 6.3.7).",
+      "impact": "Cluttered and non-standard syntax increases the risk of misreading hole counts, depths, or unit values during shop programming.",
+      "recommendedFix": "Revise the hole callout to '3X Ø5.5±0.1 ↧5±0.1', clarify the 10 mm pitch separately, and remove spaces after 'Ø' and 'R' ('Ø20', 'R0.2').",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 631,
+        "xmin": 134,
+        "ymax": 754,
+        "xmax": 270
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zone H5-H12 & A10-A12)",
+      "description": "Title Block omissions and mismatches: 'ALL DIMENSIONS IN MM' omits the mandatory 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' phrasing (4.2.3); 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' fields are blank on an 'INITIAL RELEASE' Rev A drawing; and DRAWN DATE ('7/3/2024') is nearly two years earlier than Revision A release date ('4/29/2026').",
+      "impact": "Unapproved sign-off blocks and inconsistent dates indicate the drawing has not completed formal engineering/manufacturing/quality release gates.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', verify revision/drawn dates, and obtain required Checker, Mfg, and Quality approvals prior to release.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 828,
+        "xmin": 405,
+        "ymax": 973,
+        "xmax": 982
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone F4), Main View (Zone G8), Detail B (Zone C6) & Section A-A (Zone F11)",
+      "description": "Vertical dimensions ('36 ±0.2', '16 ±0.2', '6 +0.2/0', '10', '18', '10') are oriented vertically (reading from the right side) rather than horizontally (unidirectional reading from the bottom of the drawing).",
+      "impact": "Mixed reading directions force frequent sheet rotation and reduce drawing legibility on the shop floor.",
+      "recommendedFix": "Reorient all dimension numerals horizontally to follow ASME Y14.5-2018 unidirectional reading convention.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 572,
+        "xmin": 286,
+        "ymax": 767,
+        "xmax": 868
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Notes 4 & 9 (Zone B1-C3)",
+      "description": "Note 4 contains duplicate sub-bullet labels ('a. PASSIVATED' followed by 'a. GENERAL SURFACE FINISH...'), and Note 9 ('BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (WHERE APPLICABLE)') specifies a minimum edge break with no upper limit and subjective '(WHERE APPLICABLE)' wording.",
+      "impact": "An unbounded minimum edge break allows operators to heavily chamfer/round edges adjacent to bearing surfaces or precision holes (such as the Ø6 dowel hole) while still meeting 'R0.2 MIN'.",
+      "recommendedFix": "Renumber the second bullet under Note 4 to 'b.', remove '(WHERE APPLICABLE)', and specify a bounded edge-break range (e.g., 'BREAK ALL SHARP EDGES R0.2–R0.4' excluding functional datum/bore edges as needed).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 194,
+        "xmin": 41,
+        "ymax": 338,
+        "xmax": 309
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1192558_CRANK__WINDOW_HANDLE_A (CRANK, WINDOW HANDLE)\n\n**Verdict:** REVISE (18 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1192558 (CRANK, WINDOW HANDLE, Rev A) identified 18 actionable findings comprising 3 critical P0 blockers, 11 major P1 issues, and 4 minor P2 clarity items, making the drawing not ready for release. The three P0 blockers stem from a circular datum dependency between Datums A and B, missing locating dimensions for the positioned Ø5.5, Ø6, and Ø5.1 hole features, and a placeholder '[*]' in the Title Block DECLARED WEIGHT field that prevents execution of Note 10's mandatory 5% mass verification. Major P1 gaps include conflicting dual standards (ASME Y14.5 without '-2018' alongside ISO 2768-mK and Note 12's general Profile), missing Ø symbols in Position FCFs, a plus/minus locating dimension (16 ±0.2) on the Ø6 dowel hole, Detail B geometry mismatching Detail Circle B, a missing Type G part label location, and significant cost drivers including an IT6 (0.010 mm) bore in 316L stainless steel with unmarked 1.67 Cpk/100% inspection requirements and zero-radius sharp internal corners in Detail B.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Left View (Zone F3) & Detail B (Zone C8):** Circular datum dependency between Datum A and Datum B: in the Left View, Datum B is oriented relative to Datum A (perpendicularity 1 to A), whereas in Detail B, Datum A is oriented relative to Datum B and D (perpendicularity 0.2 to B and D) while Datum A is simultaneously used as the primary datum in multiple Position and Profile FCFs. (ASME-Y14.5-2018 7.9) -> A circular datum reference (A controlled to B while B is controlled to A) makes the Datum Reference Frame mathematically indeterminate and impossible to set up or inspect reliably. Additionally, controlling Datum B to A with 1.0 mm perpendicularity while tolerancing features relative to |A|B| at 0.2 mm and 0.5 mm creates severe datum instability. -> Break the circular reference by establishing a strict hierarchical DRF: control primary Datum A with a Flatness tolerance only, orient secondary Datum B perpendicular to A with a tight tolerance (e.g., 0.05 mm), and orient/locate tertiary Datum C (or D) relative to A and B.\n- **Sheet 1, Left View (Zone F1-G3), Main View (Zone F7-G8) & Detail B (Zone B6-C7):** Missing locating dimensions for positioned features of size: the three Ø5.5±0.1 blind holes (|⌖|0.2Ⓜ|A|B|) lack basic locating coordinates from Datums A and B (and '3x 10' is ambiguous without defining center-to-center pitch or centerline alignment); the Ø5.1 +0.2/0 hole and 6 +0.2/0 cutout in Detail B lack locating dimensions; and the Ø6 dowel pin hole lacks a horizontal locating dimension. While Note 1 defers nominal geometry to the 3D model, the drawing does not invoke 'UNTOLERANCED DIMENSIONS ARE BASIC' and mixes untoleranced dimensions with plus/minus tolerances. (ASME-Y14.5-2018 4.1(b)) -> Machinists and CMM/gage inspectors cannot determine true position targets from the 2D drawing alone, halting fabrication and inspection or forcing unverified assumptions from CAD. -> Add explicit Basic locating dimensions from Datums A, B, and C for the Ø5.5 hole pattern, Ø6 dowel hole, and Ø5.1 hole/cutout, or explicitly invoke ASME Y14.41 CAD-querying with 'UNTOLERANCED DIMENSIONS ARE BASIC' (removing conflicting plus/minus locating dimensions).\n- **Sheet 1, Title Block (Zone H7-H8) & Requirements Note 10 (Zone C1-C3):** [High Cost Impact] Requirements Note 10 mandates 'ACTUAL MASS TO BE MEASURED AND VERIFIED TO BE WITHIN 5% OF MASS LISTED IN TITLE BLOCK', but the Title Block 'DECLARED WEIGHT' field contains the placeholder '[*]' rather than a numeric value (while 'COMPUTED WEIGHT' reads 0.036kg). -> Quality control cannot complete mandatory mass acceptance verification against an undefined '[*]' declared weight, blocking part release; additionally, enforcing a ±5% mass check on a 36 g part (±1.8 g) adds 100% precision weighing cost. -> Replace '[*]' in DECLARED WEIGHT with the verified numeric target mass (e.g., 0.036 kg) or amend Note 10 to reference COMPUTED WEIGHT, and confirm whether 100% mass verification is functionally necessary.\n\n### P1 (Major)\n- **Sheet 1, Title Block (Zone G7-H8):** The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' revision year, and immediately beneath it invokes 'Unless otherwise stated, ISO 2768-mK applies', creating a dual-standard conflict with ASME Y14.5 and Note 12's general Profile tolerance (|⌓|1|A|B|C|). (ASME-Y14.5-2018 1.3) -> Omitting '-2018' fails to legally invoke ASME Y14.5-2018 defaults (per 1.5), while combining ASME Y14.5 with ISO 2768-mK introduces contradictory Rule #1 (Envelope) vs. ISO 8015 (Independency) interpretations and ambiguous general tolerances. -> Update the Title Block standard designation to 'ASME Y14.5-2018' and delete the 'ISO 2768-mK' statement so Note 12's general Profile of a Surface tolerance cleanly governs untoleranced Basic features.\n- **Sheet 1, Main View (Zone G8):** A direct plus/minus locating tolerance ('16 ±0.2') is used to locate the Ø6 +0.01/0 dowel pin hole, which is simultaneously controlled by a Position FCF (|⌖|Ø0.5Ⓜ|A|B|C|). (ASME-Y14.5-2018 I-2) -> Per Mandatory Appendix I-2, directly applied plus/minus location tolerances on regular features of size have no defined meaning in ASME Y14.5-2018 and conflict with the Ø0.5 positional tolerance zone. -> Convert '16 ±0.2' into a Basic dimension ('[16]') referenced from the appropriate datum feature so the Position FCF solely governs hole location.\n- **Sheet 1, Left View (Zone F2) & Detail B (Zone B6-B7):** The Position Feature Control Frames for the round Ø5.5 holes (|⌖|0.2Ⓜ|A|B|) and the round Ø5.1 hole (|⌖|0.2Ⓜ|A|B|) omit the diameter symbol ('Ø') preceding the 0.2 tolerance value. (ASME-Y14.5-2018 6.6) -> Omitting 'Ø' transforms the intended cylindrical tolerance zone into an oriented pair of parallel planes of undefined direction, causing CMM/functional gage ambiguity. -> Insert the diameter symbol 'Ø' immediately before '0.2' in both Position FCFs (|⌖|Ø0.2Ⓜ|A|B|C|).\n- **Sheet 1, Left View (Zone F2-F3) & Detail B (Zone B6-D8):** Incomplete datum controls and under-constrained DRFs: (1) Primary planar Datum A in Detail B only has 2D line-element Straightness (|⏤|0.2|) instead of Flatness (⏥); (2) Datum D in Detail B has no form, orientation, or location control relative to A or B; (3) Datum C (attached to Ø5.1) and the Ø5.5 hole pattern use only two datums (|A|B|), leaving one translational degree of freedom unconstrained. (ASME-Y14.5-2018 7.9) -> Without Flatness on Datum A, surface twist across the primary datum plane is uncontrolled; without full 3-datum constraint on Ø5.5 and Ø5.1 (which establishes Datum C), the features float along the A-B intersection axis and cannot accurately establish Datum C. -> Apply Flatness (⏥) to primary planar Datum A, clarify/control or remove Datum D, and add the tertiary datum reference to the Ø5.5 and Ø5.1 Position FCFs.\n- **Sheet 1, Main View (Zone G7):** In the 'Ø6 0 / +0.01' dowel pin hole size tolerance, the zero limit ('0') is stacked above '+0.01' instead of placing the plus/upper value above the minus/lower value. (ASME-Y14.5-2018 5.3) -> Violates ASME Y14.5-2018 unilateral tolerance ordering and risks operators misreading the limits as negative/undersized (-0.01 / 0). -> Reorder the stacked unilateral tolerance so '+0.01' appears above '0' (matching the formatting used on Ø5.1 +0.2/0 and 6 +0.2/0 in Detail B).\n- **Sheet 1, Main View (Zone G7):** A Profile of a Surface FCF (|⌓|1|A|B|C|) is stacked beneath the '6mm Dowel Pin Hole' (Ø6 0/+0.01) leader callout. (ASME-Y14.5-2018 11.2) -> Attaching a 1.0 mm Profile tolerance to a round hole governed by a 0.01 mm size tolerance and Ø0.5 mm Position FCF creates conflicting control (a refining Profile zone must be smaller than the size tolerance) and duplicates General Note 12. -> Remove |⌓|1|A|B|C| from the Ø6 dowel pin hole callout; if intended for the external crank perimeter, move it to an exterior profile surface with an All-Around leader or rely on Note 12.\n- **Sheet 1, Main View (Zone E7-F8) & Detail B (Zone B6-D9):** Detail View 'B (4:1)' does not match the geometry enclosed by Detail Circle 'B' in the Main View: Circle B encompasses the upper Ø20 boss with the Ø6 dowel pin hole, whereas Detail B depicts a Ø5.1 +0.2/0 hole, a 6 +0.2/0 stepped cutout, and width '20' with no Ø6 hole shown. (ASME-Y14.5-2018 4.1(d)) -> Shop-floor personnel and inspectors cannot reconcile which physical end or face of the crank Detail B represents, risking machining features on the wrong end or side. -> Reposition Detail Circle B (or add a rear/bottom projected view with hidden lines or view arrow) so the detail boundary unambiguously matches the features shown in Detail B (4:1).\n- **Sheet 1, Section A-A (Zone E10-G11), Detail B (Zone D7) & Main View (Zone F7):** Basic-boxed dimensions in Section A-A ('7.45', '10', '18', '10') have no associated Profile/Position FCF on the view (relying implicitly on Note 12's 1.0 mm Profile tolerance, which gives ±0.5 mm on a 2-decimal '7.45' dimension), while 'Ø20' (Main View) and '20' (Detail B) are untoleranced without Basic boxes, leaving it unclear whether ISO 2768-mK or Note 12 applies. Additionally, the '10', '18', and '10' stack in Section A-A sums to 38 mm if additive, conflicting visually with the 36 ±0.2 mm overall height. (ASME-Y14.5-2018 4.1(a)) -> Ambiguous tolerance assignment between ±0.1/0.2 mm (ISO 2768-mK) and ±0.5 mm (Note 12 Profile 1) and unclear vertical stackup in Section A-A can cause assembly interference or unnecessary scrap. -> Clarify exact extension-line origins for '10', '18', and '10' in Section A-A relative to '36 ±0.2', remove ISO 2768-mK, enclose 'Ø20' and '20' in Basic boxes if governed by Note 12, and apply an explicit tighter tolerance to '7.45' if ±0.5 mm is too loose.\n- **Sheet 1, Requirements Note 6 (Zone B1-B4):** Note 6 states 'PLACE LABEL WHERE SHOWN ON PART' ('PART LABEL: TYPE G'), yet no label zone, flag, or leader indicating the Type G label placement appears anywhere on any view of the drawing. (ASME-Y14.5-2018 4.1(e)) -> Incomplete manufacturing/traceability definition prevents part marking compliance with LS-TS-0001 and will cause a receiving/shipping hold. -> Add a chained/boxed label placement area with dimensions and a leader stating 'PART LABEL TYPE G PER LS-TS-0001' on an accessible flat surface of the crank.\n- **Sheet 1, Main View (Zone G7) & Requirements Note 11 (Zone C1-C3):** [High Cost Impact] Tight 0.010 mm (IT6) bore tolerance on the 'Ø6 0/+0.01' dowel pin hole in work-hardening AISI Type 316L stainless steel, paired with Note 11 ('SC = SIGNIFICANT CHARACTERISTIC. MUST DEMONSTRATE PROCESS CONTROL CAPABILITY OF 1.67 cPk OR 100% INSPECTION') without actually marking any 'SC' symbols on the drawing. -> Holding a 10 µm tolerance in 316L requires precision reaming/honing and temperature-stabilized air-gage/CMM inspection, and ambiguity over which features are 'SC' risks applying expensive 1.67 Cpk / 100% inspection across the entire part. -> Evaluate whether a standard H7 (+0.012/0) or H8 (+0.018/0) fit satisfies dowel pin retention/slip function to reduce machining cost, and explicitly tag only true critical-to-function dimensions with the 'SC' symbol (or remove Note 11 if unused).\n- **Sheet 1, Detail B (Zone C6-C7):** [High Cost Impact] The '6 +0.2/0' stepped cutout/slot in Detail B is drawn with sharp 90-degree internal corners with no internal corner fillet radius specified (Note 9 only covers external edge breaks), in AISI Type 316L stainless steel. -> Dead-sharp internal corners cannot be produced with standard rotary CNC endmills and force expensive wire EDM, sinker EDM, or broaching secondary operations in 316L stainless steel. -> Specify the maximum functionally acceptable internal corner fillet radius (e.g., R0.5 MAX or R1.0 MAX) to allow standard CNC endmilling, or add an explicit relief undercut if sharp corner clearance is functionally required.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Left View (Zone F2 & G2), Main View (Zone F7) & Note 9 (Zone C1-C3):** Drafting syntax errors: (1) '⌀5.5±0.1mm ↧5±0.1mmmm' contains a duplicate 'mmmm' typo and superfluous 'mm' suffixes on a millimeter drawing (violating 4.2.4); (2) '3x 10' uses lowercase 'x' with a space instead of '3X Ø5.5...' without a space before X (violating 4.6.5); (3) '⌀ 20' (Main View) and 'R 0.2MM' (Note 9) insert an illegal space after the Ø and R prefix symbols (violating 6.3.7). (ASME-Y14.5-2018 4.6.5) -> Cluttered and non-standard syntax increases the risk of misreading hole counts, depths, or unit values during shop programming. -> Revise the hole callout to '3X Ø5.5±0.1 ↧5±0.1', clarify the 10 mm pitch separately, and remove spaces after 'Ø' and 'R' ('Ø20', 'R0.2').\n- **Sheet 1, Title Block (Zone H5-H12 & A10-A12):** Title Block omissions and mismatches: 'ALL DIMENSIONS IN MM' omits the mandatory 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' phrasing (4.2.3); 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' fields are blank on an 'INITIAL RELEASE' Rev A drawing; and DRAWN DATE ('7/3/2024') is nearly two years earlier than Revision A release date ('4/29/2026'). (ASME-Y14.5-2018 4.2.3) -> Unapproved sign-off blocks and inconsistent dates indicate the drawing has not completed formal engineering/manufacturing/quality release gates. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', verify revision/drawn dates, and obtain required Checker, Mfg, and Quality approvals prior to release.\n- **Sheet 1, Left View (Zone F4), Main View (Zone G8), Detail B (Zone C6) & Section A-A (Zone F11):** Vertical dimensions ('36 ±0.2', '16 ±0.2', '6 +0.2/0', '10', '18', '10') are oriented vertically (reading from the right side) rather than horizontally (unidirectional reading from the bottom of the drawing). (ASME-Y14.5-2018 4.4.5) -> Mixed reading directions force frequent sheet rotation and reduce drawing legibility on the shop floor. -> Reorient all dimension numerals horizontally to follow ASME Y14.5-2018 unidirectional reading convention.\n- **Sheet 1, Requirements Notes 4 & 9 (Zone B1-C3):** Note 4 contains duplicate sub-bullet labels ('a. PASSIVATED' followed by 'a. GENERAL SURFACE FINISH...'), and Note 9 ('BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (WHERE APPLICABLE)') specifies a minimum edge break with no upper limit and subjective '(WHERE APPLICABLE)' wording. -> An unbounded minimum edge break allows operators to heavily chamfer/round edges adjacent to bearing surfaces or precision holes (such as the Ø6 dowel hole) while still meeting 'R0.2 MIN'. -> Renumber the second bullet under Note 4 to 'b.', remove '(WHERE APPLICABLE)', and specify a bounded edge-break range (e.g., 'BREAK ALL SHARP EDGES R0.2–R0.4' excluding functional datum/bore edges as needed).\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T01:29:13.844Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

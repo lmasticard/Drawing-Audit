@@ -1,0 +1,316 @@
+{
+  "drawingName": "1173412_SPACER__VENT_SWIVEL_A.pdf (1173412 - SPACER, VENT SWIVEL, Rev A)",
+  "executive_summary": "This manufacturing design review of drawing 1173412 (SPACER, VENT SWIVEL, Rev A) identified 16 actionable findings comprising 3 P0 blockers, 6 P1 major issues, 5 P2 minor clarity gaps, and 2 P3 suggestions, rendering the drawing not ready for release without revision. The critical P0 blockers stem from missing horizontal locating dimensions, hole counts (2X), and THRU callouts for the Ø64.0 bore and Ø8.0 holes, an undefined outer profile and stepped thickness-view geometry, and Note 2's reliance on an unidentified 3D CAD model whose omitted features cannot be governed by a decimal-place general tolerance table. Major P1 issues include plus/minus hole-location tolerancing (I-2), complete absence of datums and GD&T controls for the swivel bore and mating faces, an incomplete 'ASME Y14.5' standard citation missing '-2018', an unresolved '[Core Material.Title]' title block field, metric trailing-zero violations with a 37 versus 74.0 tolerance conflict, and tight +/-0.1 mm and 6.3 mm tolerances on POM acetal copolymer that—along with stepped 3D end geometry—act as significant manufacturing cost drivers.",
+  "generalAssessment": "This manufacturing design review of drawing 1173412 (SPACER, VENT SWIVEL, Rev A) identified 16 actionable findings comprising 3 P0 blockers, 6 P1 major issues, 5 P2 minor clarity gaps, and 2 P3 suggestions, rendering the drawing not ready for release without revision. The critical P0 blockers stem from missing horizontal locating dimensions, hole counts (2X), and THRU callouts for the Ø64.0 bore and Ø8.0 holes, an undefined outer profile and stepped thickness-view geometry, and Note 2's reliance on an unidentified 3D CAD model whose omitted features cannot be governed by a decimal-place general tolerance table. Major P1 issues include plus/minus hole-location tolerancing (I-2), complete absence of datums and GD&T controls for the swivel bore and mating faces, an incomplete 'ASME Y14.5' standard citation missing '-2018', an unresolved '[Core Material.Title]' title block field, metric trailing-zero violations with a 37 versus 74.0 tolerance conflict, and tight +/-0.1 mm and 6.3 mm tolerances on POM acetal copolymer that—along with stepped 3D end geometry—act as significant manufacturing cost drivers.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zones B2-D5",
+      "description": "Critical locating dimensions and feature counts are missing: neither the central Ø64.0 bore nor the 96.0-spaced Ø8.0 mounting holes are horizontally dimensioned to the 120.0 outer contour or to each other, the Ø8.0 callout omits the 2X quantity prefix and THRU designation, and centerline symmetry is implied without dimensioning or tolerancing.",
+      "impact": "Fabrication and inspection cannot proceed without scaling or assuming symmetry, which is strictly prohibited under ASME Y14.5-2018 4.1(b), and the left Ø8.0 hole lacks an explicit size specification.",
+      "recommendedFix": "Add explicit horizontal locating dimensions tying the Ø64 bore and 2X Ø8 THRU hole pattern to a defined datum reference frame, prefix Ø8 with 2X, and add THRU to both hole callouts.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 172,
+        "xmin": 127,
+        "ymax": 499,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 2, Zones F9-F12",
+      "description": "Note 2 states 'ALL NOMINAL PART GEOMETRY IS DEFINED IN 3D MODEL UNLESS OTHERWISE SPECIFIED' without identifying the authoritative 3D CAD file number, revision, or MBD standard, while the drawing relies on a decimal-place linear tolerance table (X, X.X, X.XX) that cannot be applied to 3D CAD model geometry lacking decimal-place formatting.",
+      "impact": "Every feature omitted from the 2D views has no determinable tolerance and no traceable CAD dataset reference, preventing valid shop fabrication and CMM inspection.",
+      "recommendedFix": "Explicitly cite the authoritative 3D CAD model filename, revision, and ASME Y14.41 in Note 2, and replace the decimal-place general tolerance table with an explicit General Profile of a Surface tolerance (e.g., All Over per 11.2.3) or fully dimension all features on the 2D sheet.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 736,
+        "xmin": 710,
+        "ymax": 752,
+        "xmax": 947
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View & Bottom Thickness View, Zones B2-D4 & F2-F4",
+      "description": "The faceted outer profile angles (35.4 deg and 24.6 deg) lack linear vertex dimensions and have unclear extension-line origins, R37.0 points to a full circular edge (requiring diameter notation if circular) with no 2D depth/step definition, and stepped/indented end features visible in the 6.3 THK bottom view are completely undimensioned.",
+      "impact": "Machinists and inspectors cannot determine the exact outer corner coordinates, whether R37.0 represents a raised boss, recess, or flush tangent edge, or the geometry of the end steps shown in the thickness view.",
+      "recommendedFix": "Dimension all outer profile vertices and corner transitions explicitly (or define the full contour via Basic/CAD-linked Profile of a Surface), clarify the R37.0 feature and end steps in a dedicated Section View or Detail View, and dimension all step widths and depths.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 176,
+        "xmin": 79,
+        "ymax": 446,
+        "xmax": 333
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zones D3-D4",
+      "description": "The 96.0 center-to-center dimension locating the two Ø8.0 mounting holes uses a directly applied +/-0.1 mm general plus/minus tolerance instead of Basic dimensions paired with a Positional Feature Control Frame.",
+      "impact": "Under ASME Y14.5-2018 Mandatory Appendix I-2, directly toleranced plus/minus coordinate dimensions locating regular features of size have no defined meaning, causing inspection ambiguity and risking fastener interference.",
+      "recommendedFix": "Enclose the 96 hole-spacing dimension (and locating dimensions to datums) in a Basic dimension rectangle and control both Ø8 holes with a Position Feature Control Frame relative to an explicit Datum Reference Frame.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 448,
+        "xmin": 147,
+        "ymax": 468,
+        "xmax": 312
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zones B3-C4",
+      "description": "The drawing contains zero Datum Feature Symbols and zero GD&T Feature Control Frames; consequently, perpendicularity and cylindricity of the Ø64.0 vent swivel bore to the mounting faces, flatness of the 6.3 THK mating faces, and coaxiality/position relative to the Ø8.0 mounting holes are completely uncontrolled beyond size limits.",
+      "impact": "Limits of size do not control orientation or location between individual features (5.8.3); an out-of-square swivel bore or warped acetal face within +/-0.1 mm size limits can bind the vent swivel mechanism or misalign in assembly.",
+      "recommendedFix": "Assign primary Datum A to a primary mating face with a Flatness tolerance, secondary Datum B to the Ø64 bore with a Perpendicularity FCF to A, and tertiary Datum C for clocking, then locate the 2X Ø8 holes via Position to |A|B|C|.",
+      "asmeCitation": "ASME-Y14.5-2018 5.8.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 172,
+        "xmin": 173,
+        "ymax": 392,
+        "xmax": 300
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H6-H7",
+      "description": "The title block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision year.",
+      "impact": "Omitting the revision year leaves the governing standard (1994, 2009, or 2018) ambiguous, violating 1.3 and creating interpretation conflicts for default rules and obsolete symbols.",
+      "recommendedFix": "Update the title block entry to 'ASME Y14.5-2018' or add 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018' to the General Notes.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 404,
+        "ymax": 834,
+        "xmax": 577
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H7-H8",
+      "description": "The Title Block MATERIAL field contains an unresolved CAD property placeholder '[Core Material.Title]', while Note 1 lists a generic 'POM ACETAL COPOLYMER OR EQUIVALENT LIGHTSHIP APPROVED MATERIAL' without specifying grade, filler, or UV/thermal specification.",
+      "impact": "Unresolved placeholder text in a released Rev A drawing blocks automated ERP/BOM procurement and risks substitution of unsuitable acetal homopolymer/copolymer grades.",
+      "recommendedFix": "Replace '[Core Material.Title]' with the exact approved POM acetal copolymer material specification and grade matching Note 1, and remove ambiguous 'OR EQUIVALENT' wording unless an approved vendor list is referenced.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 897,
+        "xmin": 550,
+        "ymax": 936,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View & General Tolerance Block, Zones B3-D5",
+      "description": "Whole-number millimeter dimensions (120.0, 96.0, Ø64.0, Ø8.0, R37.0, 74.0) retain decimal points and trailing '.0' zeros in violation of metric formatting rules, while the vertical half-height dimension '37' omits '.0'—creating an asymmetric +/-0.5 mm tolerance on 37 versus +/-0.1 mm on the 74.0 overall height.",
+      "impact": "Violates ASME Y14.5-2018 4.3.1(b) and creates conflicting vertical symmetry tolerances across the horizontal centerline.",
+      "recommendedFix": "Remove decimal points and trailing zeros from all whole-number millimeter dimensions (120, 96, Ø64, Ø8, R37, 74), eliminate decimal-place-driven tolerance tables in favor of uniform or Profile general tolerances, and make 37 a Basic dimension (or reference (37) if centered by GD&T).",
+      "asmeCitation": "ASME-Y14.5-2018 4.3.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 225,
+        "xmin": 368,
+        "ymax": 406,
+        "xmax": 406
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Tolerance Block & Bottom View, Zones H1-H2 & F2-F5",
+      "description": "Applying +/-0.1 mm (X.X) general tolerances across 120.0 mm, 74.0 mm, the thin-walled (5.0 mm radial wall) Ø64.0 bore, and 6.3 THK (just shy of standard 1/4 in / 6.35 mm commercial sheet stock) on POM acetal copolymer imposes tight dimensional requirements on a high-CTE, high-shrinkage thermoplastic.",
+      "impact": "Significant manufacturing cost driver: 6.3 +/-0.1 mm (6.2-6.4 mm) cannot reliably use as-furnished 6.35 mm acetal sheet without secondary face machining/fly-cutting, and +/-0.1 mm on 120 mm and thin-walled Ø64 mm POM increases CNC fixturing/stress-relief steps or injection-molding scrap and tooling cost.",
+      "recommendedFix": "Confirm intended process (machined sheet vs. molded); if machined from 1/4 in sheet, specify 6.35 mm stock or open thickness tolerance to +/-0.25 mm; relax non-functional outer profile tolerances (120, 74) to +/-0.25 to +/-0.5 mm and apply MMC (M) to Ø8 hole position.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 853,
+        "xmin": 29,
+        "ymax": 960,
+        "xmax": 192
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H11-H12",
+      "description": "The title block unit designation reads 'ALL DIMENSIONS IN MM' instead of the mandatory ASME Y14.5-2018 wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "impact": "Minor standard non-compliance that does not explicitly allow for 'unless otherwise specified' exceptions if standard hardware or stock sizes are introduced.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 864,
+        "ymax": 834,
+        "xmax": 984
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Tolerance Block, Zone H2",
+      "description": "The angular general tolerance cells use the text 'deg' ('+/- 1deg' and '+/- 0.5 deg') with inconsistent spacing rather than the mandatory degree symbol (°).",
+      "impact": "Non-compliant angular symbol formatting per 4.2.5 and inconsistent decimal/symbol presentation.",
+      "recommendedFix": "Replace 'deg' with the standard degree symbol '°' (e.g., '+/-1°' and '+/-0.5°').",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 887,
+        "xmin": 111,
+        "ymax": 942,
+        "xmax": 191
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zones B2-C5",
+      "description": "Dimension numerals 74.0, 37, 35.4 deg, and 24.6 deg are oriented vertically or aligned along angular arcs instead of being oriented horizontally to read from the bottom of the drawing.",
+      "impact": "Reduces drawing readability and departs from unidirectional drafting recommendations.",
+      "recommendedFix": "Reorient all dimension numerals horizontally so they read cleanly from the bottom of the sheet.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 176,
+        "xmin": 79,
+        "ymax": 405,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Notes 1 & 3, Zones F9-G11",
+      "description": "Note 1 uses an undefined abbreviation 'M/F:' and specifies a subjective finish 'COLOR/FINISH: BLACK/SMOOTH' without an objective Ra or SPI surface finish requirement, while Note 3 ('REMOVE ALL BURRS AND SHARP EDGES') specifies no maximum edge-break or chamfer limits.",
+      "impact": "Subjective 'SMOOTH' finish and unbounded deburring leave acceptance criteria open to supplier dispute and could allow excessive chamfering on the thin 6.3 mm swivel bearing surface.",
+      "recommendedFix": "Spell out 'MATERIAL:' and 'FINISH:', specify a measurable surface texture (e.g., Ra 1.6 um MAX or SPI B-3/C-3) where required, and specify explicit edge-break limits (e.g., 0.1-0.4 mm MAX).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 703,
+        "xmin": 710,
+        "ymax": 772,
+        "xmax": 928
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom Thickness View, Zones F2-F5",
+      "description": "The bottom thickness view (6.3 THK) omits hidden lines for the Ø64.0 bore and Ø8.0 mounting holes, and uses a shoulder-style leader note for '6.3 THK' rather than a standard dimension placed between extension lines.",
+      "impact": "Makes it visually unclear in 2D whether the holes pass completely through or contain internal steps, increasing shop-floor misinterpretation risk.",
+      "recommendedFix": "Replace the bottom view with a full Section View A-A through the horizontal centerline (or display hidden lines), add THRU to the hole callouts, and dimension the 6.3 thickness cleanly between extension lines.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(h)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 681,
+        "xmin": 127,
+        "ymax": 750,
+        "xmax": 430
+      }
+    },
+    {
+      "id": "finding-p1-p3-15",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Isometric View & Bottom View, Zones B10-D12",
+      "description": "The spacer incorporates small stepped/chamfered end features (visible in the bottom thickness view), a circular R37.0 face edge around the Ø64.0 bore, and multi-faceted angular corners rather than a simple constant-thickness 2D profile with standard corner radii.",
+      "impact": "High manufacturing cost driver: any 3D step or face relief prevents low-cost single-setup 2D profiling (CNC routing, waterjet, or stamping from standard 1/4 in acetal sheet) and forces multi-setup 3D CNC machining or complex mold tooling.",
+      "recommendedFix": "If not functionally required by mating hardware, eliminate the end steps and circular face boundary so the part is a uniform-thickness 2D extrusion from 6.35 mm sheet, and simplify the outer corners to tangent arcs.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 152,
+        "xmin": 783,
+        "ymax": 340,
+        "xmax": 939
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H7-H8",
+      "description": "The Title Block 'DECLARED WEIGHT' cell contains an unresolved placeholder '[*]' alongside 'COMPUTED WEIGHT: 0.031kg', and approval blocks reference 'SEE CA'.",
+      "impact": "Minor administrative completeness gap on an Initial Release (Revision A) drawing.",
+      "recommendedFix": "Populate the actual declared weight (or remove '[*]') and confirm PLM approval records are linked to the active Change Action.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 868,
+        "xmin": 550,
+        "ymax": 886,
+        "xmax": 692
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1173412_SPACER__VENT_SWIVEL_A.pdf (1173412 - SPACER, VENT SWIVEL, Rev A)\n\n**Verdict:** REVISE (16 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1173412 (SPACER, VENT SWIVEL, Rev A) identified 16 actionable findings comprising 3 P0 blockers, 6 P1 major issues, 5 P2 minor clarity gaps, and 2 P3 suggestions, rendering the drawing not ready for release without revision. The critical P0 blockers stem from missing horizontal locating dimensions, hole counts (2X), and THRU callouts for the Ø64.0 bore and Ø8.0 holes, an undefined outer profile and stepped thickness-view geometry, and Note 2's reliance on an unidentified 3D CAD model whose omitted features cannot be governed by a decimal-place general tolerance table. Major P1 issues include plus/minus hole-location tolerancing (I-2), complete absence of datums and GD&T controls for the swivel bore and mating faces, an incomplete 'ASME Y14.5' standard citation missing '-2018', an unresolved '[Core Material.Title]' title block field, metric trailing-zero violations with a 37 versus 74.0 tolerance conflict, and tight +/-0.1 mm and 6.3 mm tolerances on POM acetal copolymer that—along with stepped 3D end geometry—act as significant manufacturing cost drivers.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Front View, Zones B2-D5:** Critical locating dimensions and feature counts are missing: neither the central Ø64.0 bore nor the 96.0-spaced Ø8.0 mounting holes are horizontally dimensioned to the 120.0 outer contour or to each other, the Ø8.0 callout omits the 2X quantity prefix and THRU designation, and centerline symmetry is implied without dimensioning or tolerancing. (ASME-Y14.5-2018 4.1(b)) -> Fabrication and inspection cannot proceed without scaling or assuming symmetry, which is strictly prohibited under ASME Y14.5-2018 4.1(b), and the left Ø8.0 hole lacks an explicit size specification. -> Add explicit horizontal locating dimensions tying the Ø64 bore and 2X Ø8 THRU hole pattern to a defined datum reference frame, prefix Ø8 with 2X, and add THRU to both hole callouts.\n- **Sheet 1, General Notes, Note 2, Zones F9-F12:** Note 2 states 'ALL NOMINAL PART GEOMETRY IS DEFINED IN 3D MODEL UNLESS OTHERWISE SPECIFIED' without identifying the authoritative 3D CAD file number, revision, or MBD standard, while the drawing relies on a decimal-place linear tolerance table (X, X.X, X.XX) that cannot be applied to 3D CAD model geometry lacking decimal-place formatting. (ASME-Y14.5-2018 4.1(a)) -> Every feature omitted from the 2D views has no determinable tolerance and no traceable CAD dataset reference, preventing valid shop fabrication and CMM inspection. -> Explicitly cite the authoritative 3D CAD model filename, revision, and ASME Y14.41 in Note 2, and replace the decimal-place general tolerance table with an explicit General Profile of a Surface tolerance (e.g., All Over per 11.2.3) or fully dimension all features on the 2D sheet.\n- **Sheet 1, Front View & Bottom Thickness View, Zones B2-D4 & F2-F4:** The faceted outer profile angles (35.4 deg and 24.6 deg) lack linear vertex dimensions and have unclear extension-line origins, R37.0 points to a full circular edge (requiring diameter notation if circular) with no 2D depth/step definition, and stepped/indented end features visible in the 6.3 THK bottom view are completely undimensioned. (ASME-Y14.5-2018 4.1(b)) -> Machinists and inspectors cannot determine the exact outer corner coordinates, whether R37.0 represents a raised boss, recess, or flush tangent edge, or the geometry of the end steps shown in the thickness view. -> Dimension all outer profile vertices and corner transitions explicitly (or define the full contour via Basic/CAD-linked Profile of a Surface), clarify the R37.0 feature and end steps in a dedicated Section View or Detail View, and dimension all step widths and depths.\n\n### P1 (Major)\n- **Sheet 1, Front View, Zones D3-D4:** The 96.0 center-to-center dimension locating the two Ø8.0 mounting holes uses a directly applied +/-0.1 mm general plus/minus tolerance instead of Basic dimensions paired with a Positional Feature Control Frame. (ASME-Y14.5-2018 I-2) -> Under ASME Y14.5-2018 Mandatory Appendix I-2, directly toleranced plus/minus coordinate dimensions locating regular features of size have no defined meaning, causing inspection ambiguity and risking fastener interference. -> Enclose the 96 hole-spacing dimension (and locating dimensions to datums) in a Basic dimension rectangle and control both Ø8 holes with a Position Feature Control Frame relative to an explicit Datum Reference Frame.\n- **Sheet 1, Front View, Zones B3-C4:** The drawing contains zero Datum Feature Symbols and zero GD&T Feature Control Frames; consequently, perpendicularity and cylindricity of the Ø64.0 vent swivel bore to the mounting faces, flatness of the 6.3 THK mating faces, and coaxiality/position relative to the Ø8.0 mounting holes are completely uncontrolled beyond size limits. (ASME-Y14.5-2018 5.8.3) -> Limits of size do not control orientation or location between individual features (5.8.3); an out-of-square swivel bore or warped acetal face within +/-0.1 mm size limits can bind the vent swivel mechanism or misalign in assembly. -> Assign primary Datum A to a primary mating face with a Flatness tolerance, secondary Datum B to the Ø64 bore with a Perpendicularity FCF to A, and tertiary Datum C for clocking, then locate the 2X Ø8 holes via Position to |A|B|C|.\n- **Sheet 1, Title Block, Zones H6-H7:** The title block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision year. (ASME-Y14.5-2018 1.3) -> Omitting the revision year leaves the governing standard (1994, 2009, or 2018) ambiguous, violating 1.3 and creating interpretation conflicts for default rules and obsolete symbols. -> Update the title block entry to 'ASME Y14.5-2018' or add 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018' to the General Notes.\n- **Sheet 1, Title Block, Zones H7-H8:** The Title Block MATERIAL field contains an unresolved CAD property placeholder '[Core Material.Title]', while Note 1 lists a generic 'POM ACETAL COPOLYMER OR EQUIVALENT LIGHTSHIP APPROVED MATERIAL' without specifying grade, filler, or UV/thermal specification. -> Unresolved placeholder text in a released Rev A drawing blocks automated ERP/BOM procurement and risks substitution of unsuitable acetal homopolymer/copolymer grades. -> Replace '[Core Material.Title]' with the exact approved POM acetal copolymer material specification and grade matching Note 1, and remove ambiguous 'OR EQUIVALENT' wording unless an approved vendor list is referenced.\n- **Sheet 1, Front View & General Tolerance Block, Zones B3-D5:** Whole-number millimeter dimensions (120.0, 96.0, Ø64.0, Ø8.0, R37.0, 74.0) retain decimal points and trailing '.0' zeros in violation of metric formatting rules, while the vertical half-height dimension '37' omits '.0'—creating an asymmetric +/-0.5 mm tolerance on 37 versus +/-0.1 mm on the 74.0 overall height. (ASME-Y14.5-2018 4.3.1(b)) -> Violates ASME Y14.5-2018 4.3.1(b) and creates conflicting vertical symmetry tolerances across the horizontal centerline. -> Remove decimal points and trailing zeros from all whole-number millimeter dimensions (120, 96, Ø64, Ø8, R37, 74), eliminate decimal-place-driven tolerance tables in favor of uniform or Profile general tolerances, and make 37 a Basic dimension (or reference (37) if centered by GD&T).\n- **Sheet 1, General Tolerance Block & Bottom View, Zones H1-H2 & F2-F5:** [High Cost Impact] Applying +/-0.1 mm (X.X) general tolerances across 120.0 mm, 74.0 mm, the thin-walled (5.0 mm radial wall) Ø64.0 bore, and 6.3 THK (just shy of standard 1/4 in / 6.35 mm commercial sheet stock) on POM acetal copolymer imposes tight dimensional requirements on a high-CTE, high-shrinkage thermoplastic. -> Significant manufacturing cost driver: 6.3 +/-0.1 mm (6.2-6.4 mm) cannot reliably use as-furnished 6.35 mm acetal sheet without secondary face machining/fly-cutting, and +/-0.1 mm on 120 mm and thin-walled Ø64 mm POM increases CNC fixturing/stress-relief steps or injection-molding scrap and tooling cost. -> Confirm intended process (machined sheet vs. molded); if machined from 1/4 in sheet, specify 6.35 mm stock or open thickness tolerance to +/-0.25 mm; relax non-functional outer profile tolerances (120, 74) to +/-0.25 to +/-0.5 mm and apply MMC (M) to Ø8 hole position.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Title Block, Zones H11-H12:** The title block unit designation reads 'ALL DIMENSIONS IN MM' instead of the mandatory ASME Y14.5-2018 wording 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Minor standard non-compliance that does not explicitly allow for 'unless otherwise specified' exceptions if standard hardware or stock sizes are introduced. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Sheet 1, General Tolerance Block, Zone H2:** The angular general tolerance cells use the text 'deg' ('+/- 1deg' and '+/- 0.5 deg') with inconsistent spacing rather than the mandatory degree symbol (°). (ASME-Y14.5-2018 4.2.5) -> Non-compliant angular symbol formatting per 4.2.5 and inconsistent decimal/symbol presentation. -> Replace 'deg' with the standard degree symbol '°' (e.g., '+/-1°' and '+/-0.5°').\n- **Sheet 1, Front View, Zones B2-C5:** Dimension numerals 74.0, 37, 35.4 deg, and 24.6 deg are oriented vertically or aligned along angular arcs instead of being oriented horizontally to read from the bottom of the drawing. (ASME-Y14.5-2018 4.4.5) -> Reduces drawing readability and departs from unidirectional drafting recommendations. -> Reorient all dimension numerals horizontally so they read cleanly from the bottom of the sheet.\n- **Sheet 1, General Notes, Notes 1 & 3, Zones F9-G11:** Note 1 uses an undefined abbreviation 'M/F:' and specifies a subjective finish 'COLOR/FINISH: BLACK/SMOOTH' without an objective Ra or SPI surface finish requirement, while Note 3 ('REMOVE ALL BURRS AND SHARP EDGES') specifies no maximum edge-break or chamfer limits. (ASME-Y14.5-2018 4.1(d)) -> Subjective 'SMOOTH' finish and unbounded deburring leave acceptance criteria open to supplier dispute and could allow excessive chamfering on the thin 6.3 mm swivel bearing surface. -> Spell out 'MATERIAL:' and 'FINISH:', specify a measurable surface texture (e.g., Ra 1.6 um MAX or SPI B-3/C-3) where required, and specify explicit edge-break limits (e.g., 0.1-0.4 mm MAX).\n- **Sheet 1, Bottom Thickness View, Zones F2-F5:** The bottom thickness view (6.3 THK) omits hidden lines for the Ø64.0 bore and Ø8.0 mounting holes, and uses a shoulder-style leader note for '6.3 THK' rather than a standard dimension placed between extension lines. (ASME-Y14.5-2018 4.1(h)) -> Makes it visually unclear in 2D whether the holes pass completely through or contain internal steps, increasing shop-floor misinterpretation risk. -> Replace the bottom view with a full Section View A-A through the horizontal centerline (or display hidden lines), add THRU to the hole callouts, and dimension the 6.3 thickness cleanly between extension lines.\n\n### P3 (Suggestion)\n- **Sheet 1, Isometric View & Bottom View, Zones B10-D12:** [High Cost Impact] The spacer incorporates small stepped/chamfered end features (visible in the bottom thickness view), a circular R37.0 face edge around the Ø64.0 bore, and multi-faceted angular corners rather than a simple constant-thickness 2D profile with standard corner radii. -> High manufacturing cost driver: any 3D step or face relief prevents low-cost single-setup 2D profiling (CNC routing, waterjet, or stamping from standard 1/4 in acetal sheet) and forces multi-setup 3D CNC machining or complex mold tooling. -> If not functionally required by mating hardware, eliminate the end steps and circular face boundary so the part is a uniform-thickness 2D extrusion from 6.35 mm sheet, and simplify the outer corners to tangent arcs.\n- **Sheet 1, Title Block, Zones H7-H8:** The Title Block 'DECLARED WEIGHT' cell contains an unresolved placeholder '[*]' alongside 'COMPUTED WEIGHT: 0.031kg', and approval blocks reference 'SEE CA'. -> Minor administrative completeness gap on an Initial Release (Revision A) drawing. -> Populate the actual declared weight (or remove '[*]') and confirm PLM approval records are linked to the active Change Action.",
+  "analyzedAt": "2026-12-16T01:23:02.036Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

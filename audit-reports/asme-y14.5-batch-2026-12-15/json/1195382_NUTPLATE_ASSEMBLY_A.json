@@ -1,0 +1,407 @@
+{
+  "drawingName": "1195382_NUTPLATE_ASSEMBLY_A.pdf (NUTPLATE ASSEMBLY, P/N 1195382 REV A)",
+  "executive_summary": "The review of Nutplate Assembly drawing 1195382 (Rev A) identified 21 total findings (3 P0, 9 P1, 7 P2, and 2 P3) and determined that the drawing is not ready for manufacturing release. Critical blockers include completely undimensioned and untoleranced features (the four corner holes, plate profile, thickness, and orphaned basic dimensions [25.5] and [7.5]), an out-of-scale conflict between horizontal and vertical [25.5] dimensions on a visually square plate, and a severe process conflict between pre-zinc-plated BOM parts, resistance projection welding, and post-weld electroplating. Major GD&T, specification, and AWS A2.4:2007 welding non-compliances must also be resolved, including a missing Ø symbol and suboptimal datum precedence (|A|B|C|) on the weld nut FCF, an inverted 'MIN 3.2um Ra' surface finish requirement, wrong material testing standard (ASTM B557M for aluminum on steel), gage-only thickness, and an improperly centered projection weld symbol with non-standard 'RPW' code, unparenthesized weld count '3', and missing weld size/strength.",
+  "generalAssessment": "The review of Nutplate Assembly drawing 1195382 (Rev A) identified 21 total findings (3 P0, 9 P1, 7 P2, and 2 P3) and determined that the drawing is not ready for manufacturing release. Critical blockers include completely undimensioned and untoleranced features (the four corner holes, plate profile, thickness, and orphaned basic dimensions [25.5] and [7.5]), an out-of-scale conflict between horizontal and vertical [25.5] dimensions on a visually square plate, and a severe process conflict between pre-zinc-plated BOM parts, resistance projection welding, and post-weld electroplating. Major GD&T, specification, and AWS A2.4:2007 welding non-compliances must also be resolved, including a missing Ø symbol and suboptimal datum precedence (|A|B|C|) on the weld nut FCF, an inverted 'MIN 3.2um Ra' surface finish requirement, wrong material testing standard (ASTM B557M for aluminum on steel), gage-only thickness, and an improperly centered projection weld symbol with non-standard 'RPW' code, unparenthesized weld count '3', and missing weld size/strength.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View, Bottom View & Title Block",
+      "description": "Critical features are missing defining dimensions and tolerances, and two basic dimensions are orphaned without a Feature Control Frame: the four corner mounting holes have no diameter, count (4X), or locating dimensions/tolerances; plate width, corner radii, and thickness have no toleranced dimensions; and basic dimensions [25.5] (plate overall height on Front View) and [7.5] (overall assembly height on Bottom View) have no governing Feature Control Frame. Although Note 1 defers nominal geometry to the 3D model, no general profile tolerance or general plus/minus tolerance block (title block '[*]' is blank) is provided.",
+      "impact": "The nutplate cannot be fabricated or inspected from this drawing because hole diameters, hole locations, plate outer profile, and overall height limits are completely untoleranced.",
+      "recommendedFix": "Either add a general Profile of a Surface tolerance note covering the 3D model (e.g., UNLESS OTHERWISE SPECIFIED, |⌓|0.5|C|A|B| ALL OVER per ASME Y14.5-2018 11.2.3) or explicitly dimension and tolerance the plate profile, thickness, and 4X corner holes (with diameter limits and a Position FCF).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 235,
+        "xmin": 152,
+        "ymax": 545,
+        "xmax": 376
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View, Zone E7-J10",
+      "description": "The basic dimension [25.5] at the top (from weld nut centerline to Datum B, half the plate width) directly contradicts the basic dimension [25.5] on the right (spanning the full plate height from top edge to Datum A) and [17] (spanning two-thirds of the plate height), even though the plate is drawn visually square (approximately 255 mm x 254 mm on sheet at 5:1 scale) and neither dimension is underlined as out-of-scale.",
+      "impact": "Severe dimensional conflict: the horizontal dimension implies a 51 mm plate width while the vertical dimensions imply a 25.5 mm plate height, creating an ambiguous 2:1 discrepancy between drawn geometry and numerical callouts that blocks machining/stamping and inspection.",
+      "recommendedFix": "Verify the true 3D CAD plate dimensions and nut offset, correct the erroneous [25.5] or [17] value (or redraw the view to true scale), and underline any unavoidably out-of-scale hard-copy dimension per ASME Y14.5-2018 4.4.9(a).",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.9(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 174,
+        "xmin": 260,
+        "ymax": 544,
+        "xmax": 427
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "BOM Items 1-2, Bottom View & Requirements Note 4",
+      "description": "BOM Item 1 (DOOR STRIKER NUT PLATE) and Item 2 (Buckeye Fasteners DIN929M10-P16 weld nut) both specify zinc-plated material ('ZN PL'), while the Bottom View calls for Resistance Projection Welding ('RPW') and Note 4 specifies rack zinc electroplating ('ASTM-B633 Type III SC2') on the completed assembly.",
+      "impact": "Projection welding pre-zinc-plated components causes weld expulsion, porosity, erratic weld nugget strength (risking failure of the 65 N*m torque-out requirement), rapid electrode wear, toxic zinc fumes, and burned-off plating around the weld zone; conversely, plating after welding requires bare steel components in the BOM and post-plating thread gauging/masking, directly driving rework and manufacturing cost.",
+      "recommendedFix": "Specify plain/unplated steel components in the BOM (or mask/strip weld areas) for welding prior to Note 4 post-weld rack electroplating, and clarify thread gauging/masking requirements after ASTM B633 SC2 plating.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 41,
+        "xmin": 8,
+        "ymax": 147,
+        "xmax": 704
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Weld Nut FCF (Zone F2)",
+      "description": "The Position Feature Control Frame for the M10 x 1.5 HEX WELD NUT ('|⌖|0.5 Ⓟ 25|A|B|C|') omits the mandatory diameter symbol 'Ø' before the 0.5 tolerance value.",
+      "impact": "Without 'Ø', ASME Y14.5-2018 interprets the positional tolerance zone as two parallel planes in an undefined orientation rather than a 0.5 mm cylindrical zone around the true position axis, causing inspection ambiguity and functional misalignment risk.",
+      "recommendedFix": "Insert the diameter symbol immediately before the tolerance value so the FCF reads '|⌖|Ø0.5 Ⓟ 25|A|B|C|'.",
+      "asmeCitation": "ASME-Y14.5-2018 6.6",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 265,
+        "xmin": 9,
+        "ymax": 331,
+        "xmax": 139
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View & Bottom View (Datums A, B, C)",
+      "description": "The datum scheme '|A|B|C|' assigns thin 12-gauge (~2.66 mm) sheared plate edges as Primary Datum A and Secondary Datum B, while relegating the large flat mating face to Tertiary Datum C, AND none of the datum features A, B, or C have any form or orientation tolerances (flatness or perpendicularity) specified.",
+      "impact": "The 25 mm projected perpendicularity of the M10 x 1.5 fastener axis is constrained by a tiny 2.66 mm edge (Datum A) instead of the primary mounting face (Datum C), risking severe bolt-tilt interference at assembly; additionally, untoleranced datums violate ASME Y14.5-2018 7.9 and cause fixture rocking/repeatability errors.",
+      "recommendedFix": "Reorder the datum reference frame to make the large mounting face Primary Datum A (controlling 3 DOFs and fastener perpendicularity), and apply flatness to Primary Datum A plus perpendicularity controls relating Secondary and Tertiary datums to higher-precedence datums.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 540,
+        "xmin": 255,
+        "ymax": 597,
+        "xmax": 273
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Requirements Note 4c",
+      "description": "Note 4c specifies 'GENERAL SURFACE FINISH: MIN 3.2um Ra UNLESS OTHERWISE SPECIFIED', using 'MIN' instead of 'MAX' (and 'um' instead of 'µm').",
+      "impact": "Literally interpreted, 'MIN 3.2 µm Ra' prohibits any surface smoother than 3.2 µm Ra, which would reject standard cold-rolled ASTM A1008 sheet steel (typically 0.4-1.6 µm Ra) or force an unnecessary, costly secondary surface-roughening operation.",
+      "recommendedFix": "Change Note 4c to 'GENERAL SURFACE FINISH: 3.2 µm Ra MAX UNLESS OTHERWISE SPECIFIED' (or apply a standard ASME Y14.36 surface texture symbol).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 653,
+        "xmin": 560,
+        "ymax": 667,
+        "xmax": 750
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Requirements Note 3b",
+      "description": "Note 3b specifies the sheet steel thickness exclusively as a gage number ('GAUGE 12') without specifying a linear thickness dimension and tolerance.",
+      "impact": "Per ASME Y14.5-2018 4.1(i), gage numbers alone are prohibited because gage thickness tolerances vary across standards and vendors, leaving sheet thickness unverified for stamped part flatness and weld setup.",
+      "recommendedFix": "Specify the explicit linear thickness dimension and tolerance in millimeters, placing the gage number only in parentheses afterward (e.g., '2.66 ±0.15 mm (12 GA)').",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(i)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 554,
+        "xmin": 560,
+        "ymax": 568,
+        "xmax": 610
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Requirements Note 3",
+      "description": "Note 3c(v) specifies testing steel mechanical properties per 'ASTM B557M', which is the standard for tension testing Aluminum and Magnesium alloys rather than carbon steel; Note 3c(iv) also misspells 'Brinnell' and specifies Brinell hardness on thin 12-gauge sheet; and Note 3 places detail-part raw sheet specs on an assembly drawing.",
+      "impact": "Test labs cannot execute ASTM B557M or standard Brinell indentation on 2.66 mm carbon steel sheet without non-conformance waivers, and applying sheet-metal properties to the assembly creates ambiguity with Item 2 (purchased weld nut).",
+      "recommendedFix": "Replace ASTM B557M with ASTM A370 or ASTM E8/E8M, specify Rockwell B (HRB) per ASTM E18 instead of Brinell for 12-gauge sheet, and move Item 1 material properties onto detail drawing 4195010 (or explicitly label Note 3 as 'ITEM 1 MATERIAL SPECIFICATION').",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 532,
+        "xmin": 548,
+        "ymax": 619,
+        "xmax": 728
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block (Zone Q19)",
+      "description": "The title block cites 'TOLERANCE STANDARD ASME Y14.5' without specifying the mandatory '-2018' revision designation.",
+      "impact": "Omitting the exact designation 'ASME Y14.5-2018' violates Clause 1.3 and causes the drawing to fall back to ASME PDS-1.1-2013 interpretation rules per Clause 1.5.",
+      "recommendedFix": "Update the title block standard citation to 'TOLERANCE STANDARD ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 881,
+        "xmin": 750,
+        "ymax": 896,
+        "xmax": 893
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Bottom View, Welding Symbol (Zone M9-N10)",
+      "description": "The projection weld symbol is centered on the reference line instead of being placed below (arrow side) or above (other side) the reference line, and the tail uses the non-standard code 'RPW' instead of the official AWS A2.4 process designation 'PW'.",
+      "impact": "Per AWS A2.4:2007 Clause 10.1.4, a centered symbol is prohibited for projection welding because side placement is mandatory to designate which joint member receives the embossed projections.",
+      "recommendedFix": "Change the tail process designation to 'PW' per AWS A2.4 Table A.2 and move the circular weld symbol off the center of the reference line to the side (below for arrow-side or above for other-side) corresponding to the embossed weld nut.",
+      "asmeCitation": "AWS-A2.4-2007 10.1.4",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 615,
+        "xmin": 368,
+        "ymax": 700,
+        "xmax": 475
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Bottom View, Welding Symbol (Zone N9)",
+      "description": "The numeral '3' beneath the projection weld symbol is not enclosed in parentheses.",
+      "impact": "Without parentheses '(3)', the numeral '3' does not conform to AWS A2.4 syntax for specifying a definite number of projection welds and risks misinterpretation as a size, pitch, or note reference.",
+      "recommendedFix": "Enclose the weld count in parentheses as '(3)' placed on the same side of the reference line as the projection weld symbol.",
+      "asmeCitation": "AWS-A2.4-2007 10.4.1",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 666,
+        "xmin": 377,
+        "ymax": 697,
+        "xmax": 391
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Bottom View, Welding Symbol (Zone M9)",
+      "description": "No projection weld size (faying-surface nugget diameter) or minimum acceptable shear strength per weld is specified to the left of the projection weld symbol.",
+      "impact": "Fabricators lack an acceptance criterion for weld nugget size or per-projection shear strength on the welding symbol (the BOM only notes an assembly torque-out requirement of 65 N*m min).",
+      "recommendedFix": "Specify either the minimum weld diameter at the faying surface (per 10.2.1) or the minimum shear strength in newtons per weld (per 10.2.2) to the left of the projection weld symbol.",
+      "asmeCitation": "AWS-A2.4-2007 10.2.1",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 630,
+        "xmin": 368,
+        "ymax": 666,
+        "xmax": 405
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Bottom View, Welding Symbol Arrow (Zone N8)",
+      "description": "The welding symbol arrow terminates at the corner gap between the hex nut flange and the plate top surface rather than clearly contacting the outer surface of the embossed member (the hex nut) at the weld centerline.",
+      "impact": "Combined with the centered symbol, the arrow placement creates ambiguity regarding which member is the arrow-side member and which carries the embossed projections.",
+      "recommendedFix": "Point the arrow directly to the outer surface of the hex weld nut (or plate) on the projection centerline and align the symbol side (below/above) with the member having the projections.",
+      "asmeCitation": "AWS-A2.4-2007 5.1.2",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 644,
+        "xmin": 336,
+        "ymax": 713,
+        "xmax": 376
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Bottom View & Weld Nut FCF (Zone F2 / N5)",
+      "description": "The projected tolerance zone modifier 'Ⓟ 25' in the Position FCF is not accompanied by a dimensioned chain line on the Bottom View showing the direction of the 25 mm projection.",
+      "impact": "Because the weld nut sits on top of the plate while Datum C is on the bottom of the plate, inspectors cannot tell whether the 25 mm projected cylinder extends upward from the nut face or downward past Datum C into the mating door striker structure.",
+      "recommendedFix": "Draw a thick chain line on the Bottom View extending from the intended mating side of the nut/plate and dimension its minimum 25 mm height per ASME Y14.5-2018 6.4.7.",
+      "asmeCitation": "ASME-Y14.5-2018 6.4.7",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 674,
+        "xmin": 200,
+        "ymax": 754,
+        "xmax": 342
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Requirements Note 4b",
+      "description": "Note 4b contains a specification typo: 'CHLORINE RACK ELECTROPLATING ASTM-B633 Type III SC2' (should read 'CHLORIDE', and should specify coating thickness class 'Fe/Zn 8').",
+      "impact": "Clerical error in plating bath chemistry description may confuse finishing suppliers during quoting and process qualification.",
+      "recommendedFix": "Correct Note 4b to 'CHLORIDE RACK ELECTROPLATING PER ASTM B633, Fe/Zn 8, TYPE III (SC2)'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 641,
+        "xmin": 560,
+        "ymax": 655,
+        "xmax": 745
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Requirements Note 6",
+      "description": "Note 6 states 'PLACE LABEL WHERE SHOWN ON PART', yet no label location is depicted anywhere on the part views, and sub-note 6a contradicts it by specifying 'Bulk part label on bag or container'.",
+      "impact": "Suppliers receive conflicting instructions on whether direct part marking or bulk container labeling is required, risking unnecessary part-marking tooling/cost or receiving rejection.",
+      "recommendedFix": "Remove the phrase 'PLACE LABEL WHERE SHOWN ON PART' from Note 6 if bulk container labeling per 6a is intended, or add an explicit label-zone callout on the drawing view.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 692,
+        "xmin": 548,
+        "ymax": 730,
+        "xmax": 960
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Requirements Note 9",
+      "description": "Note 9 specifies 'BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM' with an improper space between 'R' and '0.2' (ASME 6.3.7), uppercase 'MM' instead of 'mm', and no upper limit ('MAX') or exemption for the M10 x 1.5 internal threads.",
+      "impact": "Mandating R0.2 mm minimum on every edge without an upper limit or thread exclusion forces aggressive mechanical deburring/tumbling that increases manufacturing cost and risks damaging internal threads and weld nut geometry.",
+      "recommendedFix": "Format as 'BREAK ALL SHARP EDGES R0.2-R0.5 (EXCEPT THREADS)' or 'R0.2 MIN-R0.5 MAX' per ASME Y14.5-2018 6.3.7 and 5.5.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.7",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 776,
+        "xmin": 548,
+        "ymax": 790,
+        "xmax": 785
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Requirements Note 11",
+      "description": "Note 11 defines 'SC = SIGNIFICANT CHARACTERISTIC. MUST DEMONSTRATE PROCESS CONTROL CAPABILITY OF 1.67 cPk OR 100% INSPECTION', even though no 'SC' symbol appears anywhere on the drawing, and 'cPk' is improperly capitalized.",
+      "impact": "An unreferenced SC/SPC requirement creates confusion over whether 1.67 Cpk or 100% inspection applies to the weld nut position or other dimensions.",
+      "recommendedFix": "Either mark the specific critical characteristics (such as weld nut position) with the 'SC' designation and fix capitalization to 'Cpk', or remove Note 11 if not invoked.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 802,
+        "xmin": 548,
+        "ymax": 816,
+        "xmax": 915
+      }
+    },
+    {
+      "id": "finding-p1-p2-19",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block (Zone Q18-R19)",
+      "description": "The title block states 'ALL DIMENSIONS IN MM' rather than spelling out 'MILLIMETERS' per ASME Y14.5-2018 4.2.3, and displays an unpopulated '[*]' placeholder beneath the 0.119 kg weight cell.",
+      "impact": "Minor standard formatting non-compliance and ambiguity from the unexplained '[*]' placeholder.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and either populate or remove the '[*]' placeholder.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 895,
+        "xmin": 750,
+        "ymax": 956,
+        "xmax": 853
+      }
+    },
+    {
+      "id": "finding-p1-p3-20",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Requirements Note 10",
+      "description": "Note 10 mandates 'ACTUAL MASS TO BE MEASURED AND VERIFIED TO BE WITHIN 5% OF MASS LISTED IN TITLE BLOCK' (0.119 kg) on a low-cost stamped-and-welded nutplate assembly.",
+      "impact": "Requiring formal mass measurement and verification on every lot or part adds inspection labor and cycle-time cost without clear functional justification for a simple striker nutplate.",
+      "recommendedFix": "Remove the mandatory ±5% mass verification requirement (or restrict it to First Article Inspection only) and label title block weight as reference if not flight/mass-critical.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 789,
+        "xmin": 548,
+        "ymax": 803,
+        "xmax": 835
+      }
+    },
+    {
+      "id": "finding-p1-p3-21",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "BOM Table & Weld Nut Callout (Zone B5 / F2)",
+      "description": "The BOM header wraps awkwardly ('Supplier_Part_Numbe / r'), Item 1 lists Material 'STEEL, AISI 1008, ZN PL' while Note 3a lists 'STEEL, A1008-21A-CS-TYPE-B' with a blank Description field, and the Front View callout 'M10 x 1.5' omits the internal thread tolerance class (e.g., 6H).",
+      "impact": "Minor drafting clarity gaps between the BOM and notes, and incomplete thread class specification.",
+      "recommendedFix": "Widen the BOM column to eliminate header wrapping, harmonize Item 1 material terminology with Note 3a, and specify the thread tolerance class (e.g., 'M10 x 1.5-6H' per DIN 929) on the Front View callout.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 41,
+        "xmin": 328,
+        "ymax": 145,
+        "xmax": 704
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1195382_NUTPLATE_ASSEMBLY_A.pdf (NUTPLATE ASSEMBLY, P/N 1195382 REV A)\n\n**Verdict:** REVISE (21 findings)\n\n**Executive Assessment:** The review of Nutplate Assembly drawing 1195382 (Rev A) identified 21 total findings (3 P0, 9 P1, 7 P2, and 2 P3) and determined that the drawing is not ready for manufacturing release. Critical blockers include completely undimensioned and untoleranced features (the four corner holes, plate profile, thickness, and orphaned basic dimensions [25.5] and [7.5]), an out-of-scale conflict between horizontal and vertical [25.5] dimensions on a visually square plate, and a severe process conflict between pre-zinc-plated BOM parts, resistance projection welding, and post-weld electroplating. Major GD&T, specification, and AWS A2.4:2007 welding non-compliances must also be resolved, including a missing Ø symbol and suboptimal datum precedence (|A|B|C|) on the weld nut FCF, an inverted 'MIN 3.2um Ra' surface finish requirement, wrong material testing standard (ASTM B557M for aluminum on steel), gage-only thickness, and an improperly centered projection weld symbol with non-standard 'RPW' code, unparenthesized weld count '3', and missing weld size/strength.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Front View, Bottom View & Title Block:** Critical features are missing defining dimensions and tolerances, and two basic dimensions are orphaned without a Feature Control Frame: the four corner mounting holes have no diameter, count (4X), or locating dimensions/tolerances; plate width, corner radii, and thickness have no toleranced dimensions; and basic dimensions [25.5] (plate overall height on Front View) and [7.5] (overall assembly height on Bottom View) have no governing Feature Control Frame. Although Note 1 defers nominal geometry to the 3D model, no general profile tolerance or general plus/minus tolerance block (title block '[*]' is blank) is provided. (ASME-Y14.5-2018 4.1(a)) -> The nutplate cannot be fabricated or inspected from this drawing because hole diameters, hole locations, plate outer profile, and overall height limits are completely untoleranced. -> Either add a general Profile of a Surface tolerance note covering the 3D model (e.g., UNLESS OTHERWISE SPECIFIED, |⌓|0.5|C|A|B| ALL OVER per ASME Y14.5-2018 11.2.3) or explicitly dimension and tolerance the plate profile, thickness, and 4X corner holes (with diameter limits and a Position FCF).\n- **Front View, Zone E7-J10:** The basic dimension [25.5] at the top (from weld nut centerline to Datum B, half the plate width) directly contradicts the basic dimension [25.5] on the right (spanning the full plate height from top edge to Datum A) and [17] (spanning two-thirds of the plate height), even though the plate is drawn visually square (approximately 255 mm x 254 mm on sheet at 5:1 scale) and neither dimension is underlined as out-of-scale. (ASME-Y14.5-2018 4.4.9(a)) -> Severe dimensional conflict: the horizontal dimension implies a 51 mm plate width while the vertical dimensions imply a 25.5 mm plate height, creating an ambiguous 2:1 discrepancy between drawn geometry and numerical callouts that blocks machining/stamping and inspection. -> Verify the true 3D CAD plate dimensions and nut offset, correct the erroneous [25.5] or [17] value (or redraw the view to true scale), and underline any unavoidably out-of-scale hard-copy dimension per ASME Y14.5-2018 4.4.9(a).\n- **BOM Items 1-2, Bottom View & Requirements Note 4:** [High Cost Impact] BOM Item 1 (DOOR STRIKER NUT PLATE) and Item 2 (Buckeye Fasteners DIN929M10-P16 weld nut) both specify zinc-plated material ('ZN PL'), while the Bottom View calls for Resistance Projection Welding ('RPW') and Note 4 specifies rack zinc electroplating ('ASTM-B633 Type III SC2') on the completed assembly. -> Projection welding pre-zinc-plated components causes weld expulsion, porosity, erratic weld nugget strength (risking failure of the 65 N*m torque-out requirement), rapid electrode wear, toxic zinc fumes, and burned-off plating around the weld zone; conversely, plating after welding requires bare steel components in the BOM and post-plating thread gauging/masking, directly driving rework and manufacturing cost. -> Specify plain/unplated steel components in the BOM (or mask/strip weld areas) for welding prior to Note 4 post-weld rack electroplating, and clarify thread gauging/masking requirements after ASTM B633 SC2 plating.\n\n### P1 (Major)\n- **Front View, Weld Nut FCF (Zone F2):** The Position Feature Control Frame for the M10 x 1.5 HEX WELD NUT ('|⌖|0.5 Ⓟ 25|A|B|C|') omits the mandatory diameter symbol 'Ø' before the 0.5 tolerance value. (ASME-Y14.5-2018 6.6) -> Without 'Ø', ASME Y14.5-2018 interprets the positional tolerance zone as two parallel planes in an undefined orientation rather than a 0.5 mm cylindrical zone around the true position axis, causing inspection ambiguity and functional misalignment risk. -> Insert the diameter symbol immediately before the tolerance value so the FCF reads '|⌖|Ø0.5 Ⓟ 25|A|B|C|'.\n- **Front View & Bottom View (Datums A, B, C):** The datum scheme '|A|B|C|' assigns thin 12-gauge (~2.66 mm) sheared plate edges as Primary Datum A and Secondary Datum B, while relegating the large flat mating face to Tertiary Datum C, AND none of the datum features A, B, or C have any form or orientation tolerances (flatness or perpendicularity) specified. (ASME-Y14.5-2018 7.9) -> The 25 mm projected perpendicularity of the M10 x 1.5 fastener axis is constrained by a tiny 2.66 mm edge (Datum A) instead of the primary mounting face (Datum C), risking severe bolt-tilt interference at assembly; additionally, untoleranced datums violate ASME Y14.5-2018 7.9 and cause fixture rocking/repeatability errors. -> Reorder the datum reference frame to make the large mounting face Primary Datum A (controlling 3 DOFs and fastener perpendicularity), and apply flatness to Primary Datum A plus perpendicularity controls relating Secondary and Tertiary datums to higher-precedence datums.\n- **Requirements Note 4c:** [High Cost Impact] Note 4c specifies 'GENERAL SURFACE FINISH: MIN 3.2um Ra UNLESS OTHERWISE SPECIFIED', using 'MIN' instead of 'MAX' (and 'um' instead of 'µm'). -> Literally interpreted, 'MIN 3.2 µm Ra' prohibits any surface smoother than 3.2 µm Ra, which would reject standard cold-rolled ASTM A1008 sheet steel (typically 0.4-1.6 µm Ra) or force an unnecessary, costly secondary surface-roughening operation. -> Change Note 4c to 'GENERAL SURFACE FINISH: 3.2 µm Ra MAX UNLESS OTHERWISE SPECIFIED' (or apply a standard ASME Y14.36 surface texture symbol).\n- **Requirements Note 3b:** Note 3b specifies the sheet steel thickness exclusively as a gage number ('GAUGE 12') without specifying a linear thickness dimension and tolerance. (ASME-Y14.5-2018 4.1(i)) -> Per ASME Y14.5-2018 4.1(i), gage numbers alone are prohibited because gage thickness tolerances vary across standards and vendors, leaving sheet thickness unverified for stamped part flatness and weld setup. -> Specify the explicit linear thickness dimension and tolerance in millimeters, placing the gage number only in parentheses afterward (e.g., '2.66 ±0.15 mm (12 GA)').\n- **Requirements Note 3:** Note 3c(v) specifies testing steel mechanical properties per 'ASTM B557M', which is the standard for tension testing Aluminum and Magnesium alloys rather than carbon steel; Note 3c(iv) also misspells 'Brinnell' and specifies Brinell hardness on thin 12-gauge sheet; and Note 3 places detail-part raw sheet specs on an assembly drawing. -> Test labs cannot execute ASTM B557M or standard Brinell indentation on 2.66 mm carbon steel sheet without non-conformance waivers, and applying sheet-metal properties to the assembly creates ambiguity with Item 2 (purchased weld nut). -> Replace ASTM B557M with ASTM A370 or ASTM E8/E8M, specify Rockwell B (HRB) per ASTM E18 instead of Brinell for 12-gauge sheet, and move Item 1 material properties onto detail drawing 4195010 (or explicitly label Note 3 as 'ITEM 1 MATERIAL SPECIFICATION').\n- **Title Block (Zone Q19):** The title block cites 'TOLERANCE STANDARD ASME Y14.5' without specifying the mandatory '-2018' revision designation. (ASME-Y14.5-2018 1.3) -> Omitting the exact designation 'ASME Y14.5-2018' violates Clause 1.3 and causes the drawing to fall back to ASME PDS-1.1-2013 interpretation rules per Clause 1.5. -> Update the title block standard citation to 'TOLERANCE STANDARD ASME Y14.5-2018'.\n\n### P2 (Minor / Clarity)\n- **Bottom View & Weld Nut FCF (Zone F2 / N5):** The projected tolerance zone modifier 'Ⓟ 25' in the Position FCF is not accompanied by a dimensioned chain line on the Bottom View showing the direction of the 25 mm projection. (ASME-Y14.5-2018 6.4.7) -> Because the weld nut sits on top of the plate while Datum C is on the bottom of the plate, inspectors cannot tell whether the 25 mm projected cylinder extends upward from the nut face or downward past Datum C into the mating door striker structure. -> Draw a thick chain line on the Bottom View extending from the intended mating side of the nut/plate and dimension its minimum 25 mm height per ASME Y14.5-2018 6.4.7.\n- **Requirements Note 4b:** Note 4b contains a specification typo: 'CHLORINE RACK ELECTROPLATING ASTM-B633 Type III SC2' (should read 'CHLORIDE', and should specify coating thickness class 'Fe/Zn 8'). -> Clerical error in plating bath chemistry description may confuse finishing suppliers during quoting and process qualification. -> Correct Note 4b to 'CHLORIDE RACK ELECTROPLATING PER ASTM B633, Fe/Zn 8, TYPE III (SC2)'.\n- **Requirements Note 6:** Note 6 states 'PLACE LABEL WHERE SHOWN ON PART', yet no label location is depicted anywhere on the part views, and sub-note 6a contradicts it by specifying 'Bulk part label on bag or container'. -> Suppliers receive conflicting instructions on whether direct part marking or bulk container labeling is required, risking unnecessary part-marking tooling/cost or receiving rejection. -> Remove the phrase 'PLACE LABEL WHERE SHOWN ON PART' from Note 6 if bulk container labeling per 6a is intended, or add an explicit label-zone callout on the drawing view.\n- **Requirements Note 9:** [High Cost Impact] Note 9 specifies 'BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM' with an improper space between 'R' and '0.2' (ASME 6.3.7), uppercase 'MM' instead of 'mm', and no upper limit ('MAX') or exemption for the M10 x 1.5 internal threads. (ASME-Y14.5-2018 6.3.7) -> Mandating R0.2 mm minimum on every edge without an upper limit or thread exclusion forces aggressive mechanical deburring/tumbling that increases manufacturing cost and risks damaging internal threads and weld nut geometry. -> Format as 'BREAK ALL SHARP EDGES R0.2-R0.5 (EXCEPT THREADS)' or 'R0.2 MIN-R0.5 MAX' per ASME Y14.5-2018 6.3.7 and 5.5.\n- **Requirements Note 11:** Note 11 defines 'SC = SIGNIFICANT CHARACTERISTIC. MUST DEMONSTRATE PROCESS CONTROL CAPABILITY OF 1.67 cPk OR 100% INSPECTION', even though no 'SC' symbol appears anywhere on the drawing, and 'cPk' is improperly capitalized. -> An unreferenced SC/SPC requirement creates confusion over whether 1.67 Cpk or 100% inspection applies to the weld nut position or other dimensions. -> Either mark the specific critical characteristics (such as weld nut position) with the 'SC' designation and fix capitalization to 'Cpk', or remove Note 11 if not invoked.\n- **Title Block (Zone Q18-R19):** The title block states 'ALL DIMENSIONS IN MM' rather than spelling out 'MILLIMETERS' per ASME Y14.5-2018 4.2.3, and displays an unpopulated '[*]' placeholder beneath the 0.119 kg weight cell. (ASME-Y14.5-2018 4.2.3) -> Minor standard formatting non-compliance and ambiguity from the unexplained '[*]' placeholder. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and either populate or remove the '[*]' placeholder.\n\n### P3 (Suggestion)\n- **Requirements Note 10:** [High Cost Impact] Note 10 mandates 'ACTUAL MASS TO BE MEASURED AND VERIFIED TO BE WITHIN 5% OF MASS LISTED IN TITLE BLOCK' (0.119 kg) on a low-cost stamped-and-welded nutplate assembly. -> Requiring formal mass measurement and verification on every lot or part adds inspection labor and cycle-time cost without clear functional justification for a simple striker nutplate. -> Remove the mandatory ±5% mass verification requirement (or restrict it to First Article Inspection only) and label title block weight as reference if not flight/mass-critical.\n- **BOM Table & Weld Nut Callout (Zone B5 / F2):** The BOM header wraps awkwardly ('Supplier_Part_Numbe / r'), Item 1 lists Material 'STEEL, AISI 1008, ZN PL' while Note 3a lists 'STEEL, A1008-21A-CS-TYPE-B' with a blank Description field, and the Front View callout 'M10 x 1.5' omits the internal thread tolerance class (e.g., 6H). -> Minor drafting clarity gaps between the BOM and notes, and incomplete thread class specification. -> Widen the BOM column to eliminate header wrapping, harmonize Item 1 material terminology with Note 3a, and specify the thread tolerance class (e.g., 'M10 x 1.5-6H' per DIN 929) on the Front View callout.\n\n## Welding standard Audit\n\n**Welding Standard:** AWS A2.4:2007\n\n### P0 (Critical / Blocker)\n- None identified.\n\n### P1 (Major)\n- **Bottom View, Welding Symbol (Zone M9-N10):** The projection weld symbol is centered on the reference line instead of being placed below (arrow side) or above (other side) the reference line, and the tail uses the non-standard code 'RPW' instead of the official AWS A2.4 process designation 'PW'. (AWS-A2.4-2007 10.1.4) -> Per AWS A2.4:2007 Clause 10.1.4, a centered symbol is prohibited for projection welding because side placement is mandatory to designate which joint member receives the embossed projections. -> Change the tail process designation to 'PW' per AWS A2.4 Table A.2 and move the circular weld symbol off the center of the reference line to the side (below for arrow-side or above for other-side) corresponding to the embossed weld nut.\n- **Bottom View, Welding Symbol (Zone N9):** The numeral '3' beneath the projection weld symbol is not enclosed in parentheses. (AWS-A2.4-2007 10.4.1) -> Without parentheses '(3)', the numeral '3' does not conform to AWS A2.4 syntax for specifying a definite number of projection welds and risks misinterpretation as a size, pitch, or note reference. -> Enclose the weld count in parentheses as '(3)' placed on the same side of the reference line as the projection weld symbol.\n- **Bottom View, Welding Symbol (Zone M9):** No projection weld size (faying-surface nugget diameter) or minimum acceptable shear strength per weld is specified to the left of the projection weld symbol. (AWS-A2.4-2007 10.2.1) -> Fabricators lack an acceptance criterion for weld nugget size or per-projection shear strength on the welding symbol (the BOM only notes an assembly torque-out requirement of 65 N*m min). -> Specify either the minimum weld diameter at the faying surface (per 10.2.1) or the minimum shear strength in newtons per weld (per 10.2.2) to the left of the projection weld symbol.\n\n### P2 (Minor / Clarity)\n- **Bottom View, Welding Symbol Arrow (Zone N8):** The welding symbol arrow terminates at the corner gap between the hex nut flange and the plate top surface rather than clearly contacting the outer surface of the embossed member (the hex nut) at the weld centerline. (AWS-A2.4-2007 5.1.2) -> Combined with the centered symbol, the arrow placement creates ambiguity regarding which member is the arrow-side member and which carries the embossed projections. -> Point the arrow directly to the outer surface of the hex weld nut (or plate) on the projection centerline and align the symbol side (below/above) with the member having the projections.\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T01:30:36.248Z",
+  "rulebookVersion": "ASME Y14.5-2018 + AWS A2.4:2007",
+  "ruleCount": 437,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": true,
+  "weldingStandard": "AWS A2.4:2007"
+}

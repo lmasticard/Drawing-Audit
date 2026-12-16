@@ -147,7 +147,10 @@ function formatReadableTimestamp(isoString: string): string {
   }
 }
 
-export function exportAuditReportToPdf(report: DrawingAuditReport, originalFileName: string): void {
+export function createAuditReportPdfDocument(
+  report: DrawingAuditReport,
+  originalFileName: string,
+): jsPDF {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -621,6 +624,12 @@ export function exportAuditReportToPdf(report: DrawingAuditReport, originalFileN
       align: 'right',
     });
   }
+
+  return doc;
+}
+
+export function exportAuditReportToPdf(report: DrawingAuditReport, originalFileName: string): void {
+  const doc = createAuditReportPdfDocument(report, originalFileName);
 
   // Trigger clean blob download (iframe-safe)
   const baseName = (originalFileName || report.drawingName || 'drawing')

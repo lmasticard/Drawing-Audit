@@ -1,0 +1,467 @@
+{
+  "drawingName": "1746648_HOOP_WELDMENT__BREAKER_PANEL__DINETTE_REV_B.pdf",
+  "executive_summary": "This three-sheet welded assembly drawing (1746648, Rev B) is not ready for manufacturing release and contains 24 actionable findings: 6 P0 critical blockers, 12 P1 major issues, and 6 P2 clarity/drafting issues. Critical P0 blockers include a reversed fillet weld size and length-pitch callout on Sheet 1, completely unlocated slots and missing depth (63.5 mm) on the Hoop (Sheet 2), an ~11 mm width mismatch between the Hoop inner opening and the Wall substrate preventing perimeter contact, and numerous missing outer-profile and hole-location dimensions on the Wall (Sheet 3). Major P1 risks include inch welding callouts on a metric drawing, missing AWS process/filler and flush-contour specifications, missing assembly-level tolerances and pre/post-powdercoat rules for tight clinch-nut holes, unaddressed 6061-T6 weld HAZ degradation, high-cost slot/thickness fabrication conflicts on Sheet 2, and an incomplete ASME Y14.5-2018 standard citation, while BOM-to-balloon item counts on Sheet 1 are verified as consistent.",
+  "generalAssessment": "This three-sheet welded assembly drawing (1746648, Rev B) is not ready for manufacturing release and contains 24 actionable findings: 6 P0 critical blockers, 12 P1 major issues, and 6 P2 clarity/drafting issues. Critical P0 blockers include a reversed fillet weld size and length-pitch callout on Sheet 1, completely unlocated slots and missing depth (63.5 mm) on the Hoop (Sheet 2), an ~11 mm width mismatch between the Hoop inner opening and the Wall substrate preventing perimeter contact, and numerous missing outer-profile and hole-location dimensions on the Wall (Sheet 3). Major P1 risks include inch welding callouts on a metric drawing, missing AWS process/filler and flush-contour specifications, missing assembly-level tolerances and pre/post-powdercoat rules for tight clinch-nut holes, unaddressed 6061-T6 weld HAZ degradation, high-cost slot/thickness fabrication conflicts on Sheet 2, and an incomplete ASME Y14.5-2018 standard citation, while BOM-to-balloon item counts on Sheet 1 are verified as consistent.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View Welding Symbol, Zone G9-G10",
+      "description": "The arrow-side fillet welding symbol reverses the mandatory element locations: the intermittent length-pitch (1/2 - 2) is placed to the left of the fillet weld symbol where weld size is required, while the fillet leg size (1/8) is placed to the right of the fillet weld symbol where length is required.",
+      "impact": "Specifies a physically contradictory and unbuildable weld (literally reading as a 1/2 to 2 inch leg size with a 1/8 inch length), risking severe shop misinterpretation, scrap, or structural joint failure.",
+      "recommendedFix": "Relocate the fillet weld leg size to the left of the fillet symbol and the intermittent length-pitch (L-P) to the right of the fillet symbol, using consistent metric units.",
+      "asmeCitation": "AWS-A2.4-2007 7.2.1",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 715,
+        "xmin": 795,
+        "ymax": 743,
+        "xmax": 875
+      }
+    },
+    {
+      "id": "finding-p2-p0-2",
+      "priority": "P0",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Left View & Section A-A, Zones D2-G4 and D9-G10",
+      "description": "The 3X5 by 3X11 slots in the Left View and the 2X5 by 2X11 slots in Section A-A (as well as the two slots projected in the Bottom View) have zero vertical or transverse locating dimensions.",
+      "impact": "These five slots cannot be located or machined without guessing or scaling from the 2D view, blocking fabrication and inspection.",
+      "recommendedFix": "Add explicit longitudinal and transverse locating dimensions (and centerlines) from defined datum surfaces for every slot in both the Left View and Section A-A.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 350,
+        "xmin": 220,
+        "ymax": 760,
+        "xmax": 290
+      }
+    },
+    {
+      "id": "finding-p2-p0-3",
+      "priority": "P0",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Top View, Bottom View, Left View & Section A-A, Zones B4-C9",
+      "description": "The overall depth (width) of the Hoop extrusion/profile (shown only as a reference dimension (63.5) on Sheet 1) is completely omitted from all four views on Sheet 2.",
+      "impact": "The Hoop component substrate cannot be cut to depth or inspected from Sheet 2 without scaling or referencing an uncontrolled reference dimension on Sheet 1.",
+      "recommendedFix": "Add a directly toleranced depth dimension (e.g., 63.5 with functional tolerance) on the Top View or Left View of Sheet 2.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 305,
+        "xmin": 338,
+        "ymax": 361,
+        "xmax": 675
+      }
+    },
+    {
+      "id": "finding-p2-p0-4",
+      "priority": "P0",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Front View vs. Sheet 3 (WALL), Zones D4-F9",
+      "description": "Hoop outer width is 593.49 ±1.5 with a 9.5 top wall thickness (yielding an inner opening width of ~574.5 mm if uniform), whereas the Wall substrate on Sheet 3 is 563.48 mm wide—roughly 11 mm narrower than the Hoop inner opening and 30 mm narrower than the Hoop outer width—with no stepped pocket, side wall thicknesses, or outer corner radii defined on Sheet 2.",
+      "impact": "If the Wall sits inside or behind the Hoop as drawn, an ~5.5 mm air gap exists on both left and right sides, making the specified perimeter fillet weld physically impossible without undefined joint design or heavy rework.",
+      "recommendedFix": "Reconcile the Hoop outer/inner dimensions and Wall outer width so the joint has positive overlap/contact for perimeter welding, and explicitly dimension all four Hoop wall thicknesses and outer corner radii on Sheet 2.",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 392,
+        "xmin": 338,
+        "ymax": 760,
+        "xmax": 676
+      }
+    },
+    {
+      "id": "finding-p3-p0-5",
+      "priority": "P0",
+      "pageNumber": 3,
+      "location": "Sheet 3 (WALL), Front View Outer Profile & Bottom Edge, Zones B3-G11",
+      "description": "Critical outer-profile defining geometry is omitted on Sheet 3: (1) overall part height (and distance from the bottom 7x9 cutout to the bottom edge), (2) angle of the sloped right-hand edge, (3) all outer corner radii and inner cutout corner radii (490.5 x 270.75), and (4) width, depth, radius, and X-location of the bottom-edge U-notch.",
+      "impact": "The Wall sheet-metal blank cannot be programmed for laser/waterjet cutting or inspected from the engineering drawing without guessing or querying an unspecified 3D model.",
+      "recommendedFix": "Dimension the overall height, sloped right-edge angle (or bottom width), all outer/inner corner radii, and complete geometry/location of the bottom U-notch on Sheet 3.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 275,
+        "xmin": 228,
+        "ymax": 765,
+        "xmax": 745
+      }
+    },
+    {
+      "id": "finding-p3-p0-6",
+      "priority": "P0",
+      "pageNumber": 3,
+      "location": "Sheet 3 (WALL), Front View Internal Holes & Cutouts, Zones C3-F9",
+      "description": "Multiple internal features on Sheet 3 lack complete X/Y locating dimensions: (1) the central Ø8.75 clinch-nut hole (Zone C6) has neither X nor Y locating dimensions, (2) the right-side 7 x 9 cutout has a Y-location (279.5) but no X-location, (3) the left-side 2X9 cutouts show an edge offset (7) but omit cutout width, and (4) the bottom two 4X5 x 4X10 slots lack Y-locating dimensions.",
+      "impact": "Prevents CNC/laser programming and clinch-nut hole placement, directly blocking part fabrication and causing potential hardware interference at assembly.",
+      "recommendedFix": "Add explicit X and Y coordinates from clear datum edges for the central Ø8.75 hole, the right-side 7 x 9 cutout, the width of the left-side 2X9 cutouts, and the Y-positions of all four 5 x 10 slots.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 288,
+        "xmin": 228,
+        "ymax": 710,
+        "xmax": 745
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 1 (WELDING), Zone B1-B3",
+      "description": "Note 1 specifies CALLOUTS IN INCHES and the welding symbol uses fractional inch values (1/2 - 2 and 1/8) on a millimeter-dimensioned drawing (ALL DIMENSIONS IN MM). AWS A2.4:2007 requires the exact same measurement unit system used on the drawing to be used on all welding symbols.",
+      "impact": "Mixing inch welding dimensions on a metric drawing invites costly shop-floor unit conversion errors and violates AWS A2.4:2007.",
+      "recommendedFix": "Convert all welding symbol dimensions to millimeters (e.g., 3 mm fillet size and 13-50 mm length-pitch) and delete CALLOUTS IN INCHES from Note 1.",
+      "asmeCitation": "AWS-A2.4-2007 5.16",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 165,
+        "xmin": 21,
+        "ymax": 223,
+        "xmax": 372
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View Welding Symbol & Text Note, Zone G9-H10",
+      "description": "The welding symbol uses a single arrow without a weld-all-around circle at the arrow/reference line junction while placing floating text AROUND HOOP PERIMETER / NOT TO PROTRUDE BEYOND HOOP FOOTPRINT OR PLANE OF WALL below the symbol; additionally, no flush contour or finishing designator is specified to enforce the non-protrusion requirement.",
+      "impact": "Per AWS A2.4:2007 5.9.2, a single arrow stops at the first abrupt corner change, risking incomplete welding, and an unground exterior fillet bead will protrude beyond the wall plane and interfere with mating assembly 9246668.",
+      "recommendedFix": "Add the weld-all-around circle (if joint geometry is uniform all around, otherwise use multiple arrows per 5.9.2), clarify which side of the joint receives the weld so it sits inside the recess or add a flush contour symbol with finishing designator (e.g., G) if ground flush, and move clarifying process instructions into the symbol tail.",
+      "asmeCitation": "AWS-A2.4-2007 5.9.2",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 670,
+        "xmin": 760,
+        "ymax": 795,
+        "xmax": 948
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 1 & Welding Symbol, Zone B1-B3",
+      "description": "Neither Note 1 nor the welding symbol tail specifies an official AWS welding process designation (e.g., GTAW, GMAW), filler metal alloy, or governing welding procedure specification (WPS).",
+      "impact": "With Note 2 permitting dissimilar aluminum alloys (5052-H32, 3003, 6061-T6), omitting the process and filler spec risks solidification cracking (improper 4043 vs. 5356 filler choice) and inconsistent weld quality.",
+      "recommendedFix": "Add a tail to the welding symbol (or update Note 1) specifying the official AWS process code (e.g., GTAW or GMAW), filler alloy, and governing welding code/WPS (e.g., AWS D1.2).",
+      "asmeCitation": "AWS-A2.4-2007 5.11.1",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 165,
+        "xmin": 21,
+        "ymax": 223,
+        "xmax": 372
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (TOLERANCE STANDARD), Zone H6-H8",
+      "description": "The title block cites TOLERANCE STANDARD: ASME Y14.5 without the mandatory revision year designation (-2018).",
+      "impact": "Under ASME Y14.5-2018 1.3 and 1.5, omitting the exact revision designation creates ambiguity over applicable default interpretations (such as deleted Concentricity/Symmetry rules and datum/MBD defaults).",
+      "recommendedFix": "Update the title block standard entry to ASME Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 834,
+        "xmax": 623
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 4 (DIMENSIONS), Zone D1-D3",
+      "description": "Note 4 states REFERENCE 3D MODEL FOR DIMENSIONS NOT SHOWN while the title block states DO NOT SCALE, yet no authoritative 3D CAD filename, revision, or ASME Y14.41 MBD standard is cited.",
+      "impact": "Makes omitted 2D dimensions legally and technically untraceable, risking fabrication to an obsolete or wrong CAD revision.",
+      "recommendedFix": "Either fully dimension all required geometry on the 2D sheets or explicitly cite the authoritative CAD model part number/revision and ASME Y14.41 interpretation rules in the notes.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 338,
+        "xmin": 21,
+        "ymax": 415,
+        "xmax": 240
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Assembly Orthographic Views & Note 5, Zones B6-G11",
+      "description": "On the welded assembly sheet, all shown dimensions (593.6), (390), (66.7), and (63.5) are Reference dimensions, with zero assembly-level locating dimensions, tolerances, or datum/GD&T controls defining the welded position of Item 2 (Wall) relative to Item 1 (Hoop) or the mating interface in Note 5 (9246668).",
+      "impact": "Per ASME Y14.5-2018 4.1(p), detail-level dimensions do not automatically control post-weld assembly geometry, leaving weldment distortion, wall offset, and mating flatness/envelope uninspected.",
+      "recommendedFix": "Define a functional Datum Reference Frame on the weldment assembly and add assembly-level dimensions/tolerances (or Profile/Perpendicularity controls) governing overall envelope, Wall-to-Hoop position, and the mating top surface.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(p)",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 173,
+        "xmin": 396,
+        "ymax": 681,
+        "xmax": 954
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 3 (POWDERCOAT), Zone C1-C4",
+      "description": "Note 3 allows powdercoating after welding and prior to hardware installation, without stating whether dimensional limits apply before or after coating per ASME Y14.5-2018 5.4.1.",
+      "impact": "Powdercoat buildup (0.10-0.25 mm on diameter) will shrink the tight +0.08/0 clinch-nut holes below minimum size, requiring costly masking plugs or secondary reaming, while pressing clinch nuts through cured powdercoat risks coating fracture and rework.",
+      "recommendedFix": "Add an explicit 5.4.1 note (e.g., DIMENSIONAL LIMITS APPLY PRIOR TO POWDERCOAT), specify masking of all clinch holes and tapped holes if coated before hardware installation, or mandate hardware installation prior to powdercoating with thread masking.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4.1",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 282,
+        "xmin": 21,
+        "ymax": 323,
+        "xmax": 325
+      }
+    },
+    {
+      "id": "finding-p1-p1-14",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 2 (MATERIAL AND FINISH), Zone C1-C4",
+      "description": "Note 2 permits 6061-T6 for the Wall and 3003 for the Hoop as alternatives to 5052-H32 in a welded assembly using uncoated/zinc-plated steel self-clinching nuts (Items 3 and 4).",
+      "impact": "Welding 6061-T6 without post-weld solution heat-treatment/aging degrades HAZ strength by ~40-50% and raises hot-cracking risk depending on filler metal, potentially increasing scrap/rework; additionally, steel clinch hardware in aluminum risks galvanic corrosion if exposed at uncoated hole edges.",
+      "recommendedFix": "Remove 6061-T6 as a welded substitute unless structural strength loss and cracking-resistant filler (e.g., 4043/4943) are validated, and evaluate stainless/coated hardware or sealing if corrosion exposure exists.",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 236,
+        "xmin": 21,
+        "ymax": 268,
+        "xmax": 290
+      }
+    },
+    {
+      "id": "finding-p2-p1-15",
+      "priority": "P1",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Top View & Bottom View Holes, Zones B4-C9 and G4-H9",
+      "description": "In the Top View, 25.4 locates the Z-offset of the Ø3.3 hole only (no Z-offset or centerline connects the 2X Ø5 holes); in the Bottom View, 25.4 points only to one Ø7 hole. Furthermore, 2X Ø5 TAP M6X1.0 THRU and Ø3.3 TAP M4X0.7 THRU inherit Note 4's ±0.15 mm hole tolerance (allowing Ø4.85 mm on M6 tap drill, risking tap breakage) and omit thread class.",
+      "impact": "Missing Z-coordinates prevent guaranteed alignment of the 2X M6 and second Ø7 holes, while an overly tight/undersize tap-drill tolerance risks tap breakage in aluminum and thread nonconformance.",
+      "recommendedFix": "Add explicit Z-location dimensions (or a shared datum centerline) to all holes in Top and Bottom views, and specify standard metric thread callouts with class (e.g., 2X M6X1.0-6H THRU and M4X0.7-6H THRU) without an independent ±0.15 mm tap-drill tolerance.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 225,
+        "xmin": 275,
+        "ymax": 382,
+        "xmax": 760
+      }
+    },
+    {
+      "id": "finding-p2-p1-16",
+      "priority": "P1",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Front View Overall Dimensions, Zones D4-F9",
+      "description": "The Front View assigns very wide tolerances (593.49 ±1.5, 390 ±1, 98° ±1°) that conflict with Note 4's ±0.25 mm point-to-point tolerance and Sheet 3's nominal dimensions, with no flatness, perpendicularity, or profile GD&T controls.",
+      "impact": "A ±1° tolerance over 390 mm produces up to ±6.8 mm lateral displacement at the bottom corner, creating severe fitup mismatch with the Wall substrate and mating weldment 9246668.",
+      "recommendedFix": "Tighten the Hoop envelope/angle tolerances to match functional weldment fitup requirements and add Datum Features with Perpendicularity/Profile controls for critical mating planes.",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 392,
+        "xmin": 338,
+        "ymax": 760,
+        "xmax": 676
+      }
+    },
+    {
+      "id": "finding-p2-p1-17",
+      "priority": "P1",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Front View & Left View Slots, Zones D3-G4",
+      "description": "Sheet 2 is labeled as a component sheet metal substrate yet specifies a 9.5 mm thick closed hoop with 5 mm x 11 mm slots (3X on left, 2X on right) and sharp/unradiused rectangular slot corners.",
+      "impact": "A 5 mm slot cannot be punched in 9.5 mm thick 5052-H32 aluminum with conventional sheet-metal turret tooling (slot width < 1x thickness), forcing expensive CNC machining, custom bending/welding of thick bar stock, or secondary 5-axis laser/milling operations that significantly drive up unit price.",
+      "recommendedFix": "Confirm fabrication method (bent/welded 9.5 mm flat bar vs. machined plate), add generous internal corner radii on all slots (if milled), or increase slot width / reduce wall thickness if standard sheet-metal punching is intended.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 350,
+        "xmin": 222,
+        "ymax": 760,
+        "xmax": 290
+      }
+    },
+    {
+      "id": "finding-p3-p1-18",
+      "priority": "P1",
+      "pageNumber": 3,
+      "location": "Sheet 3 (WALL), Bottom View Thickness Callout, Zone H2-H7",
+      "description": "Sheet thickness is specified solely as NOMINAL THICKNESS (3.18), enclosed in reference parentheses with no tolerance and no commercial sheet-metal gauge or material thickness specification (e.g., ASTM B209).",
+      "impact": "Leaves material thickness completely untoleranced in violation of ASME Y14.5-2018 4.1(a) and 4.1(i), creating ambiguity over acceptable mill thickness variation and assembly stackup (63.5 + 3.18 = 66.7).",
+      "recommendedFix": "Remove reference parentheses and apply an explicit linear thickness tolerance or cite the governing aluminum sheet standard (e.g., ASTM B209 3.18 mm nominal) in Note 2 or on Sheet 3.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 835,
+        "xmin": 154,
+        "ymax": 945,
+        "xmax": 735
+      }
+    },
+    {
+      "id": "finding-p1-p2-19",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View Intermittent Weld Callout, Zone G9-H10",
+      "description": "The intermittent fillet weld callout does not specify end-segment continuity around the Hoop corners (R50.8, R63.5, R24) or maximum unwelded end margins per AWS A2.4:2007 Clauses 7.4.5 and 7.4.6.",
+      "impact": "Leaves weld start/stop locations and corner wrapping to welder discretion, potentially leaving unwelded corner joints vulnerable to fatigue or distortion.",
+      "recommendedFix": "Clarify corner weld continuity and segment start/end rules using dimension lines, hatching, or explicit tail instructions.",
+      "asmeCitation": "AWS-A2.4-2007 7.4.5",
+      "costImpact": false,
+      "category": "Welding Compliance",
+      "auditScope": "welding",
+      "boundingBox": {
+        "ymin": 715,
+        "xmin": 795,
+        "ymax": 795,
+        "xmax": 945
+      }
+    },
+    {
+      "id": "finding-p1-p2-20",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zones H6-H12",
+      "description": "The title block omits the mandatory full phrasing UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (ASME Y14.5-2018 4.2.3), leaves DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blank on a Rev B release, retains [*] placeholders for DECLARED WEIGHT and COMPUTED WEIGHT, and lists AL5052-H32 in MATERIAL despite steel fasteners in the BOM and alternative alloys in Note 2.",
+      "impact": "Incomplete release sign-off and unresolved placeholders prevent formal configuration control and create minor administrative/material ambiguity.",
+      "recommendedFix": "Populate all engineering/quality sign-off blocks and weight fields, update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, and reference SEE BOM / NOTE 2 in the title block MATERIAL cell.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 976,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p2-21",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 4 (DIMENSIONS), Zone D1-D3",
+      "description": "Note 4 writes unit abbreviations in uppercase without proper spacing (±0.15MM, ±0.25MM, ± 2MM) instead of lowercase mm, and specifies an overly loose ALL RADII ± 2MM general tolerance.",
+      "impact": "A ±2 mm tolerance on small corner/slot radii permits substantial profile variation, while inconsistent unit formatting reduces drafting clarity.",
+      "recommendedFix": "Format millimeter abbreviations in lowercase (mm) per SI conventions and tighten the general radii tolerance (e.g., ±0.5 mm) where functional fit matters.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 338,
+        "xmin": 21,
+        "ymax": 415,
+        "xmax": 240
+      }
+    },
+    {
+      "id": "finding-p2-p2-22",
+      "priority": "P2",
+      "pageNumber": 2,
+      "location": "Sheet 2 (HOOP), Views & Repetitive Callouts, Zones B4-G10",
+      "description": "Repetitive feature callouts omit the mandatory single space between X and the dimension (e.g., 2XØ5, 2XØ7, 3X5, 3X11, 2X5, 2X11), several dimensions are oriented vertically (390 ±1, 9.5, 3X11, 2X11, 25.4) instead of unidirectional horizontal reading from the bottom (4.4.5), and 390 ±1 lacks extension lines inside the view.",
+      "impact": "Violates ASME Y14.5-2018 syntax and readability conventions, increasing the chance of misreading stacked dimensions.",
+      "recommendedFix": "Insert one space after X in all repetitive callouts (e.g., 2X Ø5, 3X 5), rotate dimensions to horizontal unidirectional orientation, and place 390 ±1 cleanly outside the outline with proper extension lines.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 392,
+        "xmin": 338,
+        "ymax": 760,
+        "xmax": 676
+      }
+    },
+    {
+      "id": "finding-p3-p2-23",
+      "priority": "P2",
+      "pageNumber": 3,
+      "location": "Sheet 3 (WALL), Header Note Area, Zone A1-A5",
+      "description": "Unlike Sheet 2 (labeled HOOP), Sheet 3 lacks any component title, BOM item number (Item 2), or part identifier; additionally, the installation side for the self-clinching nuts in the asymmetric 2XØ5.4 and 3XØ8.75 holes is not indicated on Sheet 3.",
+      "impact": "Can cause sheet-to-BOM mix-ups during procurement/fabrication and risks installing self-clinching nuts from the wrong face of the asymmetric Wall blank.",
+      "recommendedFix": "Add a clear view label (e.g., WALL - ITEM 2) on Sheet 3 and specify the clinch-nut insertion side (e.g., near side / far side note or leader).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 50,
+        "xmin": 25,
+        "ymax": 90,
+        "xmax": 480
+      }
+    },
+    {
+      "id": "finding-p3-p2-24",
+      "priority": "P2",
+      "pageNumber": 3,
+      "location": "Sheet 3 (WALL), Repetitive Callouts & Vertical Dimensions, Zones B4-G11",
+      "description": "Repetitive callouts omit the mandatory single space after X (2XØ5.4, 3XØ8.75, 2X9, 4X10, 4X5), numerous dimensions are rotated vertically rather than unidirectional horizontal (4.4.5), and the 4X5 x 4X10 rounded-end slots omit the R symbol on their rounded ends (4.5.4).",
+      "impact": "Reduces drawing clarity and departs from ASME Y14.5-2018 formatting standards.",
+      "recommendedFix": "Insert one space after X in all repetitive callouts (e.g., 2X Ø5.4, 4X 10), orient all dimension text horizontally to read from the bottom, and add R to indicate fully rounded slot ends.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 100,
+        "xmin": 520,
+        "ymax": 200,
+        "xmax": 760
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1746648_HOOP_WELDMENT__BREAKER_PANEL__DINETTE_REV_B.pdf\n\n**Verdict:** REVISE (24 findings)\n\n**Executive Assessment:** This three-sheet welded assembly drawing (1746648, Rev B) is not ready for manufacturing release and contains 24 actionable findings: 6 P0 critical blockers, 12 P1 major issues, and 6 P2 clarity/drafting issues. Critical P0 blockers include a reversed fillet weld size and length-pitch callout on Sheet 1, completely unlocated slots and missing depth (63.5 mm) on the Hoop (Sheet 2), an ~11 mm width mismatch between the Hoop inner opening and the Wall substrate preventing perimeter contact, and numerous missing outer-profile and hole-location dimensions on the Wall (Sheet 3). Major P1 risks include inch welding callouts on a metric drawing, missing AWS process/filler and flush-contour specifications, missing assembly-level tolerances and pre/post-powdercoat rules for tight clinch-nut holes, unaddressed 6061-T6 weld HAZ degradation, high-cost slot/thickness fabrication conflicts on Sheet 2, and an incomplete ASME Y14.5-2018 standard citation, while BOM-to-balloon item counts on Sheet 1 are verified as consistent.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 2 (HOOP), Left View & Section A-A, Zones D2-G4 and D9-G10:** The 3X5 by 3X11 slots in the Left View and the 2X5 by 2X11 slots in Section A-A (as well as the two slots projected in the Bottom View) have zero vertical or transverse locating dimensions. (ASME-Y14.5-2018 4.1(b)) -> These five slots cannot be located or machined without guessing or scaling from the 2D view, blocking fabrication and inspection. -> Add explicit longitudinal and transverse locating dimensions (and centerlines) from defined datum surfaces for every slot in both the Left View and Section A-A.\n- **Sheet 2 (HOOP), Top View, Bottom View, Left View & Section A-A, Zones B4-C9:** The overall depth (width) of the Hoop extrusion/profile (shown only as a reference dimension (63.5) on Sheet 1) is completely omitted from all four views on Sheet 2. (ASME-Y14.5-2018 4.1(b)) -> The Hoop component substrate cannot be cut to depth or inspected from Sheet 2 without scaling or referencing an uncontrolled reference dimension on Sheet 1. -> Add a directly toleranced depth dimension (e.g., 63.5 with functional tolerance) on the Top View or Left View of Sheet 2.\n- **Sheet 2 (HOOP), Front View vs. Sheet 3 (WALL), Zones D4-F9:** Hoop outer width is 593.49 ±1.5 with a 9.5 top wall thickness (yielding an inner opening width of ~574.5 mm if uniform), whereas the Wall substrate on Sheet 3 is 563.48 mm wide—roughly 11 mm narrower than the Hoop inner opening and 30 mm narrower than the Hoop outer width—with no stepped pocket, side wall thicknesses, or outer corner radii defined on Sheet 2. -> If the Wall sits inside or behind the Hoop as drawn, an ~5.5 mm air gap exists on both left and right sides, making the specified perimeter fillet weld physically impossible without undefined joint design or heavy rework. -> Reconcile the Hoop outer/inner dimensions and Wall outer width so the joint has positive overlap/contact for perimeter welding, and explicitly dimension all four Hoop wall thicknesses and outer corner radii on Sheet 2.\n- **Sheet 3 (WALL), Front View Outer Profile & Bottom Edge, Zones B3-G11:** Critical outer-profile defining geometry is omitted on Sheet 3: (1) overall part height (and distance from the bottom 7x9 cutout to the bottom edge), (2) angle of the sloped right-hand edge, (3) all outer corner radii and inner cutout corner radii (490.5 x 270.75), and (4) width, depth, radius, and X-location of the bottom-edge U-notch. (ASME-Y14.5-2018 4.1(b)) -> The Wall sheet-metal blank cannot be programmed for laser/waterjet cutting or inspected from the engineering drawing without guessing or querying an unspecified 3D model. -> Dimension the overall height, sloped right-edge angle (or bottom width), all outer/inner corner radii, and complete geometry/location of the bottom U-notch on Sheet 3.\n- **Sheet 3 (WALL), Front View Internal Holes & Cutouts, Zones C3-F9:** Multiple internal features on Sheet 3 lack complete X/Y locating dimensions: (1) the central Ø8.75 clinch-nut hole (Zone C6) has neither X nor Y locating dimensions, (2) the right-side 7 x 9 cutout has a Y-location (279.5) but no X-location, (3) the left-side 2X9 cutouts show an edge offset (7) but omit cutout width, and (4) the bottom two 4X5 x 4X10 slots lack Y-locating dimensions. (ASME-Y14.5-2018 4.1(b)) -> Prevents CNC/laser programming and clinch-nut hole placement, directly blocking part fabrication and causing potential hardware interference at assembly. -> Add explicit X and Y coordinates from clear datum edges for the central Ø8.75 hole, the right-side 7 x 9 cutout, the width of the left-side 2X9 cutouts, and the Y-positions of all four 5 x 10 slots.\n\n### P1 (Major)\n- **Sheet 1, Title Block (TOLERANCE STANDARD), Zone H6-H8:** The title block cites TOLERANCE STANDARD: ASME Y14.5 without the mandatory revision year designation (-2018). (ASME-Y14.5-2018 1.3) -> Under ASME Y14.5-2018 1.3 and 1.5, omitting the exact revision designation creates ambiguity over applicable default interpretations (such as deleted Concentricity/Symmetry rules and datum/MBD defaults). -> Update the title block standard entry to ASME Y14.5-2018.\n- **Sheet 1, General Note 4 (DIMENSIONS), Zone D1-D3:** Note 4 states REFERENCE 3D MODEL FOR DIMENSIONS NOT SHOWN while the title block states DO NOT SCALE, yet no authoritative 3D CAD filename, revision, or ASME Y14.41 MBD standard is cited. (ASME-Y14.5-2018 4.1(b)) -> Makes omitted 2D dimensions legally and technically untraceable, risking fabrication to an obsolete or wrong CAD revision. -> Either fully dimension all required geometry on the 2D sheets or explicitly cite the authoritative CAD model part number/revision and ASME Y14.41 interpretation rules in the notes.\n- **Sheet 1, Assembly Orthographic Views & Note 5, Zones B6-G11:** On the welded assembly sheet, all shown dimensions (593.6), (390), (66.7), and (63.5) are Reference dimensions, with zero assembly-level locating dimensions, tolerances, or datum/GD&T controls defining the welded position of Item 2 (Wall) relative to Item 1 (Hoop) or the mating interface in Note 5 (9246668). (ASME-Y14.5-2018 4.1(p)) -> Per ASME Y14.5-2018 4.1(p), detail-level dimensions do not automatically control post-weld assembly geometry, leaving weldment distortion, wall offset, and mating flatness/envelope uninspected. -> Define a functional Datum Reference Frame on the weldment assembly and add assembly-level dimensions/tolerances (or Profile/Perpendicularity controls) governing overall envelope, Wall-to-Hoop position, and the mating top surface.\n- **Sheet 1, General Note 3 (POWDERCOAT), Zone C1-C4:** [High Cost Impact] Note 3 allows powdercoating after welding and prior to hardware installation, without stating whether dimensional limits apply before or after coating per ASME Y14.5-2018 5.4.1. (ASME-Y14.5-2018 5.4.1) -> Powdercoat buildup (0.10-0.25 mm on diameter) will shrink the tight +0.08/0 clinch-nut holes below minimum size, requiring costly masking plugs or secondary reaming, while pressing clinch nuts through cured powdercoat risks coating fracture and rework. -> Add an explicit 5.4.1 note (e.g., DIMENSIONAL LIMITS APPLY PRIOR TO POWDERCOAT), specify masking of all clinch holes and tapped holes if coated before hardware installation, or mandate hardware installation prior to powdercoating with thread masking.\n- **Sheet 1, General Note 2 (MATERIAL AND FINISH), Zone C1-C4:** [High Cost Impact] Note 2 permits 6061-T6 for the Wall and 3003 for the Hoop as alternatives to 5052-H32 in a welded assembly using uncoated/zinc-plated steel self-clinching nuts (Items 3 and 4). -> Welding 6061-T6 without post-weld solution heat-treatment/aging degrades HAZ strength by ~40-50% and raises hot-cracking risk depending on filler metal, potentially increasing scrap/rework; additionally, steel clinch hardware in aluminum risks galvanic corrosion if exposed at uncoated hole edges. -> Remove 6061-T6 as a welded substitute unless structural strength loss and cracking-resistant filler (e.g., 4043/4943) are validated, and evaluate stainless/coated hardware or sealing if corrosion exposure exists.\n- **Sheet 2 (HOOP), Top View & Bottom View Holes, Zones B4-C9 and G4-H9:** In the Top View, 25.4 locates the Z-offset of the Ø3.3 hole only (no Z-offset or centerline connects the 2X Ø5 holes); in the Bottom View, 25.4 points only to one Ø7 hole. Furthermore, 2X Ø5 TAP M6X1.0 THRU and Ø3.3 TAP M4X0.7 THRU inherit Note 4's ±0.15 mm hole tolerance (allowing Ø4.85 mm on M6 tap drill, risking tap breakage) and omit thread class. (ASME-Y14.5-2018 4.1(b)) -> Missing Z-coordinates prevent guaranteed alignment of the 2X M6 and second Ø7 holes, while an overly tight/undersize tap-drill tolerance risks tap breakage in aluminum and thread nonconformance. -> Add explicit Z-location dimensions (or a shared datum centerline) to all holes in Top and Bottom views, and specify standard metric thread callouts with class (e.g., 2X M6X1.0-6H THRU and M4X0.7-6H THRU) without an independent ±0.15 mm tap-drill tolerance.\n- **Sheet 2 (HOOP), Front View Overall Dimensions, Zones D4-F9:** The Front View assigns very wide tolerances (593.49 ±1.5, 390 ±1, 98° ±1°) that conflict with Note 4's ±0.25 mm point-to-point tolerance and Sheet 3's nominal dimensions, with no flatness, perpendicularity, or profile GD&T controls. -> A ±1° tolerance over 390 mm produces up to ±6.8 mm lateral displacement at the bottom corner, creating severe fitup mismatch with the Wall substrate and mating weldment 9246668. -> Tighten the Hoop envelope/angle tolerances to match functional weldment fitup requirements and add Datum Features with Perpendicularity/Profile controls for critical mating planes.\n- **Sheet 2 (HOOP), Front View & Left View Slots, Zones D3-G4:** [High Cost Impact] Sheet 2 is labeled as a component sheet metal substrate yet specifies a 9.5 mm thick closed hoop with 5 mm x 11 mm slots (3X on left, 2X on right) and sharp/unradiused rectangular slot corners. -> A 5 mm slot cannot be punched in 9.5 mm thick 5052-H32 aluminum with conventional sheet-metal turret tooling (slot width < 1x thickness), forcing expensive CNC machining, custom bending/welding of thick bar stock, or secondary 5-axis laser/milling operations that significantly drive up unit price. -> Confirm fabrication method (bent/welded 9.5 mm flat bar vs. machined plate), add generous internal corner radii on all slots (if milled), or increase slot width / reduce wall thickness if standard sheet-metal punching is intended.\n- **Sheet 3 (WALL), Bottom View Thickness Callout, Zone H2-H7:** Sheet thickness is specified solely as NOMINAL THICKNESS (3.18), enclosed in reference parentheses with no tolerance and no commercial sheet-metal gauge or material thickness specification (e.g., ASTM B209). (ASME-Y14.5-2018 4.1(a)) -> Leaves material thickness completely untoleranced in violation of ASME Y14.5-2018 4.1(a) and 4.1(i), creating ambiguity over acceptable mill thickness variation and assembly stackup (63.5 + 3.18 = 66.7). -> Remove reference parentheses and apply an explicit linear thickness tolerance or cite the governing aluminum sheet standard (e.g., ASTM B209 3.18 mm nominal) in Note 2 or on Sheet 3.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Title Block, Zones H6-H12:** The title block omits the mandatory full phrasing UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (ASME Y14.5-2018 4.2.3), leaves DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blank on a Rev B release, retains [*] placeholders for DECLARED WEIGHT and COMPUTED WEIGHT, and lists AL5052-H32 in MATERIAL despite steel fasteners in the BOM and alternative alloys in Note 2. (ASME-Y14.5-2018 4.2.3) -> Incomplete release sign-off and unresolved placeholders prevent formal configuration control and create minor administrative/material ambiguity. -> Populate all engineering/quality sign-off blocks and weight fields, update the unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, and reference SEE BOM / NOTE 2 in the title block MATERIAL cell.\n- **Sheet 1, General Note 4 (DIMENSIONS), Zone D1-D3:** Note 4 writes unit abbreviations in uppercase without proper spacing (±0.15MM, ±0.25MM, ± 2MM) instead of lowercase mm, and specifies an overly loose ALL RADII ± 2MM general tolerance. (ASME-Y14.5-2018 4.2.4) -> A ±2 mm tolerance on small corner/slot radii permits substantial profile variation, while inconsistent unit formatting reduces drafting clarity. -> Format millimeter abbreviations in lowercase (mm) per SI conventions and tighten the general radii tolerance (e.g., ±0.5 mm) where functional fit matters.\n- **Sheet 2 (HOOP), Views & Repetitive Callouts, Zones B4-G10:** Repetitive feature callouts omit the mandatory single space between X and the dimension (e.g., 2XØ5, 2XØ7, 3X5, 3X11, 2X5, 2X11), several dimensions are oriented vertically (390 ±1, 9.5, 3X11, 2X11, 25.4) instead of unidirectional horizontal reading from the bottom (4.4.5), and 390 ±1 lacks extension lines inside the view. (ASME-Y14.5-2018 4.6.5) -> Violates ASME Y14.5-2018 syntax and readability conventions, increasing the chance of misreading stacked dimensions. -> Insert one space after X in all repetitive callouts (e.g., 2X Ø5, 3X 5), rotate dimensions to horizontal unidirectional orientation, and place 390 ±1 cleanly outside the outline with proper extension lines.\n- **Sheet 3 (WALL), Header Note Area, Zone A1-A5:** Unlike Sheet 2 (labeled HOOP), Sheet 3 lacks any component title, BOM item number (Item 2), or part identifier; additionally, the installation side for the self-clinching nuts in the asymmetric 2XØ5.4 and 3XØ8.75 holes is not indicated on Sheet 3. -> Can cause sheet-to-BOM mix-ups during procurement/fabrication and risks installing self-clinching nuts from the wrong face of the asymmetric Wall blank. -> Add a clear view label (e.g., WALL - ITEM 2) on Sheet 3 and specify the clinch-nut insertion side (e.g., near side / far side note or leader).\n- **Sheet 3 (WALL), Repetitive Callouts & Vertical Dimensions, Zones B4-G11:** Repetitive callouts omit the mandatory single space after X (2XØ5.4, 3XØ8.75, 2X9, 4X10, 4X5), numerous dimensions are rotated vertically rather than unidirectional horizontal (4.4.5), and the 4X5 x 4X10 rounded-end slots omit the R symbol on their rounded ends (4.5.4). (ASME-Y14.5-2018 4.6.5) -> Reduces drawing clarity and departs from ASME Y14.5-2018 formatting standards. -> Insert one space after X in all repetitive callouts (e.g., 2X Ø5.4, 4X 10), orient all dimension text horizontally to read from the bottom, and add R to indicate fully rounded slot ends.\n\n### P3 (Suggestion)\n- None identified.\n\n## Welding standard Audit\n\n**Welding Standard:** AWS A2.4:2007\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Bottom View Welding Symbol, Zone G9-G10:** The arrow-side fillet welding symbol reverses the mandatory element locations: the intermittent length-pitch (1/2 - 2) is placed to the left of the fillet weld symbol where weld size is required, while the fillet leg size (1/8) is placed to the right of the fillet weld symbol where length is required. (AWS-A2.4-2007 7.2.1) -> Specifies a physically contradictory and unbuildable weld (literally reading as a 1/2 to 2 inch leg size with a 1/8 inch length), risking severe shop misinterpretation, scrap, or structural joint failure. -> Relocate the fillet weld leg size to the left of the fillet symbol and the intermittent length-pitch (L-P) to the right of the fillet symbol, using consistent metric units.\n\n### P1 (Major)\n- **Sheet 1, General Note 1 (WELDING), Zone B1-B3:** Note 1 specifies CALLOUTS IN INCHES and the welding symbol uses fractional inch values (1/2 - 2 and 1/8) on a millimeter-dimensioned drawing (ALL DIMENSIONS IN MM). AWS A2.4:2007 requires the exact same measurement unit system used on the drawing to be used on all welding symbols. (AWS-A2.4-2007 5.16) -> Mixing inch welding dimensions on a metric drawing invites costly shop-floor unit conversion errors and violates AWS A2.4:2007. -> Convert all welding symbol dimensions to millimeters (e.g., 3 mm fillet size and 13-50 mm length-pitch) and delete CALLOUTS IN INCHES from Note 1.\n- **Sheet 1, Bottom View Welding Symbol & Text Note, Zone G9-H10:** The welding symbol uses a single arrow without a weld-all-around circle at the arrow/reference line junction while placing floating text AROUND HOOP PERIMETER / NOT TO PROTRUDE BEYOND HOOP FOOTPRINT OR PLANE OF WALL below the symbol; additionally, no flush contour or finishing designator is specified to enforce the non-protrusion requirement. (AWS-A2.4-2007 5.9.2) -> Per AWS A2.4:2007 5.9.2, a single arrow stops at the first abrupt corner change, risking incomplete welding, and an unground exterior fillet bead will protrude beyond the wall plane and interfere with mating assembly 9246668. -> Add the weld-all-around circle (if joint geometry is uniform all around, otherwise use multiple arrows per 5.9.2), clarify which side of the joint receives the weld so it sits inside the recess or add a flush contour symbol with finishing designator (e.g., G) if ground flush, and move clarifying process instructions into the symbol tail.\n- **Sheet 1, General Note 1 & Welding Symbol, Zone B1-B3:** Neither Note 1 nor the welding symbol tail specifies an official AWS welding process designation (e.g., GTAW, GMAW), filler metal alloy, or governing welding procedure specification (WPS). (AWS-A2.4-2007 5.11.1) -> With Note 2 permitting dissimilar aluminum alloys (5052-H32, 3003, 6061-T6), omitting the process and filler spec risks solidification cracking (improper 4043 vs. 5356 filler choice) and inconsistent weld quality. -> Add a tail to the welding symbol (or update Note 1) specifying the official AWS process code (e.g., GTAW or GMAW), filler alloy, and governing welding code/WPS (e.g., AWS D1.2).\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Bottom View Intermittent Weld Callout, Zone G9-H10:** The intermittent fillet weld callout does not specify end-segment continuity around the Hoop corners (R50.8, R63.5, R24) or maximum unwelded end margins per AWS A2.4:2007 Clauses 7.4.5 and 7.4.6. (AWS-A2.4-2007 7.4.5) -> Leaves weld start/stop locations and corner wrapping to welder discretion, potentially leaving unwelded corner joints vulnerable to fatigue or distortion. -> Clarify corner weld continuity and segment start/end rules using dimension lines, hatching, or explicit tail instructions.\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T06:44:47.682Z",
+  "rulebookVersion": "ASME Y14.5-2018 + AWS A2.4:2007",
+  "ruleCount": 437,
+  "pageCount": 3,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": true,
+  "weldingStandard": "AWS A2.4:2007"
+}

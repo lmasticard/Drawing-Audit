@@ -1,0 +1,337 @@
+{
+  "drawingName": "1974264 - BEARING, GUIDE, LATCH (Rev A)",
+  "executive_summary": "Drawing 1974264 (BEARING, GUIDE, LATCH) is not ready for manufacturing release, with 17 total findings comprising 3 P0 critical blockers, 10 P1 major compliance and design risks, and 4 P2 clarity and drafting issues. Fabrication is blocked by missing basic locating dimensions for the 2x Ø8.03 hole pattern, an undimensioned top-front chamfer, and incomplete basic geometry for the rear slot profile, alongside major ASME Y14.5-2018 violations including invalid flatness on Datum A (0.5 mm exceeding the 0.4 mm size tolerance), conflicting basic slot datums from A and C, misattached Datum C perpendicularity, missing profile extent symbols, missing diameter and coaxiality controls on Ø9.7, excessive 1.0 mm datum perpendicularity, solid-line representation of a hidden rear slot, and omitted PA 66 moisture-conditioning and process notes. Two high-cost manufacturing drivers were also identified: the deep >5.5:1 rear side-undercut slot with a tight 0.2 mm cantilevered profile tolerance and the non-standard Ø8.03 hole size.",
+  "generalAssessment": "Drawing 1974264 (BEARING, GUIDE, LATCH) is not ready for manufacturing release, with 17 total findings comprising 3 P0 critical blockers, 10 P1 major compliance and design risks, and 4 P2 clarity and drafting issues. Fabrication is blocked by missing basic locating dimensions for the 2x Ø8.03 hole pattern, an undimensioned top-front chamfer, and incomplete basic geometry for the rear slot profile, alongside major ASME Y14.5-2018 violations including invalid flatness on Datum A (0.5 mm exceeding the 0.4 mm size tolerance), conflicting basic slot datums from A and C, misattached Datum C perpendicularity, missing profile extent symbols, missing diameter and coaxiality controls on Ø9.7, excessive 1.0 mm datum perpendicularity, solid-line representation of a hidden rear slot, and omitted PA 66 moisture-conditioning and process notes. Two high-cost manufacturing drivers were also identified: the deep >5.5:1 rear side-undercut slot with a tight 0.2 mm cantilevered profile tolerance and the non-standard Ø8.03 hole size.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Top View, Zone C5-C7",
+      "description": "The two 2x Ø8.03 ±0.1 through-holes are controlled by a Position Feature Control Frame (⌖ Ø1Ⓜ A B C), but zero locating dimensions (neither X-offset from Datum C / hole-to-hole center distance nor Y-offset from Datum B) are provided anywhere on the drawing.",
+      "impact": "The hole pattern cannot be fabricated or inspected because True Position cannot be determined, and scaling directly from the drawing is prohibited, resulting in an immediate manufacturing hold.",
+      "recommendedFix": "Add Basic locating dimensions in the Top View from Datum C (and between the two holes) along X and from Datum B along Y to fully define the True Position of both 2X Ø8.03 ±0.1 holes.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 308,
+        "xmin": 385,
+        "ymax": 405,
+        "xmax": 555
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Right View, Zone D9",
+      "description": "The angled chamfer on the top-left corner of the Right View (also visible as a horizontal edge near the top of the Front View) has no angle or linear leg dimensions anywhere on the drawing.",
+      "impact": "Chamfer geometry is completely undefined and un-manufacturable without assuming or scaling from the 2D sheet, blocking tooling/CNC programming and incoming inspection.",
+      "recommendedFix": "Dimension the chamfer explicitly with an angle and linear leg dimension from Datum A or the front face (or a 'L X 45°' note only if it is a 45° chamfer between perpendicular surfaces per 4.5.16.1), along with a tolerance or Basic dimensions under a profile control.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 464,
+        "xmin": 705,
+        "ymax": 492,
+        "xmax": 728
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Right View, Zone E9-E10",
+      "description": "The rear slot controlled by the composite Profile FCF (⌓ 1 A B C / 0.2) is only partially defined by three Basic dimensions (19.5, 3.3, and 12.2), omitting internal corner fillet radii, the geometry of the stepped lip/mouth at the Datum B opening, and any general tolerance block or authoritative CAD model reference.",
+      "impact": "The true profile required to manufacture and inspect the Profile of a Surface tolerance is incomplete, and untoleranced radii/steps cannot be verified against pass/fail criteria.",
+      "recommendedFix": "Add Basic dimensions for all slot corner radii and the Datum B mouth geometry (or explicitly invoke an authoritative 3D MBD CAD dataset per 11.2), and add a general tolerance block or All-Over profile note so no feature remains untoleranced per 4.1(a).",
+      "asmeCitation": "ASME-Y14.5-2018 11.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 568,
+        "xmin": 714,
+        "ymax": 602,
+        "xmax": 777
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View, Zone E9",
+      "description": "In the Right View, the slot's upper wall is located by Basic dimension 19.5 from Primary Datum A while its lower wall is located by Basic dimension 3.3 from Tertiary Datum C, even though the overall height between Datum A and Datum C is a directly toleranced 25 ±0.2 (not Basic).",
+      "impact": "Creates an ambiguous and contradictory Datum Reference Frame definition for ⌓ 1 A B C because Datum C contacts the actual 25 ±0.2 bottom face, making the slot height (2.2 ±0.2 vs fixed basic profile) indeterminate relative to A, B, and C.",
+      "recommendedFix": "Locate both the upper slot wall (19.5 Basic) and either the slot width (2.2 Basic) or the lower slot wall (21.7 Basic) from Primary Datum A so the entire slot true profile is anchored consistently within DRF A|B|C.",
+      "asmeCitation": "ASME-Y14.5-2018 7.5",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 464,
+        "xmin": 690,
+        "ymax": 648,
+        "xmax": 777
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View, Zone D9-D10",
+      "description": "Surface Flatness ⏥ 0.5 is applied to Datum A, which is one of the parallel surfaces defining the 25 ±0.2 feature of size (0.4 mm total size tolerance spread), without invoking Independency (Ⓘ) or Free State (Ⓕ).",
+      "impact": "Directly violates ASME Y14.5-2018 8.4.2 and Rule #1 (5.8.1), which already restricts flatness of the surface to within the 0.4 mm size tolerance at MMC, rendering the 0.5 mm flatness callout invalid and unenforceable.",
+      "recommendedFix": "Reduce the Datum A flatness tolerance strictly below the 0.4 mm size tolerance (e.g., ⏥ 0.1 or ⏥ 0.15 aligned with functional seating requirements) or widen the 25 ±0.2 size tolerance if 0.5 mm warpage is acceptable.",
+      "asmeCitation": "ASME-Y14.5-2018 8.4.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 407,
+        "xmin": 728,
+        "ymax": 467,
+        "xmax": 764
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zone D7-E7",
+      "description": "The Perpendicularity FCF (⊥ 1 A B) and attached Datum Feature Symbol C terminate with an arrowhead on a horizontal extension line aligned with the top plane (Datum A) rather than on the right vertical end face or a vertical extension line from it.",
+      "impact": "An extension line projecting horizontally from the top-right corner represents the top surface (Datum A), making perpendicularity to A physically impossible and leaving the physical identity of Tertiary Datum C ambiguous.",
+      "recommendedFix": "Extend a vertical extension line from the right vertical end face (or route an inclined leader directly to the right vertical surface outline) and attach the ⊥ 1 A B FCF and Datum C symbol clearly to that surface per 6.5 and 6.3.2.1.",
+      "asmeCitation": "ASME-Y14.5-2018 6.5",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 477,
+        "xmin": 542,
+        "ymax": 535,
+        "xmax": 610
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View, Zone E10-E11",
+      "description": "The composite Profile of a Surface FCF (⌓ 1 A B C / 0.2) points to a single bottom-right corner/edge of the rear slot without an All Around (○) or Between (↔) extent indicator.",
+      "impact": "Without an extent symbol, the profile tolerance applies strictly to the single surface segment touched by the arrowhead, leaving the top wall, back wall, and internal corner radii of the slot uncontrolled.",
+      "recommendedFix": "Label the top and bottom entrance extremities of the slot on Datum B (e.g., X and Y) and add 'X ↔ Y' beneath the composite Profile FCF to explicitly apply the profile control around the entire open slot cavity.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.19",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 580,
+        "xmin": 755,
+        "ymax": 632,
+        "xmax": 862
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Section A-A, Zone D2-D3",
+      "description": "In Section A-A, the 2x 9.7 ±0.1 tapered entry diameter omits the mandatory diameter symbol (Ø), lacks an angle/transition definition, and has no coaxiality or shared Position tolerance relating it to the 2x Ø8.03 ±0.1 through-hole.",
+      "impact": "Omitting Ø violates 4.5.1 and risks misinterpreting 9.7 as a linear width; omitting coaxiality/position per 4.5.11 and 10.4.2 leaves alignment between the Ø9.7 entry and Ø8.03 bore uncontrolled.",
+      "recommendedFix": "Prefix 9.7 with Ø (2X Ø9.7 ±0.1), specify the taper/countersink angle or counterbore flat geometry, and apply a shared Position FCF (or separate coaxiality/position FCFs per 10.4.2) relating Ø9.7 to Ø8.03.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.1",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 380,
+        "xmin": 125,
+        "ymax": 465,
+        "xmax": 210
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Zone H6-H7",
+      "description": "The title block lists 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory revision designation '-2018'.",
+      "impact": "Fails mandatory standard designation under ASME Y14.5-2018 1.3 and risks ambiguity across 1994/2009/2018 rules or default interpretation per ASME PDS-1.1-2013 under 1.5.",
+      "recommendedFix": "Change the title block entry to explicitly state 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 833,
+        "xmax": 551
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View & Right View, Zone D6-E10",
+      "description": "Secondary Datum B (⊥ 1 A) and Tertiary Datum C (⊥ 1 A B) permit up to 1.0 mm perpendicularity deviation over a 25 mm height (~2.3° tilt), which equals the Ø1Ⓜ hole position tolerance and is five times larger than the 0.2 mm lower-segment slot profile tolerance.",
+      "impact": "Up to 1.0 mm tilt on the datum faces causes severe fixture seating instability and consumes the entire hole position and upper slot profile tolerance budgets, risking latch/guide binding or inconsistent CMM inspection.",
+      "recommendedFix": "Tighten the perpendicularity tolerances on Datum B and Datum C (e.g., 0.15-0.25 mm based on functional mating) so the Datum Reference Frame is substantially tighter than the controlled features.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 486,
+        "xmin": 555,
+        "ymax": 558,
+        "xmax": 830
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Zone E5-E6",
+      "description": "In the Front View (Third-Angle Projection), two solid visible horizontal lines span the 46 ±1 width aligned with the rear slot, even though the Right View shows the 12.2 mm deep slot opens on the back face (Datum B) and leaves a solid 5.8 mm front wall.",
+      "impact": "Drawing a hidden rear cavity as solid visible lines misrepresents the front surface as having an external step or groove, creating shop-floor fabrication and inspection confusion.",
+      "recommendedFix": "Convert the two horizontal rear-slot lines in the Front View to standard dashed hidden lines (or suppress hidden lines consistently across all orthographic views).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 570,
+        "xmin": 389,
+        "ymax": 595,
+        "xmax": 548
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block Material Cell, Zone H8-H9",
+      "description": "The part material is 'PLASTIC, NYLON (PA) 66' for a 'BEARING, GUIDE, LATCH' application, yet the drawing omits any specification for manufacturing process (molded vs. machined), moisture conditioning state, draft/parting-line allowances, or surface finish.",
+      "impact": "PA 66 is strongly hygroscopic and swells ~0.5%-1.5% linearly with moisture uptake (up to ~0.7 mm on 46 mm and ~0.04-0.12 mm on Ø8.03 ±0.1), causing compliant parts to fail inspection or seize in service if inspection conditioning is unspecified.",
+      "recommendedFix": "Add general notes specifying the manufacturing process, required dimensional conditioning state (e.g., dry-as-molded vs. 50% RH equilibrium per ASTM D618 at 20°C), permitted draft/gate/parting-line zones, and bearing surface roughness limits.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 888,
+        "xmin": 623,
+        "ymax": 938,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Right View, Zone E9-E11",
+      "description": "The rear slot is ~2.2 mm tall by 12.2 mm deep (>5.5:1 depth-to-width ratio) along the full 46 mm length above a 3.3 mm thick cantilevered bottom lip, with a tight 0.2 mm (±0.1 mm) composite profile refinement.",
+      "impact": "Major manufacturing price driver: injection molding this deep narrow side undercut requires a fragile, costly thin-blade side-action slide prone to deflection and flash; CNC machining requires a fragile long-reach T-slot or slitting cutter in a secondary setup with high chatter/scrap risk to hold 0.2 mm profile in flexible PA 66.",
+      "recommendedFix": "Redesign the slot to open along the primary mold pull direction (eliminating the side-action undercut) or increase slot height/wall thickness, and relax the 0.2 mm profile refinement to 0.4-0.5 mm if not functionally critical.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 568,
+        "xmin": 714,
+        "ymax": 632,
+        "xmax": 862
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Top View, Zone C4",
+      "description": "The through-hole diameter is specified as non-standard 2x Ø8.03 ±0.1 (7.93-8.13 mm) with a 2x 9.7 ±0.1 entry rather than standard metric drill/reamer sizes.",
+      "impact": "Cost driver for CNC/prototype machining: Ø8.03 forces slower helical circular interpolation with a smaller endmill or custom tooling instead of a standard off-the-shelf 8.0 mm drill or reamer, increasing cycle time and tooling cost.",
+      "recommendedFix": "Change Ø8.03 ±0.1 to standard Ø8.0 ±0.1 or Ø8.1 ±0.1 (and Ø9.7 to a standard Ø10.0 or standard countersink) unless an exact 8.03 mm nominal is strictly required for mating pin preload.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 282,
+        "xmin": 260,
+        "ymax": 323,
+        "xmax": 342
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Top View, Zone C5",
+      "description": "The leader from 2x Ø8.03 ±0.1 terminates on the outer concentric circle (Ø9.7 entry) of the left hole rather than clearly terminating on the inner Ø8.03 bore circle.",
+      "impact": "Visually associates the Ø8.03 ±0.1 dimension with the Ø9.7 entry circle, increasing the risk of drilling the wrong diameter.",
+      "recommendedFix": "Extend the leader arrowhead cleanly to the inner Ø8.03 circle, or combine both hole features in a single unambiguous stacked hole callout.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 282,
+        "xmin": 260,
+        "ymax": 365,
+        "xmax": 425
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Section A-A & Top View, Zone C4, D2-D3",
+      "description": "All three repetitive feature callouts (2x Ø8.03 ±0.1, 2x 9.7 ±0.1, 2x 6 ±0.2) use lowercase 'x' instead of uppercase 'X', and 2x 6 ±0.2 is rotated vertically rather than oriented horizontally for unidirectional reading.",
+      "impact": "Minor non-conformance with ASME Y14.5-2018 uppercase/spacing syntax (4.6.5) and unidirectional text readability (4.4.5).",
+      "recommendedFix": "Format all count prefixes with uppercase 'X' (2X Ø8.03 ±0.1, 2X Ø9.7 ±0.1, 2X 6 ±0.2) and orient 2X 6 ±0.2 horizontally to read from the bottom of the sheet.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 380,
+        "xmin": 84,
+        "ymax": 445,
+        "xmax": 210
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Zone H6-H12",
+      "description": "For a Revision A INITIAL RELEASE drawing, the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are blank, DECLARED WEIGHT contains placeholder '[*]', the title block DATE (9/19/2024) conflicts with Revision A's date (2025-04-16), and the unit note omits the full 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' phrasing.",
+      "impact": "Incomplete release sign-offs and conflicting dates undermine document control, while the abbreviated unit note lacks the standard UOS qualifier required by 4.2.3.",
+      "recommendedFix": "Complete all engineering and QA approval fields, reconcile revision/title block dates, replace '[*]' with the declared weight or N/A, and update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 962,
+        "xmax": 990
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1974264 - BEARING, GUIDE, LATCH (Rev A)\n\n**Verdict:** REVISE (17 findings)\n\n**Executive Assessment:** Drawing 1974264 (BEARING, GUIDE, LATCH) is not ready for manufacturing release, with 17 total findings comprising 3 P0 critical blockers, 10 P1 major compliance and design risks, and 4 P2 clarity and drafting issues. Fabrication is blocked by missing basic locating dimensions for the 2x Ø8.03 hole pattern, an undimensioned top-front chamfer, and incomplete basic geometry for the rear slot profile, alongside major ASME Y14.5-2018 violations including invalid flatness on Datum A (0.5 mm exceeding the 0.4 mm size tolerance), conflicting basic slot datums from A and C, misattached Datum C perpendicularity, missing profile extent symbols, missing diameter and coaxiality controls on Ø9.7, excessive 1.0 mm datum perpendicularity, solid-line representation of a hidden rear slot, and omitted PA 66 moisture-conditioning and process notes. Two high-cost manufacturing drivers were also identified: the deep >5.5:1 rear side-undercut slot with a tight 0.2 mm cantilevered profile tolerance and the non-standard Ø8.03 hole size.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Top View, Zone C5-C7:** The two 2x Ø8.03 ±0.1 through-holes are controlled by a Position Feature Control Frame (⌖ Ø1Ⓜ A B C), but zero locating dimensions (neither X-offset from Datum C / hole-to-hole center distance nor Y-offset from Datum B) are provided anywhere on the drawing. (ASME-Y14.5-2018 4.1(b)) -> The hole pattern cannot be fabricated or inspected because True Position cannot be determined, and scaling directly from the drawing is prohibited, resulting in an immediate manufacturing hold. -> Add Basic locating dimensions in the Top View from Datum C (and between the two holes) along X and from Datum B along Y to fully define the True Position of both 2X Ø8.03 ±0.1 holes.\n- **Right View, Zone D9:** The angled chamfer on the top-left corner of the Right View (also visible as a horizontal edge near the top of the Front View) has no angle or linear leg dimensions anywhere on the drawing. (ASME-Y14.5-2018 4.1(b)) -> Chamfer geometry is completely undefined and un-manufacturable without assuming or scaling from the 2D sheet, blocking tooling/CNC programming and incoming inspection. -> Dimension the chamfer explicitly with an angle and linear leg dimension from Datum A or the front face (or a 'L X 45°' note only if it is a 45° chamfer between perpendicular surfaces per 4.5.16.1), along with a tolerance or Basic dimensions under a profile control.\n- **Right View, Zone E9-E10:** The rear slot controlled by the composite Profile FCF (⌓ 1 A B C / 0.2) is only partially defined by three Basic dimensions (19.5, 3.3, and 12.2), omitting internal corner fillet radii, the geometry of the stepped lip/mouth at the Datum B opening, and any general tolerance block or authoritative CAD model reference. (ASME-Y14.5-2018 11.2) -> The true profile required to manufacture and inspect the Profile of a Surface tolerance is incomplete, and untoleranced radii/steps cannot be verified against pass/fail criteria. -> Add Basic dimensions for all slot corner radii and the Datum B mouth geometry (or explicitly invoke an authoritative 3D MBD CAD dataset per 11.2), and add a general tolerance block or All-Over profile note so no feature remains untoleranced per 4.1(a).\n\n### P1 (Major)\n- **Right View, Zone E9:** In the Right View, the slot's upper wall is located by Basic dimension 19.5 from Primary Datum A while its lower wall is located by Basic dimension 3.3 from Tertiary Datum C, even though the overall height between Datum A and Datum C is a directly toleranced 25 ±0.2 (not Basic). (ASME-Y14.5-2018 7.5) -> Creates an ambiguous and contradictory Datum Reference Frame definition for ⌓ 1 A B C because Datum C contacts the actual 25 ±0.2 bottom face, making the slot height (2.2 ±0.2 vs fixed basic profile) indeterminate relative to A, B, and C. -> Locate both the upper slot wall (19.5 Basic) and either the slot width (2.2 Basic) or the lower slot wall (21.7 Basic) from Primary Datum A so the entire slot true profile is anchored consistently within DRF A|B|C.\n- **Right View, Zone D9-D10:** Surface Flatness ⏥ 0.5 is applied to Datum A, which is one of the parallel surfaces defining the 25 ±0.2 feature of size (0.4 mm total size tolerance spread), without invoking Independency (Ⓘ) or Free State (Ⓕ). (ASME-Y14.5-2018 8.4.2) -> Directly violates ASME Y14.5-2018 8.4.2 and Rule #1 (5.8.1), which already restricts flatness of the surface to within the 0.4 mm size tolerance at MMC, rendering the 0.5 mm flatness callout invalid and unenforceable. -> Reduce the Datum A flatness tolerance strictly below the 0.4 mm size tolerance (e.g., ⏥ 0.1 or ⏥ 0.15 aligned with functional seating requirements) or widen the 25 ±0.2 size tolerance if 0.5 mm warpage is acceptable.\n- **Front View, Zone D7-E7:** The Perpendicularity FCF (⊥ 1 A B) and attached Datum Feature Symbol C terminate with an arrowhead on a horizontal extension line aligned with the top plane (Datum A) rather than on the right vertical end face or a vertical extension line from it. (ASME-Y14.5-2018 6.5) -> An extension line projecting horizontally from the top-right corner represents the top surface (Datum A), making perpendicularity to A physically impossible and leaving the physical identity of Tertiary Datum C ambiguous. -> Extend a vertical extension line from the right vertical end face (or route an inclined leader directly to the right vertical surface outline) and attach the ⊥ 1 A B FCF and Datum C symbol clearly to that surface per 6.5 and 6.3.2.1.\n- **Right View, Zone E10-E11:** The composite Profile of a Surface FCF (⌓ 1 A B C / 0.2) points to a single bottom-right corner/edge of the rear slot without an All Around (○) or Between (↔) extent indicator. (ASME-Y14.5-2018 6.3.19) -> Without an extent symbol, the profile tolerance applies strictly to the single surface segment touched by the arrowhead, leaving the top wall, back wall, and internal corner radii of the slot uncontrolled. -> Label the top and bottom entrance extremities of the slot on Datum B (e.g., X and Y) and add 'X ↔ Y' beneath the composite Profile FCF to explicitly apply the profile control around the entire open slot cavity.\n- **Section A-A, Zone D2-D3:** In Section A-A, the 2x 9.7 ±0.1 tapered entry diameter omits the mandatory diameter symbol (Ø), lacks an angle/transition definition, and has no coaxiality or shared Position tolerance relating it to the 2x Ø8.03 ±0.1 through-hole. (ASME-Y14.5-2018 4.5.1) -> Omitting Ø violates 4.5.1 and risks misinterpreting 9.7 as a linear width; omitting coaxiality/position per 4.5.11 and 10.4.2 leaves alignment between the Ø9.7 entry and Ø8.03 bore uncontrolled. -> Prefix 9.7 with Ø (2X Ø9.7 ±0.1), specify the taper/countersink angle or counterbore flat geometry, and apply a shared Position FCF (or separate coaxiality/position FCFs per 10.4.2) relating Ø9.7 to Ø8.03.\n- **Title Block, Zone H6-H7:** The title block lists 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory revision designation '-2018'. (ASME-Y14.5-2018 1.3) -> Fails mandatory standard designation under ASME Y14.5-2018 1.3 and risks ambiguity across 1994/2009/2018 rules or default interpretation per ASME PDS-1.1-2013 under 1.5. -> Change the title block entry to explicitly state 'ASME Y14.5-2018'.\n- **Front View & Right View, Zone D6-E10:** Secondary Datum B (⊥ 1 A) and Tertiary Datum C (⊥ 1 A B) permit up to 1.0 mm perpendicularity deviation over a 25 mm height (~2.3° tilt), which equals the Ø1Ⓜ hole position tolerance and is five times larger than the 0.2 mm lower-segment slot profile tolerance. (ASME-Y14.5-2018 7.9) -> Up to 1.0 mm tilt on the datum faces causes severe fixture seating instability and consumes the entire hole position and upper slot profile tolerance budgets, risking latch/guide binding or inconsistent CMM inspection. -> Tighten the perpendicularity tolerances on Datum B and Datum C (e.g., 0.15-0.25 mm based on functional mating) so the Datum Reference Frame is substantially tighter than the controlled features.\n- **Front View, Zone E5-E6:** In the Front View (Third-Angle Projection), two solid visible horizontal lines span the 46 ±1 width aligned with the rear slot, even though the Right View shows the 12.2 mm deep slot opens on the back face (Datum B) and leaves a solid 5.8 mm front wall. (ASME-Y14.5-2018 4.1(d)) -> Drawing a hidden rear cavity as solid visible lines misrepresents the front surface as having an external step or groove, creating shop-floor fabrication and inspection confusion. -> Convert the two horizontal rear-slot lines in the Front View to standard dashed hidden lines (or suppress hidden lines consistently across all orthographic views).\n- **Title Block Material Cell, Zone H8-H9:** The part material is 'PLASTIC, NYLON (PA) 66' for a 'BEARING, GUIDE, LATCH' application, yet the drawing omits any specification for manufacturing process (molded vs. machined), moisture conditioning state, draft/parting-line allowances, or surface finish. (ASME-Y14.5-2018 4.1(e)) -> PA 66 is strongly hygroscopic and swells ~0.5%-1.5% linearly with moisture uptake (up to ~0.7 mm on 46 mm and ~0.04-0.12 mm on Ø8.03 ±0.1), causing compliant parts to fail inspection or seize in service if inspection conditioning is unspecified. -> Add general notes specifying the manufacturing process, required dimensional conditioning state (e.g., dry-as-molded vs. 50% RH equilibrium per ASTM D618 at 20°C), permitted draft/gate/parting-line zones, and bearing surface roughness limits.\n- **Right View, Zone E9-E11:** [High Cost Impact] The rear slot is ~2.2 mm tall by 12.2 mm deep (>5.5:1 depth-to-width ratio) along the full 46 mm length above a 3.3 mm thick cantilevered bottom lip, with a tight 0.2 mm (±0.1 mm) composite profile refinement. -> Major manufacturing price driver: injection molding this deep narrow side undercut requires a fragile, costly thin-blade side-action slide prone to deflection and flash; CNC machining requires a fragile long-reach T-slot or slitting cutter in a secondary setup with high chatter/scrap risk to hold 0.2 mm profile in flexible PA 66. -> Redesign the slot to open along the primary mold pull direction (eliminating the side-action undercut) or increase slot height/wall thickness, and relax the 0.2 mm profile refinement to 0.4-0.5 mm if not functionally critical.\n\n### P2 (Minor / Clarity)\n- **Top View, Zone C4:** [High Cost Impact] The through-hole diameter is specified as non-standard 2x Ø8.03 ±0.1 (7.93-8.13 mm) with a 2x 9.7 ±0.1 entry rather than standard metric drill/reamer sizes. -> Cost driver for CNC/prototype machining: Ø8.03 forces slower helical circular interpolation with a smaller endmill or custom tooling instead of a standard off-the-shelf 8.0 mm drill or reamer, increasing cycle time and tooling cost. -> Change Ø8.03 ±0.1 to standard Ø8.0 ±0.1 or Ø8.1 ±0.1 (and Ø9.7 to a standard Ø10.0 or standard countersink) unless an exact 8.03 mm nominal is strictly required for mating pin preload.\n- **Top View, Zone C5:** The leader from 2x Ø8.03 ±0.1 terminates on the outer concentric circle (Ø9.7 entry) of the left hole rather than clearly terminating on the inner Ø8.03 bore circle. (ASME-Y14.5-2018 4.1(d)) -> Visually associates the Ø8.03 ±0.1 dimension with the Ø9.7 entry circle, increasing the risk of drilling the wrong diameter. -> Extend the leader arrowhead cleanly to the inner Ø8.03 circle, or combine both hole features in a single unambiguous stacked hole callout.\n- **Section A-A & Top View, Zone C4, D2-D3:** All three repetitive feature callouts (2x Ø8.03 ±0.1, 2x 9.7 ±0.1, 2x 6 ±0.2) use lowercase 'x' instead of uppercase 'X', and 2x 6 ±0.2 is rotated vertically rather than oriented horizontally for unidirectional reading. (ASME-Y14.5-2018 4.6.5) -> Minor non-conformance with ASME Y14.5-2018 uppercase/spacing syntax (4.6.5) and unidirectional text readability (4.4.5). -> Format all count prefixes with uppercase 'X' (2X Ø8.03 ±0.1, 2X Ø9.7 ±0.1, 2X 6 ±0.2) and orient 2X 6 ±0.2 horizontally to read from the bottom of the sheet.\n- **Title Block, Zone H6-H12:** For a Revision A INITIAL RELEASE drawing, the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are blank, DECLARED WEIGHT contains placeholder '[*]', the title block DATE (9/19/2024) conflicts with Revision A's date (2025-04-16), and the unit note omits the full 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' phrasing. (ASME-Y14.5-2018 4.2.3) -> Incomplete release sign-offs and conflicting dates undermine document control, while the abbreviated unit note lacks the standard UOS qualifier required by 4.2.3. -> Complete all engineering and QA approval fields, reconcile revision/title block dates, replace '[*]' with the declared weight or N/A, and update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T06:48:32.701Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

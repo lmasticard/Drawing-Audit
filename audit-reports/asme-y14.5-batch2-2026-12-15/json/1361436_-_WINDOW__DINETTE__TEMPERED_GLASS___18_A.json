@@ -1,0 +1,318 @@
+{
+  "drawingName": "1361436 - WINDOW, DINETTE, TEMPERED GLASS, #18 (Rev A / A.1)",
+  "executive_summary": "The engineering drawing for the dinette tempered glass window (P/N 1361436) is not ready for manufacturing release, containing 16 findings across 3 Critical (P0), 5 Major (P1), 6 Minor (P2), and 2 Suggestion (P3) items. Critical blockers include an un-manufacturable 0.2 mm surface profile and edge straightness/orientation requirement across a 2377.5 mm x 3.2 mm thermally tempered glass sheet, an unaligned and unlinked 'FRIT THIS SIDE' view that creates a mirrored-part risk on an asymmetric frit border, and missing acid-etch marking content and regulatory certification details. Major compliance and inspection gaps include a circular and unstable 3-2-1 datum scheme built on 3.2 mm pencil-ground rounded edges, redundant stacked FCFs, omitted general or 3D-model profile tolerances for thickness and corner radii, an undated ASME Y14.5 citation, and incomplete glass/coating specifications. Resolving the datum reference frame, relaxing tempered-glass flatness and overall tolerances to industry norms, defining the frit/etch/coating requirements, and completing title block approvals are required before fabrication.",
+  "generalAssessment": "The engineering drawing for the dinette tempered glass window (P/N 1361436) is not ready for manufacturing release, containing 16 findings across 3 Critical (P0), 5 Major (P1), 6 Minor (P2), and 2 Suggestion (P3) items. Critical blockers include an un-manufacturable 0.2 mm surface profile and edge straightness/orientation requirement across a 2377.5 mm x 3.2 mm thermally tempered glass sheet, an unaligned and unlinked 'FRIT THIS SIDE' view that creates a mirrored-part risk on an asymmetric frit border, and missing acid-etch marking content and regulatory certification details. Major compliance and inspection gaps include a circular and unstable 3-2-1 datum scheme built on 3.2 mm pencil-ground rounded edges, redundant stacked FCFs, omitted general or 3D-model profile tolerances for thickness and corner radii, an undated ASME Y14.5 citation, and incomplete glass/coating specifications. Resolving the datum reference frame, relaxing tempered-glass flatness and overall tolerances to industry norms, defining the frit/etch/coating requirements, and completing title block approvals are required before fabrication.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom Edge View, Zone G13",
+      "description": "The surface profile tolerance of 0.2 mm (|⌓|0.2|) applied to the 2377.5 mm x 210.5 mm x 3.2 mm tempered glass panel (along with 0.2 mm straightness, parallelism, and perpendicularity across the 2377.5 mm edges) is physically unachievable for thermally tempered float glass.",
+      "impact": "Thermal tempering of 3.2 mm thick glass over a 2.38 m span inherently introduces 2 to 5 mm of bow, warp, and roller wave (per ASTM C1048). Enforcing a 0.2 mm profile/flatness and 0.2 mm edge straightness/orientation tolerance will cause near-100% inspection rejection or force prohibitively expensive chemical tempering and post-temper optical grinding.",
+      "recommendedFix": "Relax the overall surface profile/flatness tolerance to a realistic tempered glass bow/warp specification (e.g., 2.5 to 4.0 mm overall, or cite ASTM C1048 bow/warp limits) and increase edge straightness/orientation tolerances to >= 0.8-1.0 mm over the 2377.5 mm span.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 354,
+        "xmin": 567,
+        "ymax": 368,
+        "xmax": 589
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right Floating View (FRIT THIS SIDE), Zone C22-D24",
+      "description": "The 'FRIT THIS SIDE' callout and detail circle 'A' appear on an unaligned, unlabeled vertical glass section floating on the right side of the sheet with no projection line or section cut linking it to the main view or horizontal edge view.",
+      "impact": "Because the black frit border is asymmetric top-to-bottom (29.9 mm vs. 37.8 mm) and left-to-right (50.5 mm vs. 99.7 mm), the fabricator cannot determine whether the frit and UV/IR coating belong on the near face or far face of the main view, creating a 50% risk of producing mirrored, unusable windows.",
+      "recommendedFix": "Replace the unaligned floating graphic with a formal projected side view or labeled Section View (e.g., Section B-B) aligned to the main view, explicitly pointing to the frit face and stating which face corresponds to exterior vs. interior.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 154,
+        "xmin": 883,
+        "ymax": 233,
+        "xmax": 975
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Right End (ACID ETCH MARKING), Zone C17-D18",
+      "description": "The 40 x 29 'ACID ETCH MARKING' zone specifies no mark content, text, logo, safety glazing certification code (e.g., ANSI Z26.1 / ECE R43 / DOT number), text orientation (readable from inside vs. outside), or etch depth.",
+      "impact": "Fabrication cannot proceed because the supplier has no artwork or specification defining what must be acid-etched into the glass, risking regulatory non-compliance for vehicle/RV glazing or missing part identification.",
+      "recommendedFix": "Specify the exact acid-etch text/artwork (or reference an artwork file/standard), character height, reading orientation (e.g., 'READABLE FROM FRIT SIDE'), and safety certification mark requirements.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 188,
+        "xmin": 654,
+        "ymax": 255,
+        "xmax": 768
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Perimeter Datums A, B, C, Zone C2-F15",
+      "description": "The Datum Reference Frame is circular and geometrically unstable: Datum A (bottom edge) references B and C, Datum B (top edge) references A and C, and Datum C (left edge) references A and B. Furthermore, all three datums are 3.2 mm thin pencil-ground rounded edges rather than a large planar glass face primary datum.",
+      "impact": "With no unconstrained primary datum and no planar glass face establishing the primary 3-DOF plane, CMM alignment is mathematically undefined and physically unstable. Using the short left edge C (< 210 mm) to square a 2377.5 mm long edge creates an ~11:1 leverage amplification of measurement error.",
+      "recommendedFix": "Establish one broad glass face (e.g., the frit face) as Primary Datum A with realistic flatness/profile control, one long 2377.5 mm edge (or datum targets along it) as Secondary Datum B perpendicular to A, and the short edge as Tertiary Datum C perpendicular to A and B, eliminating circular references.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 135,
+        "xmin": 69,
+        "ymax": 366,
+        "xmax": 801
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Edge FCFs (Top, Bottom, Left, Right), Zone C2-F19",
+      "description": "All four perimeter edges carry redundant stacked single-segment FCFs: |⏤|0.2| stacked with equal |∥|0.2| and |⊥|0.2| tolerances, and the left/right edges specify |⊥|0.2|A|B| where A and B are parallel opposing edges. In addition, planar form/orientation FCFs are attached directly to edges specified as 'GROUND PENCIL Ø10mm' rounded profiles.",
+      "impact": "Per ASME Y14.5-2018 9.2, orientation (0.2) already controls flatness/straightness to 0.2, making |⏤|0.2| redundant. Secondary datum B in |⊥|0.2|A|B| constrains zero remaining rotational DOFs beyond parallel datum A (7.3), and inspecting planar straightness/perpendicularity on a crowned pencil-ground edge creates severe gage-point ambiguity.",
+      "recommendedFix": "Replace the redundant stacked FCFs on all four perimeter edges with a single Profile of a Surface (|⌓|<tol>|A|B|C|) using 'All Around' or explicit edge segments anchored to a valid 3-2-1 DRF (with basic 2377.5 and 210.5 dimensions if Profile controls size/location).",
+      "asmeCitation": "ASME-Y14.5-2018 9.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 135,
+        "xmin": 591,
+        "ymax": 168,
+        "xmax": 618
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom Edge View & Title Block/Notes, Zone G18 & P18-R24",
+      "description": "The drawing lacks both a general plus/minus tolerance block and a general Profile of a Surface tolerance note, leaving the 3.2 mm glass thickness, the 40 x 29 and 20 x 20 acid etch dimensions, the Ø10mm edge grind, and all 3D-model-defined features (notably the four outer glass corner radii and four inner frit corner radii) completely untoleranced.",
+      "impact": "Per ASME Y14.5-2018 4.1(a) and 1.4.8, queried 3D model geometry without a general profile tolerance or tolerance block has no pass/fail acceptance limits, blocking incoming quality inspection and risking fitment interference at the window corner radii.",
+      "recommendedFix": "Add explicit tolerances to glass thickness (e.g., 3.2 ±0.3 mm per ASTM C1036), acid etch dimensions, and corner radii, OR add a general Profile of a Surface note governing all untoleranced 3D model 1361436 geometry (and remove any conflicting general ± block per 5.1.1.2).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 402,
+        "xmin": 778,
+        "ymax": 424,
+        "xmax": 792
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (TOLERANCE STANDARD), Zone Q17-Q19",
+      "description": "The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the revision year '-2018'.",
+      "impact": "Under ASME Y14.5-2018 Sections 1.3 and 1.5, omitting the exact 'ASME Y14.5-2018' designation fails to legally invoke the 2018 standard rules and defaults interpretation to ASME PDS-1.1-2013 or ambiguous legacy revisions.",
+      "recommendedFix": "Update the Title Block entry to explicitly state 'ASME Y14.5-2018' (or add 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018' to the General Notes).",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 904,
+        "xmin": 703,
+        "ymax": 918,
+        "xmax": 826
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Material Specifications, Zone P2-R6",
+      "description": "The MATERIAL SPECIFICATIONS block lacks critical engineering data: no tempering/safety glazing standard (e.g., ASTM C1048, ANSI Z26.1, ECE R43), no surface assignment for 'UV/IR COATING' (exterior face vs. frit face), no test standard/illuminant for 'TRANSMITIVITY : GRAY 25-30%' (misspelled from transmittance), and no ceramic frit ink/firing specification.",
+      "impact": "Suppliers cannot verify whether the UV/IR coating goes on Surface #1 or #2 or whether it conflicts with frit adhesion, and optical transmittance cannot be consistently inspected without wavelength/illuminant criteria.",
+      "recommendedFix": "Specify the governing tempered glass standard, exact glass tint code, surface #1/#2 assignment for the UV/IR coating and black ceramic frit, firing/opacity requirements, and VLT measurement standard (e.g., ISO 9050 / Illuminant A).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 822,
+        "xmin": 76,
+        "ymax": 938,
+        "xmax": 258
+      }
+    },
+    {
+      "id": "finding-p1-p2-9",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Dimensions 2377.5 ±0.5 & 210.5 ±0.5, Zone B10-D20",
+      "description": "Callouts 'SC-01' and 'SC-02' appear beneath the 2377.5 ±0.5 and 210.5 ±0.5 dimensions without any legend, note, or definition on the drawing.",
+      "impact": "Shop floor and quality personnel cannot determine whether SC-01/SC-02 designate critical safety characteristics, mandatory inspection points, or statistical process control requirements.",
+      "recommendedFix": "Add a clear legend in the General Notes defining the 'SC-XX' Special Characteristic symbol and its required inspection/SPC criteria (citing Cpk/Ppk and mandatory 5.18 note if SPC applies), or remove the undefined balloons.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 105,
+        "xmin": 412,
+        "ymax": 143,
+        "xmax": 465
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Right End (Acid Etch Dimensions), Zone C16-E18",
+      "description": "The 40 x 29 acid etch box is positioned using 20 and 20 dimensions referenced to the inner dashed frit perimeter (which has ±0.5 mm variation and no datum status) rather than the glass outer edges/DRF, and the numerals/extension lines crowd and overlap inside the hatched area and dashed boundary.",
+      "impact": "Locating the etch box from a secondary screen-printed frit edge causes tolerance stackup and inspection ambiguity, while overlapping internal text degrades legibility.",
+      "recommendedFix": "Locate the acid etch marking zone cleanly from the glass Datum Reference Frame (or basic outer edges) with extension lines pulled outside the view outline and explicit tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 191,
+        "xmin": 700,
+        "ymax": 252,
+        "xmax": 750
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Projection Symbol), Zone Q23-Q24",
+      "description": "The orthographic projection symbol in the Title Block depicts First-Angle projection (truncated cone small-left/large-right with concentric circles on the right) while the drawing invokes ASME Y14.5, which uses Third-Angle projection by default.",
+      "impact": "Mixing a First-Angle projection symbol with an ASME Y14.5 drawing creates view-interpretation confusion, especially when interpreting the frit side and edge detail views.",
+      "recommendedFix": "Replace the Title Block projection symbol with the standard Third-Angle projection symbol and ensure all orthographic and projected views follow Third-Angle layout.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 917,
+        "xmin": 931,
+        "ymax": 934,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes & Detailed View Callout, Zone J16-J19 & N2-P14",
+      "description": "General Notes include '- REMOVE ALL BURRS.', which is inapplicable to tempered glass, and the Detailed View specifies 'EDGE : GROUND PENCIL Ø10mm', which prescribes a manufacturing process (4.1(e)), expresses a curved edge profile as a diameter rather than a radius (4.5.2), and includes a redundant 'mm' suffix on a metric drawing (4.2.4).",
+      "impact": "Boilerplate deburring notes cause confusion on brittle glass parts without specifying allowable edge chips/spalls, and 'Ø10mm' does not define whether the edge crown is R5 or a Ø10 grinding wheel profile.",
+      "recommendedFix": "Replace 'REMOVE ALL BURRS' with glass-appropriate edge quality notes (e.g., allowable chip/spall limits per ASTM C1048), specify the edge geometry as a profile/radius (e.g., R5 pencil edge or profile tolerance) without the 'mm' suffix, and omit mandatory process wording unless functionally required.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 497,
+        "xmin": 676,
+        "ymax": 514,
+        "xmax": 776
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Units, Approvals, Revision), Zone A22-A24 & Q17-R24",
+      "description": "The Title Block uses 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 unit note, leaves CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blank, and shows Revision 'A.1 - INITIAL RELEASE BETA 2' in the revision table alongside 'MAJOR REVISION: A' in the Title Block.",
+      "impact": "Missing approval sign-offs and 'BETA 2' status indicate an unreleased prototype drawing that lacks formal quality/manufacturing sign-off and exact ASME 4.2.3 unit notation.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', reconcile revision A vs. A.1 BETA 2 status prior to production release, and complete all engineering, manufacturing, and quality approval signatures.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 917,
+        "xmin": 703,
+        "ymax": 977,
+        "xmax": 782
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Frit Dimensions & Vertical Numerals, Zone B2-F20",
+      "description": "The inner dashed rectangle dimensioned by 29.9 ±0.5, 37.8 ±0.5, 50.5 ±0.5, and 99.7 ±0.5 is never labeled on the main view as the Black Frit border, and all vertical linear dimensions (210.5 ±0.5, 37.8 ±0.5, 29.9 ±0.5, 3.2, 29, 20) are rotated 90 degrees instead of reading horizontally from the bottom.",
+      "impact": "Unlabeled dashed boundaries leave feature intent unclear, and vertically rotated dimension text violates ASME unidirectional reading conventions.",
+      "recommendedFix": "Label the dashed inner boundary as 'BLACK FRIT' (or use a leader/chain boundary) and orient all dimension numerals horizontally to read from the bottom of the sheet per ASME Y14.5-2018 4.4.5.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 182,
+        "xmin": 814,
+        "ymax": 246,
+        "xmax": 846
+      }
+    },
+    {
+      "id": "finding-p1-p3-15",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Main View Overall Dimensions (2377.5 ±0.5 x 210.5 ±0.5), Zone B10-D20",
+      "description": "The overall length (2377.5 ±0.5 mm) and frit border widths (±0.5 mm) hold a tight ±0.5 mm tolerance over a nearly 2.4-meter thermally tempered glass panel.",
+      "impact": "Thermal tempering causes slight dimensional growth/distortion, and standard ASTM C1048 tolerances for ~2.4 m tempered glass are typically ±1.5 to ±2.0 mm (or ±0.8 to ±1.0 mm with specialized CNC edge grinding). Holding ±0.5 mm increases CNC pre-grind compensation effort, sorting scrap, and unit price.",
+      "recommendedFix": "Verify window gasket/frame clearance and relax non-critical overall glass length/width tolerances to ±1.0 mm or ±1.5 mm (and frit edge tolerances to ±1.0 mm) to reduce glass fabrication cost.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 105,
+        "xmin": 412,
+        "ymax": 130,
+        "xmax": 465
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detailed View Scale 4, Zone K15-M17",
+      "description": "The 'DETAILED VIEW SCALE : 4' is rotated 90 degrees (vertical) compared to the horizontal edge view, omits a clear 'DETAIL A' header and standard ratio 'SCALE 4:1', and displays a tiny 'A' inside the view geometry.",
+      "impact": "Inconsistent view rotation and non-standard detail labeling slow shop interpretation when verifying edge profile orientation.",
+      "recommendedFix": "Align Detail A horizontally to match the parent edge view orientation and label the view cleanly as 'DETAIL A' and 'SCALE 4:1'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 540,
+        "xmin": 621,
+        "ymax": 662,
+        "xmax": 675
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1361436 - WINDOW, DINETTE, TEMPERED GLASS, #18 (Rev A / A.1)\n\n**Verdict:** REVISE (16 findings)\n\n**Executive Assessment:** The engineering drawing for the dinette tempered glass window (P/N 1361436) is not ready for manufacturing release, containing 16 findings across 3 Critical (P0), 5 Major (P1), 6 Minor (P2), and 2 Suggestion (P3) items. Critical blockers include an un-manufacturable 0.2 mm surface profile and edge straightness/orientation requirement across a 2377.5 mm x 3.2 mm thermally tempered glass sheet, an unaligned and unlinked 'FRIT THIS SIDE' view that creates a mirrored-part risk on an asymmetric frit border, and missing acid-etch marking content and regulatory certification details. Major compliance and inspection gaps include a circular and unstable 3-2-1 datum scheme built on 3.2 mm pencil-ground rounded edges, redundant stacked FCFs, omitted general or 3D-model profile tolerances for thickness and corner radii, an undated ASME Y14.5 citation, and incomplete glass/coating specifications. Resolving the datum reference frame, relaxing tempered-glass flatness and overall tolerances to industry norms, defining the frit/etch/coating requirements, and completing title block approvals are required before fabrication.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Bottom Edge View, Zone G13:** [High Cost Impact] The surface profile tolerance of 0.2 mm (|⌓|0.2|) applied to the 2377.5 mm x 210.5 mm x 3.2 mm tempered glass panel (along with 0.2 mm straightness, parallelism, and perpendicularity across the 2377.5 mm edges) is physically unachievable for thermally tempered float glass. -> Thermal tempering of 3.2 mm thick glass over a 2.38 m span inherently introduces 2 to 5 mm of bow, warp, and roller wave (per ASTM C1048). Enforcing a 0.2 mm profile/flatness and 0.2 mm edge straightness/orientation tolerance will cause near-100% inspection rejection or force prohibitively expensive chemical tempering and post-temper optical grinding. -> Relax the overall surface profile/flatness tolerance to a realistic tempered glass bow/warp specification (e.g., 2.5 to 4.0 mm overall, or cite ASTM C1048 bow/warp limits) and increase edge straightness/orientation tolerances to >= 0.8-1.0 mm over the 2377.5 mm span.\n- **Sheet 1, Right Floating View (FRIT THIS SIDE), Zone C22-D24:** The 'FRIT THIS SIDE' callout and detail circle 'A' appear on an unaligned, unlabeled vertical glass section floating on the right side of the sheet with no projection line or section cut linking it to the main view or horizontal edge view. (ASME-Y14.5-2018 4.1(d)) -> Because the black frit border is asymmetric top-to-bottom (29.9 mm vs. 37.8 mm) and left-to-right (50.5 mm vs. 99.7 mm), the fabricator cannot determine whether the frit and UV/IR coating belong on the near face or far face of the main view, creating a 50% risk of producing mirrored, unusable windows. -> Replace the unaligned floating graphic with a formal projected side view or labeled Section View (e.g., Section B-B) aligned to the main view, explicitly pointing to the frit face and stating which face corresponds to exterior vs. interior.\n- **Sheet 1, Main View Right End (ACID ETCH MARKING), Zone C17-D18:** The 40 x 29 'ACID ETCH MARKING' zone specifies no mark content, text, logo, safety glazing certification code (e.g., ANSI Z26.1 / ECE R43 / DOT number), text orientation (readable from inside vs. outside), or etch depth. (ASME-Y14.5-2018 4.1(b)) -> Fabrication cannot proceed because the supplier has no artwork or specification defining what must be acid-etched into the glass, risking regulatory non-compliance for vehicle/RV glazing or missing part identification. -> Specify the exact acid-etch text/artwork (or reference an artwork file/standard), character height, reading orientation (e.g., 'READABLE FROM FRIT SIDE'), and safety certification mark requirements.\n\n### P1 (Major)\n- **Sheet 1, Main View Perimeter Datums A, B, C, Zone C2-F15:** The Datum Reference Frame is circular and geometrically unstable: Datum A (bottom edge) references B and C, Datum B (top edge) references A and C, and Datum C (left edge) references A and B. Furthermore, all three datums are 3.2 mm thin pencil-ground rounded edges rather than a large planar glass face primary datum. (ASME-Y14.5-2018 7.9) -> With no unconstrained primary datum and no planar glass face establishing the primary 3-DOF plane, CMM alignment is mathematically undefined and physically unstable. Using the short left edge C (< 210 mm) to square a 2377.5 mm long edge creates an ~11:1 leverage amplification of measurement error. -> Establish one broad glass face (e.g., the frit face) as Primary Datum A with realistic flatness/profile control, one long 2377.5 mm edge (or datum targets along it) as Secondary Datum B perpendicular to A, and the short edge as Tertiary Datum C perpendicular to A and B, eliminating circular references.\n- **Sheet 1, Main View Edge FCFs (Top, Bottom, Left, Right), Zone C2-F19:** All four perimeter edges carry redundant stacked single-segment FCFs: |⏤|0.2| stacked with equal |∥|0.2| and |⊥|0.2| tolerances, and the left/right edges specify |⊥|0.2|A|B| where A and B are parallel opposing edges. In addition, planar form/orientation FCFs are attached directly to edges specified as 'GROUND PENCIL Ø10mm' rounded profiles. (ASME-Y14.5-2018 9.2) -> Per ASME Y14.5-2018 9.2, orientation (0.2) already controls flatness/straightness to 0.2, making |⏤|0.2| redundant. Secondary datum B in |⊥|0.2|A|B| constrains zero remaining rotational DOFs beyond parallel datum A (7.3), and inspecting planar straightness/perpendicularity on a crowned pencil-ground edge creates severe gage-point ambiguity. -> Replace the redundant stacked FCFs on all four perimeter edges with a single Profile of a Surface (|⌓|<tol>|A|B|C|) using 'All Around' or explicit edge segments anchored to a valid 3-2-1 DRF (with basic 2377.5 and 210.5 dimensions if Profile controls size/location).\n- **Sheet 1, Bottom Edge View & Title Block/Notes, Zone G18 & P18-R24:** The drawing lacks both a general plus/minus tolerance block and a general Profile of a Surface tolerance note, leaving the 3.2 mm glass thickness, the 40 x 29 and 20 x 20 acid etch dimensions, the Ø10mm edge grind, and all 3D-model-defined features (notably the four outer glass corner radii and four inner frit corner radii) completely untoleranced. (ASME-Y14.5-2018 4.1(a)) -> Per ASME Y14.5-2018 4.1(a) and 1.4.8, queried 3D model geometry without a general profile tolerance or tolerance block has no pass/fail acceptance limits, blocking incoming quality inspection and risking fitment interference at the window corner radii. -> Add explicit tolerances to glass thickness (e.g., 3.2 ±0.3 mm per ASTM C1036), acid etch dimensions, and corner radii, OR add a general Profile of a Surface note governing all untoleranced 3D model 1361436 geometry (and remove any conflicting general ± block per 5.1.1.2).\n- **Sheet 1, Title Block (TOLERANCE STANDARD), Zone Q17-Q19:** The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the revision year '-2018'. (ASME-Y14.5-2018 1.3) -> Under ASME Y14.5-2018 Sections 1.3 and 1.5, omitting the exact 'ASME Y14.5-2018' designation fails to legally invoke the 2018 standard rules and defaults interpretation to ASME PDS-1.1-2013 or ambiguous legacy revisions. -> Update the Title Block entry to explicitly state 'ASME Y14.5-2018' (or add 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018' to the General Notes).\n- **Sheet 1, Material Specifications, Zone P2-R6:** The MATERIAL SPECIFICATIONS block lacks critical engineering data: no tempering/safety glazing standard (e.g., ASTM C1048, ANSI Z26.1, ECE R43), no surface assignment for 'UV/IR COATING' (exterior face vs. frit face), no test standard/illuminant for 'TRANSMITIVITY : GRAY 25-30%' (misspelled from transmittance), and no ceramic frit ink/firing specification. (ASME-Y14.5-2018 4.1(b)) -> Suppliers cannot verify whether the UV/IR coating goes on Surface #1 or #2 or whether it conflicts with frit adhesion, and optical transmittance cannot be consistently inspected without wavelength/illuminant criteria. -> Specify the governing tempered glass standard, exact glass tint code, surface #1/#2 assignment for the UV/IR coating and black ceramic frit, firing/opacity requirements, and VLT measurement standard (e.g., ISO 9050 / Illuminant A).\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Main View Dimensions 2377.5 ±0.5 & 210.5 ±0.5, Zone B10-D20:** Callouts 'SC-01' and 'SC-02' appear beneath the 2377.5 ±0.5 and 210.5 ±0.5 dimensions without any legend, note, or definition on the drawing. (ASME-Y14.5-2018 4.1(d)) -> Shop floor and quality personnel cannot determine whether SC-01/SC-02 designate critical safety characteristics, mandatory inspection points, or statistical process control requirements. -> Add a clear legend in the General Notes defining the 'SC-XX' Special Characteristic symbol and its required inspection/SPC criteria (citing Cpk/Ppk and mandatory 5.18 note if SPC applies), or remove the undefined balloons.\n- **Sheet 1, Main View Right End (Acid Etch Dimensions), Zone C16-E18:** The 40 x 29 acid etch box is positioned using 20 and 20 dimensions referenced to the inner dashed frit perimeter (which has ±0.5 mm variation and no datum status) rather than the glass outer edges/DRF, and the numerals/extension lines crowd and overlap inside the hatched area and dashed boundary. (ASME-Y14.5-2018 4.1(g)) -> Locating the etch box from a secondary screen-printed frit edge causes tolerance stackup and inspection ambiguity, while overlapping internal text degrades legibility. -> Locate the acid etch marking zone cleanly from the glass Datum Reference Frame (or basic outer edges) with extension lines pulled outside the view outline and explicit tolerances.\n- **Sheet 1, Title Block (Projection Symbol), Zone Q23-Q24:** The orthographic projection symbol in the Title Block depicts First-Angle projection (truncated cone small-left/large-right with concentric circles on the right) while the drawing invokes ASME Y14.5, which uses Third-Angle projection by default. (ASME-Y14.5-2018 1.4.8) -> Mixing a First-Angle projection symbol with an ASME Y14.5 drawing creates view-interpretation confusion, especially when interpreting the frit side and edge detail views. -> Replace the Title Block projection symbol with the standard Third-Angle projection symbol and ensure all orthographic and projected views follow Third-Angle layout.\n- **Sheet 1, General Notes & Detailed View Callout, Zone J16-J19 & N2-P14:** General Notes include '- REMOVE ALL BURRS.', which is inapplicable to tempered glass, and the Detailed View specifies 'EDGE : GROUND PENCIL Ø10mm', which prescribes a manufacturing process (4.1(e)), expresses a curved edge profile as a diameter rather than a radius (4.5.2), and includes a redundant 'mm' suffix on a metric drawing (4.2.4). (ASME-Y14.5-2018 4.1(e)) -> Boilerplate deburring notes cause confusion on brittle glass parts without specifying allowable edge chips/spalls, and 'Ø10mm' does not define whether the edge crown is R5 or a Ø10 grinding wheel profile. -> Replace 'REMOVE ALL BURRS' with glass-appropriate edge quality notes (e.g., allowable chip/spall limits per ASTM C1048), specify the edge geometry as a profile/radius (e.g., R5 pencil edge or profile tolerance) without the 'mm' suffix, and omit mandatory process wording unless functionally required.\n- **Sheet 1, Title Block (Units, Approvals, Revision), Zone A22-A24 & Q17-R24:** The Title Block uses 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 unit note, leaves CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blank, and shows Revision 'A.1 - INITIAL RELEASE BETA 2' in the revision table alongside 'MAJOR REVISION: A' in the Title Block. (ASME-Y14.5-2018 4.2.3) -> Missing approval sign-offs and 'BETA 2' status indicate an unreleased prototype drawing that lacks formal quality/manufacturing sign-off and exact ASME 4.2.3 unit notation. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', reconcile revision A vs. A.1 BETA 2 status prior to production release, and complete all engineering, manufacturing, and quality approval signatures.\n- **Sheet 1, Main View Frit Dimensions & Vertical Numerals, Zone B2-F20:** The inner dashed rectangle dimensioned by 29.9 ±0.5, 37.8 ±0.5, 50.5 ±0.5, and 99.7 ±0.5 is never labeled on the main view as the Black Frit border, and all vertical linear dimensions (210.5 ±0.5, 37.8 ±0.5, 29.9 ±0.5, 3.2, 29, 20) are rotated 90 degrees instead of reading horizontally from the bottom. (ASME-Y14.5-2018 4.4.5) -> Unlabeled dashed boundaries leave feature intent unclear, and vertically rotated dimension text violates ASME unidirectional reading conventions. -> Label the dashed inner boundary as 'BLACK FRIT' (or use a leader/chain boundary) and orient all dimension numerals horizontally to read from the bottom of the sheet per ASME Y14.5-2018 4.4.5.\n\n### P3 (Suggestion)\n- **Sheet 1, Main View Overall Dimensions (2377.5 ±0.5 x 210.5 ±0.5), Zone B10-D20:** [High Cost Impact] The overall length (2377.5 ±0.5 mm) and frit border widths (±0.5 mm) hold a tight ±0.5 mm tolerance over a nearly 2.4-meter thermally tempered glass panel. -> Thermal tempering causes slight dimensional growth/distortion, and standard ASTM C1048 tolerances for ~2.4 m tempered glass are typically ±1.5 to ±2.0 mm (or ±0.8 to ±1.0 mm with specialized CNC edge grinding). Holding ±0.5 mm increases CNC pre-grind compensation effort, sorting scrap, and unit price. -> Verify window gasket/frame clearance and relax non-critical overall glass length/width tolerances to ±1.0 mm or ±1.5 mm (and frit edge tolerances to ±1.0 mm) to reduce glass fabrication cost.\n- **Sheet 1, Detailed View Scale 4, Zone K15-M17:** The 'DETAILED VIEW SCALE : 4' is rotated 90 degrees (vertical) compared to the horizontal edge view, omits a clear 'DETAIL A' header and standard ratio 'SCALE 4:1', and displays a tiny 'A' inside the view geometry. (ASME-Y14.5-2018 4.1(g)) -> Inconsistent view rotation and non-standard detail labeling slow shop interpretation when verifying edge profile orientation. -> Align Detail A horizontally to match the parent edge view orientation and label the view cleanly as 'DETAIL A' and 'SCALE 4:1'.",
+  "analyzedAt": "2026-12-16T04:46:40.317Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

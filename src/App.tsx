@@ -30,12 +30,14 @@ import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { DriveFolderModal } from './components/DriveFolderModal';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
 import { PdfPreviewWorkspace } from './components/PdfPreviewWorkspace';
-import { analyzeDrawingPdf } from './services/drawingAudit';
+import { WorkspaceAccessGate } from './components/WorkspaceAccessGate';
+import { analyzeDrawingPdf, AuditAuthRequiredError } from './services/drawingAudit';
 import {
   clearCachedToken,
   getAccessToken,
   googleSignIn,
   initAuth,
+  isGoogleDriveEnabled,
   logout,
   type User,
 } from './services/googleAuth';
@@ -129,13 +131,40 @@ function loadSavedAssemblyConfig(): {
   return { isAssembly: false, isWelded: false, weldingStandard: null };
 }
 
-const DEFAULT_DRIVE_FOLDER: DriveFolder = {
-  id: '1aiNBaSnOvfwFXfDwbChcqfNF2ESe721V',
-  name: 'Linked Google Drive Folder',
-  webViewLink: 'https://drive.google.com/drive/folders/1aiNBaSnOvfwFXfDwbChcqfNF2ESe721V',
-};
+const DRIVE_ENABLED = isGoogleDriveEnabled();
 
-function loadSavedFolder(): DriveFolder {
+function resolveDefaultDriveFolder(): DriveFolder | null {
+  if (!DRIVE_ENABLED) {
+    return null;
+  }
+
+  const configuredId = import.meta.env.VITE_DEFAULT_DRIVE_FOLDER_ID;
+  if (typeof configuredId === 'string') {
+    const trimmedId = configuredId.trim();
+    if (!trimmedId) {
+      return null;
+    }
+    const configuredName = import.meta.env.VITE_DEFAULT_DRIVE_FOLDER_NAME?.trim();
+    return {
+      id: trimmedId,
+      name: configuredName || 'Linked Google Drive Folder',
+      webViewLink: `https://drive.google.com/drive/folders/${encodeURIComponent(trimmedId)}`,
+    };
+  }
+
+  return {
+    id: '1aiNBaSnOvfwFXfDwbChcqfNF2ESe721V',
+    name: 'Linked Google Drive Folder',
+    webViewLink: 'https://drive.google.com/drive/folders/1aiNBaSnOvfwFXfDwbChcqfNF2ESe721V',
+  };
+}
+
+const DEFAULT_DRIVE_FOLDER: DriveFolder | null = resolveDefaultDriveFolder();
+
+function loadSavedFolder(): DriveFolder | null {
+  if (!DRIVE_ENABLED) {
+    return null;
+  }
   try {
     const raw = window.localStorage.getItem(LINKED_FOLDER_STORAGE_KEY);
     if (raw) {
@@ -194,6 +223,13 @@ export default function App() {
   const [weldingStandard, setWeldingStandard] = useState<WeldingStandard | null>(
     initialAssemblyConfig.weldingStandard,
   );
+
+  // Optional self-hosted workspace access gate (Bearer token kept strictly in React memory)
+  const [workspaceAccessRequired, setWorkspaceAccessRequired] = useState<boolean>(false);
+  const [workspaceAccessChecked, setWorkspaceAccessChecked] = useState<boolean>(false);
+  const [workspaceAuthToken, setWorkspaceAuthToken] = useState<string | null>(null);
+  const [workspaceAuthError, setWorkspaceAuthError] = useState<string | null>(null);
+  const workspaceAuthTokenRef = useRef<string | null>(null);
 
   // Google Drive Auth & Folder State (access token is kept strictly in memory)
   const [googleUser, setGoogleUser] = useState<User | null>(null);
@@ -259,8 +295,36 @@ export default function App() {
     [],
   );
 
-  // Initialize Firebase Auth listener (token stays strictly in memory)
+  // Sync in-memory workspace auth token ref
   useEffect(() => {
+    workspaceAuthTokenRef.current = workspaceAuthToken;
+  }, [workspaceAuthToken]);
+
+  // Check if this self-hosted server requires an access passcode
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/auth/status')
+      .then((res) => (res.ok ? res.json() : { accessRequired: false, authenticated: true }))
+      .then((data: { accessRequired?: boolean; authenticated?: boolean }) => {
+        if (cancelled) return;
+        setWorkspaceAccessRequired(Boolean(data.accessRequired));
+        setWorkspaceAccessChecked(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setWorkspaceAccessRequired(false);
+        setWorkspaceAccessChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Initialize Firebase Auth listener when Drive sync is enabled (token stays strictly in memory)
+  useEffect(() => {
+    if (!DRIVE_ENABLED) {
+      return;
+    }
     const unsubscribe = initAuth(
       (user, token) => {
         setGoogleUser(user);
@@ -557,6 +621,7 @@ export default function App() {
             isWelded: config.isWelded,
             weldingStandard: config.weldingStandard,
             reasoningDepth: 'deep',
+            authToken: workspaceAuthTokenRef.current,
             signal: controller.signal,
             onProgress: (progress) => {
               if (controller.signal.aborted || isUnmountedRef.current) return;
@@ -584,6 +649,26 @@ export default function App() {
             );
           }
         } catch (err) {
+          if (err instanceof AuditAuthRequiredError) {
+            workspaceAuthTokenRef.current = null;
+            if (!isUnmountedRef.current) {
+              setWorkspaceAccessRequired(true);
+              setWorkspaceAuthToken(null);
+              setWorkspaceAuthError(err.message);
+              updateBatchItems((prev) =>
+                prev.map((item) =>
+                  item.id === itemId
+                    ? {
+                        ...item,
+                        status: 'error',
+                        auditState: { status: 'error', message: err.message },
+                      }
+                    : item,
+                ),
+              );
+            }
+            break;
+          }
           if (controller.signal.aborted || isUnmountedRef.current) {
             if (!isUnmountedRef.current) {
               updateBatchItems((prev) =>
@@ -1045,7 +1130,30 @@ export default function App() {
     }
   };
 
-  const isDriveConnected = Boolean(accessToken && googleUser);
+  const isDriveConnected = DRIVE_ENABLED && Boolean(accessToken && googleUser);
+
+  const handleLockWorkspace = () => {
+    activeAbortRef.current?.controller.abort();
+    activeAbortRef.current = null;
+    workspaceAuthTokenRef.current = null;
+    setWorkspaceAuthToken(null);
+    setWorkspaceAuthError(null);
+  };
+
+  if (workspaceAccessChecked && workspaceAccessRequired && !workspaceAuthToken) {
+    return (
+      <WorkspaceAccessGate
+        theme={theme}
+        onChangeTheme={setTheme}
+        initialError={workspaceAuthError}
+        onUnlock={(token) => {
+          workspaceAuthTokenRef.current = token;
+          setWorkspaceAuthToken(token);
+          setWorkspaceAuthError(null);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-blueprint-mosaic text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -1100,17 +1208,30 @@ export default function App() {
           >
             Review
           </button>
-          <button
-            type="button"
-            onClick={handleNavDriveFolder}
-            className="py-1 border-b-2 border-transparent hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            Drive Folder
-          </button>
+          {DRIVE_ENABLED && (
+            <button
+              type="button"
+              onClick={handleNavDriveFolder}
+              className="py-1 border-b-2 border-transparent hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              Drive Folder
+            </button>
+          )}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="shrink-0">
+        {/* Zone 3: Primary action (+ optional lock action when self-hosted access gate is active) */}
+        <div className="shrink-0 flex items-center gap-2.5">
+          {workspaceAccessRequired && workspaceAuthToken && (
+            <button
+              type="button"
+              onClick={handleLockWorkspace}
+              title="Lock workspace"
+              aria-label="Lock workspace"
+              className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => triggerFilePicker()}
@@ -1148,9 +1269,10 @@ export default function App() {
                     </h1>
                     <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                       Upload one or more manufacturing drawing PDFs to run an automated{' '}
-                      {selectedStandard} design review sequentially in the background, inspect
-                      prioritized P0–P3 findings alongside the drawing preview, and sync files to
-                      your linked Google Drive folder.
+                      {selectedStandard} design review sequentially in the background
+                      {DRIVE_ENABLED
+                        ? ', inspect prioritized P0–P3 findings alongside the drawing preview, and sync files to your linked Google Drive folder.'
+                        : ' and inspect prioritized P0–P3 findings alongside the interactive drawing preview.'}
                     </p>
                   </div>
 
@@ -1197,7 +1319,8 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Google Drive Folder Destination Bar */}
+                {/* Google Drive Folder Destination Bar (shown when Drive sync is enabled) */}
+                {DRIVE_ENABLED && (
                 <div
                   ref={driveSectionRef}
                   className="mb-6 py-4 border-y border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -1294,6 +1417,7 @@ export default function App() {
                     </>
                   )}
                 </div>
+                )}
 
                 {/* Audit Standard Horizontal Slider Selector */}
                 <div className="mb-6 pb-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

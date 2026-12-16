@@ -1,0 +1,312 @@
+{
+  "drawingName": "1648128_LATCH__SLIDER_A.pdf (P/N 1648128 - LATCH, SLIDER, Rev A)",
+  "executive_summary": "Drawing 1648128 (LATCH, SLIDER, Rev A) is not ready for manufacturing release and contains 16 actionable findings across 3 P0 blockers, 6 P1 major issues, 5 P2 minor/cost issues, and 2 P3 drafting suggestions. Critical P0 blockers prevent fabrication outright due to missing end-locating dimensions for the hook pattern and central cutout, undefined hidden end slots, incomplete hook profile geometry in Detail A, an overall length dimension (942) terminating short of the left extremity, and missing orthogonal/section views. Major P1 compliance and functional gaps include an impossible 1:1 title block scale on an A2 sheet, an undated ASME Y14.5 citation paired with conflicting ISO 2768-mK general tolerances, zero GD&T datums or straightness/flatness controls over the 942 mm length, misuse of the diameter symbol on a relief notch, non-standard unit text, and missing surface finish/deburr notes. Additionally, two P2 manufacturability drivers carry high cost impact due to a narrow 1.4 mm undercut throat in 3.18 mm 5052-H32 aluminum and an overly tight +/-0.10 mm general tolerance applied to commercial 0.125-inch stock thickness.",
+  "generalAssessment": "Drawing 1648128 (LATCH, SLIDER, Rev A) is not ready for manufacturing release and contains 16 actionable findings across 3 P0 blockers, 6 P1 major issues, 5 P2 minor/cost issues, and 2 P3 drafting suggestions. Critical P0 blockers prevent fabrication outright due to missing end-locating dimensions for the hook pattern and central cutout, undefined hidden end slots, incomplete hook profile geometry in Detail A, an overall length dimension (942) terminating short of the left extremity, and missing orthogonal/section views. Major P1 compliance and functional gaps include an impossible 1:1 title block scale on an A2 sheet, an undated ASME Y14.5 citation paired with conflicting ISO 2768-mK general tolerances, zero GD&T datums or straightness/flatness controls over the 942 mm length, misuse of the diameter symbol on a relief notch, non-standard unit text, and missing surface finish/deburr notes. Additionally, two P2 manufacturability drivers carry high cost impact due to a narrow 1.4 mm undercut throat in 3.18 mm 5052-H32 aluminum and an overly tight +/-0.10 mm general tolerance applied to commercial 0.125-inch stock thickness.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (Zones D2-E9)",
+      "description": "Critical defining dimensions are omitted across the front elevation view: none of the three latch hooks or the central vertical feature (spaced by 251.4, 118.6, and 250) are dimensionally located from either the left or right end of the bar; the central feature (22, 6.4) lacks width/depth/3D definition; and the hidden dashed slots/holes with center marks at the left end (Zone E3) and right end (Zone E9) have zero size, depth, or location dimensions.",
+      "impact": "The part cannot be programmed or fabricated without scaling or guessing feature positions from the 2D view, which is strictly prohibited and will result in non-functional latch spacing or scrap.",
+      "recommendedFix": "Add explicit locating dimensions from a designated datum end edge to the hook pattern and central feature, fully define the hidden left/right end slots/holes, and add an orthogonal Top or Section view to completely define the 3D geometry of the central cutout/tab.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 382,
+        "xmin": 174,
+        "ymax": 559,
+        "xmax": 766
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail A (Zones A1-B4)",
+      "description": "Detail A (2:3) omits essential profile geometry required to machine or cut the latch hook: the vertical stem width, hook tip thickness/height, sloped entry ramp angle and endpoint coordinates, center location for the relief notch, and all corner/fillet radii are missing. Additionally, there is no callout (such as 3X) indicating whether all three hooks share Detail A's geometry.",
+      "impact": "CNC, laser, or EDM toolpaths cannot be generated for the hook profile without engineering assumptions, creating severe risk of latch engagement failure.",
+      "recommendedFix": "Completely dimension the hook profile in Detail A including stem width, hook tip height, ramp angle (basic angle with Profile control preferred), all fillet radii, and add '3X' or individual callouts to confirm all three hooks share identical geometry.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 98,
+        "xmin": 86,
+        "ymax": 224,
+        "xmax": 336
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View (Zones F2-F9)",
+      "description": "In the bottom view (1:3), the overall length dimension '942' has its left extension line terminating at an internal feature in Zone F3 rather than at the actual left extremity of the bar (Zone F2, where '3.18' is dimensioned), leaving the left-end extension undimensioned. Furthermore, no Top view or cross-sectional views are provided to resolve through-thickness features.",
+      "impact": "Suppliers cannot determine the true overall cut length of the blank or verify whether internal thickness features are slots, pockets, or stepped bosses.",
+      "recommendedFix": "Extend the '942' overall dimension to the true physical left and right edges (or add the missing left-end length dimension cleanly) and add a full Top projected view plus section views through the central feature and end slots.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 628,
+        "xmin": 183,
+        "ymax": 730,
+        "xmax": 768
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, SCALE Cell (Zone H11)",
+      "description": "The title block specifies 'SCALE: 1:1' on an A2 sheet (594 mm wide) for a part dimensioned at 942 mm long, which is physically impossible. The main Front View carries no view scale label and is drawn at approximately 1:3 (matching the '(1:3)' Bottom View), directly contradicting the title block scale.",
+      "impact": "Creates immediate confusion during shop review and optical template/overlay checks, and violates drawing scale integrity.",
+      "recommendedFix": "Update the title block primary sheet scale to '1:3' (matching the main Front and Bottom views) or label the Front View explicitly with its true view scale.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 958,
+        "xmin": 870,
+        "ymax": 976,
+        "xmax": 924
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Tolerance Standard Cell (Zones G5-G7)",
+      "description": "The title block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' year designation (which causes default interpretation under ASME PDS-1.1-2013 per Clause 1.5), while simultaneously stating 'unless otherwise stated, ISO 2768-mK applies' directly underneath.",
+      "impact": "Mixing ASME Y14.5 (Rule #1 envelope principle) with ISO 2768-mK (which follows ISO 8015 independency principle and is a withdrawn ISO standard) creates conflicting inspection criteria for size vs. form and alignment.",
+      "recommendedFix": "Change the title block standard citation to 'ASME Y14.5-2018' and replace 'ISO 2768-mK' with an explicit ASME-compliant general tolerance block or an All-Over Profile of a Surface tolerance per Clause 11.2.3.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 853,
+        "xmax": 604
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View & Bottom View (Zones D2-F9)",
+      "description": "The drawing contains zero Datum Feature Symbols, zero Feature Control Frames, and zero form, orientation, or location geometric tolerances. On a 942 mm long by 3.18 mm thick slender Aluminum 5052-H32 slider, limits of size alone do not control overall bow/camber, flatness, or hook-to-hook alignment.",
+      "impact": "Under ISO 2768-mK over 942 mm, straightness/flatness deviations of 0.8-1.2 mm (or unconstrained twist/profile drift) can easily occur, causing binding in guide rails or failure of the 1.4 mm hook throats to latch.",
+      "recommendedFix": "Define a functional Datum Reference Frame (e.g., Primary Datum A on the sliding flat face, Secondary Datum B on the guiding bottom edge, Tertiary Datum C on a locating end/slot) and apply Flatness/Straightness, Perpendicularity, and Profile/Position FCFs to the hooks and guiding edges.",
+      "asmeCitation": "ASME-Y14.5-2018 5.8.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 382,
+        "xmin": 174,
+        "ymax": 730,
+        "xmax": 768
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail A (Zones A2-B3)",
+      "description": "The U-shaped relief pocket at the root of the hook is called out with '⌀ 6.2' (including an invalid space between '⌀' and '6.2', violating Clause 6.3.7) rather than a radius callout on a partial arc, and its arc center is not dimensionally located.",
+      "impact": "Machinists cannot verify whether a 6.2 mm drilled hole or an R3.1 slot end fillet is required, and lack center coordinates to program the relief.",
+      "recommendedFix": "Replace '⌀ 6.2' with 'R3.1' (no space) and locate the arc center or tangent conditions if it is a relief fillet, or format as 'Ø6.2' (no space) with explicit X-Y center dimensions if a circular hole is intended.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 120,
+        "xmin": 172,
+        "ymax": 194,
+        "xmax": 238
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Units Cell (Zones G11-G12)",
+      "description": "The linear unit identification reads 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "impact": "Non-compliant title block unit notation leaves potential ambiguity if commercial inch fasteners or hardware callouts are later referenced.",
+      "recommendedFix": "Update the title block note to read 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 870,
+        "ymax": 833,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block & General Notes Area (Zones G5-H12)",
+      "description": "Essential manufacturing requirements are missing: there is no surface roughness/finish specification (Ra), no protective coating or surface treatment callout (e.g., anodize, chem-film, or raw/as-machined) for Aluminum 5052-H32, and no deburring or sharp-edge break note.",
+      "impact": "As-cut burrs on 5052-H32 aluminum will cause galling, sticking, or safety hazards on a sliding latch, and if an anodize or plating finish is added verbally later, dimensional applicability before/after coating (Clause 5.4.1) will be undefined.",
+      "recommendedFix": "Add General Notes specifying maximum allowable surface roughness, required protective finish (plus whether dimensional limits apply before or after coating per Clause 5.4.1), and an explicit deburr/edge-break requirement (e.g., 'BREAK ALL SHARP EDGES 0.2 MAX').",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": false,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 405,
+        "ymax": 976,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail A, Hook Undercut (Zones B2-B4)",
+      "description": "The hook undercut features a narrow 1.4 mm throat gap cut through 3.18 mm thick Aluminum 5052-H32 plate (slot width < 0.45x material thickness). Standard laser cutting, waterjet cutting, and stamping typically require a minimum slot width of 1.0x material thickness (3.18 mm) to avoid excessive taper, dross, thermal distortion, or punch breakage.",
+      "impact": "High manufacturing cost driver: a 1.4 mm deep slot in 3.18 mm gummy 5052-H32 aluminum forces slow micro-endmilling (high tool breakage risk) or expensive Wire EDM secondary operations instead of fast single-setup laser/waterjet profiling.",
+      "recommendedFix": "If functionally permissible, widen the throat gap to at least 3.2 mm (1.0x plate thickness) with generous corner radii so the entire 942 mm profile can be economically laser- or waterjet-cut in a single setup.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 155,
+        "xmin": 125,
+        "ymax": 223,
+        "xmax": 290
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View, Thickness Dimension (Zone F2)",
+      "description": "The plate thickness is specified as '3.18' mm (exact metric equivalent of 0.125 in / 1/8 in Aluminum 5052-H32 sheet) without an explicit commercial tolerance. Under the invoked 'ISO 2768-mK' general tolerance, thickness >3 to 6 mm is restricted to +/-0.10 mm, which is tighter than standard ASTM B209 commercial mill sheet thickness tolerances (+/-0.114 to +/-0.127 mm) for 0.125 in 5052-H32 sheet.",
+      "impact": "High manufacturing cost driver: enforcing +/-0.10 mm on commercial 3.18 mm sheet risks incoming material rejection or forces expensive surface grinding/fly-cutting across a 942 mm span.",
+      "recommendedFix": "Specify '3.18 (REF) COMMERCIAL STOCK' or apply a direct tolerance matching standard ASTM B209 sheet tolerances (e.g., 3.18 +/-0.13) unless precision thickness control is functionally required.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 648,
+        "xmin": 183,
+        "ymax": 692,
+        "xmax": 202
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Central Feature (Zones D6-E7)",
+      "description": "Dimensions '6.4' and '22' on the central feature are placed directly on top of object lines, centerlines, and extension lines, making it impossible to determine cleanly which edges the extension lines and arrowheads terminate on.",
+      "impact": "High risk of misreading the feature width or height during programming and inspection.",
+      "recommendedFix": "Move '6.4' and '22' cleanly outside the part outline in a dedicated enlarged detail or section view with unambiguous extension line gaps.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 445,
+        "xmin": 460,
+        "ymax": 522,
+        "xmax": 516
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Third Hook (Zone D8-E8)",
+      "description": "The spine height '10' is dimensioned on the third hook despite '10' already being defined in Detail A (Zones B2-B3) for the same continuous spine edge, creating redundant double dimensioning without parentheses '(10)' or a clear tolerance distinction.",
+      "impact": "Redundant dimensioning violates ASME Y14.5-2018 and creates ambiguity as to whether the spine height could step or carry separate tolerance limits along its length.",
+      "recommendedFix": "Remove the duplicate '10' dimension in Zone D8-E8 or mark it as a Reference dimension '(10)' if retained for visual clarity.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(c)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 455,
+        "xmin": 638,
+        "ymax": 516,
+        "xmax": 686
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block, Approval & Weight Cells (Zones G5-H9)",
+      "description": "Multiple title block release fields are incomplete on Revision A ('Initial Release'): 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' are all blank; 'DECLARED WEIGHT' and 'COMPUTED WEIGHT' contain unpopulated '[*]' placeholders; 'SHEET: 1' omits total sheet count; and the general tolerance note uses lowercase lettering rather than ALL UPPERCASE.",
+      "impact": "Indicates the drawing has not completed formal engineering/manufacturing sign-off and lacks verified mass properties and standard uppercase note formatting.",
+      "recommendedFix": "Complete all required engineering, manufacturing, and quality approval signatures/dates, populate actual computed mass in place of '[*]', update sheet count to '1 OF 1', and format general notes in ALL UPPERCASE.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 852,
+        "xmin": 405,
+        "ymax": 938,
+        "xmax": 691
+      }
+    },
+    {
+      "id": "finding-p1-p3-15",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, All Views (e.g., 20.6, 10, 1.4, 32.6, 22, 3.18)",
+      "description": "Vertical dimension numerals across Detail A, Front View, and Bottom View are rotated 90 degrees counterclockwise (aligned style) rather than oriented horizontally to read from the bottom of the drawing (unidirectional style).",
+      "impact": "Minor drafting standard non-conformance that reduces reading consistency on shop-floor prints.",
+      "recommendedFix": "Configure CAD drafting style to orient all dimension numerals horizontally (unidirectional) per ASME Y14.5-2018 Clause 4.4.5.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Detail A Label (Zone A3)",
+      "description": "Detail A is labeled 'A (2:3)', which is a non-standard reduction scale smaller than full 1:1 size, rather than a standard enlarged detail view label such as 'DETAIL A / SCALE 2:1'.",
+      "impact": "Reduces visual clarity for inspecting tight hook details such as the 1.4 mm throat gap.",
+      "recommendedFix": "Enlarge Detail A to 'SCALE 2:1' (or '3:1') and format the view header clearly as 'DETAIL A / SCALE 2:1'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 147,
+        "xmin": 235,
+        "ymax": 164,
+        "xmax": 268
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1648128_LATCH__SLIDER_A.pdf (P/N 1648128 - LATCH, SLIDER, Rev A)\n\n**Verdict:** REVISE (16 findings)\n\n**Executive Assessment:** Drawing 1648128 (LATCH, SLIDER, Rev A) is not ready for manufacturing release and contains 16 actionable findings across 3 P0 blockers, 6 P1 major issues, 5 P2 minor/cost issues, and 2 P3 drafting suggestions. Critical P0 blockers prevent fabrication outright due to missing end-locating dimensions for the hook pattern and central cutout, undefined hidden end slots, incomplete hook profile geometry in Detail A, an overall length dimension (942) terminating short of the left extremity, and missing orthogonal/section views. Major P1 compliance and functional gaps include an impossible 1:1 title block scale on an A2 sheet, an undated ASME Y14.5 citation paired with conflicting ISO 2768-mK general tolerances, zero GD&T datums or straightness/flatness controls over the 942 mm length, misuse of the diameter symbol on a relief notch, non-standard unit text, and missing surface finish/deburr notes. Additionally, two P2 manufacturability drivers carry high cost impact due to a narrow 1.4 mm undercut throat in 3.18 mm 5052-H32 aluminum and an overly tight +/-0.10 mm general tolerance applied to commercial 0.125-inch stock thickness.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Front View (Zones D2-E9):** Critical defining dimensions are omitted across the front elevation view: none of the three latch hooks or the central vertical feature (spaced by 251.4, 118.6, and 250) are dimensionally located from either the left or right end of the bar; the central feature (22, 6.4) lacks width/depth/3D definition; and the hidden dashed slots/holes with center marks at the left end (Zone E3) and right end (Zone E9) have zero size, depth, or location dimensions. (ASME-Y14.5-2018 4.1(b)) -> The part cannot be programmed or fabricated without scaling or guessing feature positions from the 2D view, which is strictly prohibited and will result in non-functional latch spacing or scrap. -> Add explicit locating dimensions from a designated datum end edge to the hook pattern and central feature, fully define the hidden left/right end slots/holes, and add an orthogonal Top or Section view to completely define the 3D geometry of the central cutout/tab.\n- **Sheet 1, Detail A (Zones A1-B4):** Detail A (2:3) omits essential profile geometry required to machine or cut the latch hook: the vertical stem width, hook tip thickness/height, sloped entry ramp angle and endpoint coordinates, center location for the relief notch, and all corner/fillet radii are missing. Additionally, there is no callout (such as 3X) indicating whether all three hooks share Detail A's geometry. (ASME-Y14.5-2018 4.1(b)) -> CNC, laser, or EDM toolpaths cannot be generated for the hook profile without engineering assumptions, creating severe risk of latch engagement failure. -> Completely dimension the hook profile in Detail A including stem width, hook tip height, ramp angle (basic angle with Profile control preferred), all fillet radii, and add '3X' or individual callouts to confirm all three hooks share identical geometry.\n- **Sheet 1, Bottom View (Zones F2-F9):** In the bottom view (1:3), the overall length dimension '942' has its left extension line terminating at an internal feature in Zone F3 rather than at the actual left extremity of the bar (Zone F2, where '3.18' is dimensioned), leaving the left-end extension undimensioned. Furthermore, no Top view or cross-sectional views are provided to resolve through-thickness features. (ASME-Y14.5-2018 4.1(b)) -> Suppliers cannot determine the true overall cut length of the blank or verify whether internal thickness features are slots, pockets, or stepped bosses. -> Extend the '942' overall dimension to the true physical left and right edges (or add the missing left-end length dimension cleanly) and add a full Top projected view plus section views through the central feature and end slots.\n\n### P1 (Major)\n- **Title Block, SCALE Cell (Zone H11):** The title block specifies 'SCALE: 1:1' on an A2 sheet (594 mm wide) for a part dimensioned at 942 mm long, which is physically impossible. The main Front View carries no view scale label and is drawn at approximately 1:3 (matching the '(1:3)' Bottom View), directly contradicting the title block scale. (ASME-Y14.5-2018 4.1(d)) -> Creates immediate confusion during shop review and optical template/overlay checks, and violates drawing scale integrity. -> Update the title block primary sheet scale to '1:3' (matching the main Front and Bottom views) or label the Front View explicitly with its true view scale.\n- **Title Block, Tolerance Standard Cell (Zones G5-G7):** The title block states 'TOLERANCE STANDARD: ASME Y14.5' without the mandatory '-2018' year designation (which causes default interpretation under ASME PDS-1.1-2013 per Clause 1.5), while simultaneously stating 'unless otherwise stated, ISO 2768-mK applies' directly underneath. (ASME-Y14.5-2018 1.3) -> Mixing ASME Y14.5 (Rule #1 envelope principle) with ISO 2768-mK (which follows ISO 8015 independency principle and is a withdrawn ISO standard) creates conflicting inspection criteria for size vs. form and alignment. -> Change the title block standard citation to 'ASME Y14.5-2018' and replace 'ISO 2768-mK' with an explicit ASME-compliant general tolerance block or an All-Over Profile of a Surface tolerance per Clause 11.2.3.\n- **Sheet 1, Front View & Bottom View (Zones D2-F9):** The drawing contains zero Datum Feature Symbols, zero Feature Control Frames, and zero form, orientation, or location geometric tolerances. On a 942 mm long by 3.18 mm thick slender Aluminum 5052-H32 slider, limits of size alone do not control overall bow/camber, flatness, or hook-to-hook alignment. (ASME-Y14.5-2018 5.8.3) -> Under ISO 2768-mK over 942 mm, straightness/flatness deviations of 0.8-1.2 mm (or unconstrained twist/profile drift) can easily occur, causing binding in guide rails or failure of the 1.4 mm hook throats to latch. -> Define a functional Datum Reference Frame (e.g., Primary Datum A on the sliding flat face, Secondary Datum B on the guiding bottom edge, Tertiary Datum C on a locating end/slot) and apply Flatness/Straightness, Perpendicularity, and Profile/Position FCFs to the hooks and guiding edges.\n- **Sheet 1, Detail A (Zones A2-B3):** The U-shaped relief pocket at the root of the hook is called out with '⌀ 6.2' (including an invalid space between '⌀' and '6.2', violating Clause 6.3.7) rather than a radius callout on a partial arc, and its arc center is not dimensionally located. (ASME-Y14.5-2018 4.5.2) -> Machinists cannot verify whether a 6.2 mm drilled hole or an R3.1 slot end fillet is required, and lack center coordinates to program the relief. -> Replace '⌀ 6.2' with 'R3.1' (no space) and locate the arc center or tangent conditions if it is a relief fillet, or format as 'Ø6.2' (no space) with explicit X-Y center dimensions if a circular hole is intended.\n- **Title Block, Units Cell (Zones G11-G12):** The linear unit identification reads 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Non-compliant title block unit notation leaves potential ambiguity if commercial inch fasteners or hardware callouts are later referenced. -> Update the title block note to read 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Title Block & General Notes Area (Zones G5-H12):** Essential manufacturing requirements are missing: there is no surface roughness/finish specification (Ra), no protective coating or surface treatment callout (e.g., anodize, chem-film, or raw/as-machined) for Aluminum 5052-H32, and no deburring or sharp-edge break note. (ASME-Y14.5-2018 5.4) -> As-cut burrs on 5052-H32 aluminum will cause galling, sticking, or safety hazards on a sliding latch, and if an anodize or plating finish is added verbally later, dimensional applicability before/after coating (Clause 5.4.1) will be undefined. -> Add General Notes specifying maximum allowable surface roughness, required protective finish (plus whether dimensional limits apply before or after coating per Clause 5.4.1), and an explicit deburr/edge-break requirement (e.g., 'BREAK ALL SHARP EDGES 0.2 MAX').\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Detail A, Hook Undercut (Zones B2-B4):** [High Cost Impact] The hook undercut features a narrow 1.4 mm throat gap cut through 3.18 mm thick Aluminum 5052-H32 plate (slot width < 0.45x material thickness). Standard laser cutting, waterjet cutting, and stamping typically require a minimum slot width of 1.0x material thickness (3.18 mm) to avoid excessive taper, dross, thermal distortion, or punch breakage. -> High manufacturing cost driver: a 1.4 mm deep slot in 3.18 mm gummy 5052-H32 aluminum forces slow micro-endmilling (high tool breakage risk) or expensive Wire EDM secondary operations instead of fast single-setup laser/waterjet profiling. -> If functionally permissible, widen the throat gap to at least 3.2 mm (1.0x plate thickness) with generous corner radii so the entire 942 mm profile can be economically laser- or waterjet-cut in a single setup.\n- **Sheet 1, Bottom View, Thickness Dimension (Zone F2):** [High Cost Impact] The plate thickness is specified as '3.18' mm (exact metric equivalent of 0.125 in / 1/8 in Aluminum 5052-H32 sheet) without an explicit commercial tolerance. Under the invoked 'ISO 2768-mK' general tolerance, thickness >3 to 6 mm is restricted to +/-0.10 mm, which is tighter than standard ASTM B209 commercial mill sheet thickness tolerances (+/-0.114 to +/-0.127 mm) for 0.125 in 5052-H32 sheet. -> High manufacturing cost driver: enforcing +/-0.10 mm on commercial 3.18 mm sheet risks incoming material rejection or forces expensive surface grinding/fly-cutting across a 942 mm span. -> Specify '3.18 (REF) COMMERCIAL STOCK' or apply a direct tolerance matching standard ASTM B209 sheet tolerances (e.g., 3.18 +/-0.13) unless precision thickness control is functionally required.\n- **Sheet 1, Front View, Central Feature (Zones D6-E7):** Dimensions '6.4' and '22' on the central feature are placed directly on top of object lines, centerlines, and extension lines, making it impossible to determine cleanly which edges the extension lines and arrowheads terminate on. (ASME-Y14.5-2018 4.1(g)) -> High risk of misreading the feature width or height during programming and inspection. -> Move '6.4' and '22' cleanly outside the part outline in a dedicated enlarged detail or section view with unambiguous extension line gaps.\n- **Sheet 1, Front View, Third Hook (Zone D8-E8):** The spine height '10' is dimensioned on the third hook despite '10' already being defined in Detail A (Zones B2-B3) for the same continuous spine edge, creating redundant double dimensioning without parentheses '(10)' or a clear tolerance distinction. (ASME-Y14.5-2018 4.1(c)) -> Redundant dimensioning violates ASME Y14.5-2018 and creates ambiguity as to whether the spine height could step or carry separate tolerance limits along its length. -> Remove the duplicate '10' dimension in Zone D8-E8 or mark it as a Reference dimension '(10)' if retained for visual clarity.\n- **Title Block, Approval & Weight Cells (Zones G5-H9):** Multiple title block release fields are incomplete on Revision A ('Initial Release'): 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' are all blank; 'DECLARED WEIGHT' and 'COMPUTED WEIGHT' contain unpopulated '[*]' placeholders; 'SHEET: 1' omits total sheet count; and the general tolerance note uses lowercase lettering rather than ALL UPPERCASE. (ASME-Y14.5-2018 1.4.5) -> Indicates the drawing has not completed formal engineering/manufacturing sign-off and lacks verified mass properties and standard uppercase note formatting. -> Complete all required engineering, manufacturing, and quality approval signatures/dates, populate actual computed mass in place of '[*]', update sheet count to '1 OF 1', and format general notes in ALL UPPERCASE.\n\n### P3 (Suggestion)\n- **Sheet 1, All Views (e.g., 20.6, 10, 1.4, 32.6, 22, 3.18):** Vertical dimension numerals across Detail A, Front View, and Bottom View are rotated 90 degrees counterclockwise (aligned style) rather than oriented horizontally to read from the bottom of the drawing (unidirectional style). (ASME-Y14.5-2018 4.4.5) -> Minor drafting standard non-conformance that reduces reading consistency on shop-floor prints. -> Configure CAD drafting style to orient all dimension numerals horizontally (unidirectional) per ASME Y14.5-2018 Clause 4.4.5.\n- **Sheet 1, Detail A Label (Zone A3):** Detail A is labeled 'A (2:3)', which is a non-standard reduction scale smaller than full 1:1 size, rather than a standard enlarged detail view label such as 'DETAIL A / SCALE 2:1'. (ASME-Y14.5-2018 4.1(g)) -> Reduces visual clarity for inspecting tight hook details such as the 1.4 mm throat gap. -> Enlarge Detail A to 'SCALE 2:1' (or '3:1') and format the view header clearly as 'DETAIL A / SCALE 2:1'.",
+  "analyzedAt": "2026-12-16T06:41:20.689Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

@@ -1,0 +1,298 @@
+{
+  "drawingName": "1974598_BRACKET__GUIDE__LATCH_A.pdf (BRACKET, GUIDE, LATCH B2 - P/N 1974598)",
+  "executive_summary": "This manufacturing design review of drawing 1974598_BRACKET__GUIDE__LATCH_A.pdf (BRACKET, GUIDE, LATCH B2) identified 15 actionable findings (2 P0, 8 P1, and 5 P2), making the drawing not ready for production release in its current state. The two P0 blockers prevent fabrication outright: the 2X Ø6.5 mounting hole pattern lacks any horizontal locating dimension across the 46 mm bracket width, and the corner chamfers are completely undimensioned while contradicting third-angle projection across the Top, Front, and Bottom views. Major P1 and P2 issues include missing GD&T datums and Position controls for the holes, an incomplete ASME Y14.5 revision citation without a general tolerance block, an untoleranced reference bend radius, an undefined lower flange length, blank title block approvals with conflicting dates, and three cost-driving sheet-metal tolerances (2x90° ±0.2° bend angles, 2x8.73 ±0.2 hole edge distance referenced from the free flange tip, and 25.4 ±0.2 formed height) that should be relaxed or re-datumed before release.",
+  "generalAssessment": "This manufacturing design review of drawing 1974598_BRACKET__GUIDE__LATCH_A.pdf (BRACKET, GUIDE, LATCH B2) identified 15 actionable findings (2 P0, 8 P1, and 5 P2), making the drawing not ready for production release in its current state. The two P0 blockers prevent fabrication outright: the 2X Ø6.5 mounting hole pattern lacks any horizontal locating dimension across the 46 mm bracket width, and the corner chamfers are completely undimensioned while contradicting third-angle projection across the Top, Front, and Bottom views. Major P1 and P2 issues include missing GD&T datums and Position controls for the holes, an incomplete ASME Y14.5 revision citation without a general tolerance block, an untoleranced reference bend radius, an undefined lower flange length, blank title block approvals with conflicting dates, and three cost-driving sheet-metal tolerances (2x90° ±0.2° bend angles, 2x8.73 ±0.2 hole edge distance referenced from the free flange tip, and 25.4 ±0.2 formed height) that should be relaxed or re-datumed before release.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View, Zone A6-B7",
+      "description": "The two 2X Ø 6.5 ±0.5 mounting holes have a center-to-center spacing (28 ±0.5) and a vertical edge offset (2x8.73 ±0.2), but no horizontal dimension locates the hole pattern relative to either side edge or a centerline across the 46 ±1 bracket width.",
+      "impact": "The drawing is incomplete for fabrication and inspection; machinists or press operators cannot position the hole pair along the 46 mm width without guessing or scaling the 2D sheet.",
+      "recommendedFix": "Add an explicit horizontal locating dimension (preferably a Basic dimension from a designated datum side edge or center plane) tying the 28 ±0.5 hole pattern to the 46 ±1 bracket width.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 122,
+        "xmin": 411,
+        "ymax": 223,
+        "xmax": 569
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zone B6-B7), Front View (Zone D6-D7), and Bottom View (Zone F6-F7)",
+      "description": "Prominent corner chamfers are drawn on the lower corners of the Top View and appear as vertical edge lines on the lower flange of the Front View, whereas the upper flange in the Front View and all corners of the Bottom View are drawn square; furthermore, no chamfer leg length or angle dimension is provided anywhere.",
+      "impact": "The orthographic views contradict each other under third-angle projection (making it unclear which flange carries the chamfers) and the corner cuts cannot be manufactured or inspected without scaling.",
+      "recommendedFix": "Reconcile the Top, Front, and Bottom views so chamfered vs. square corners match third-angle projection on the intended flange(s), and add explicit chamfer dimensions (e.g., 2X 4 X 45°) per ASME Y14.5-2018 4.5.16.1.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 122,
+        "xmin": 411,
+        "ymax": 703,
+        "xmax": 569
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View, Zone A6-B8",
+      "description": "The 2X Ø 6.5 ±0.5 holes (regular features of size) are located with directly applied plus/minus tolerances (28 ±0.5 and 2x8.73 ±0.2), and the drawing contains no Datum Feature Symbols or Feature Control Frames.",
+      "impact": "Under ASME Y14.5-2018 Mandatory Appendix I-2, directly toleranced plus/minus dimensions locating features of size have no defined meaning, creating ambiguous rectangular inspection zones and omitting functional MMC bonus clearance.",
+      "recommendedFix": "Assign Datum Feature Symbols to the functional mounting surface, back web, and side edge (A, B, C), convert the hole locating dimensions to Basic dimensions, and add a Position Feature Control Frame beneath 2X Ø6.5 ±0.5.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 74,
+        "xmin": 294,
+        "ymax": 300,
+        "xmax": 616
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone G6-G7",
+      "description": "The TOLERANCE STANDARD field states 'ASME Y14.5' without specifying the mandatory '-2018' revision year.",
+      "impact": "Omitting the exact standard designation creates contractual and inspection ambiguity across ASME Y14.5 revisions (1994, 2009, 2018) and triggers default interpretation ambiguity under ASME Y14.5-2018 1.5.",
+      "recommendedFix": "Update the title block standard entry or general notes to explicitly read 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 815,
+        "xmin": 405,
+        "ymax": 833,
+        "xmax": 570
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right View, Zone C8-D9",
+      "description": "Both inside bend radii are marked as a Reference dimension '2x (R3.18)' in parentheses, while no other dimension, note, or general profile tolerance governs the bend radius.",
+      "impact": "Because Reference dimensions carry no tolerance requirement and no general tolerance block exists, the inside bend radius is completely untoleranced, risking material cracking in Aluminum 5052-H32 if bent too tight or mating interference if oversized.",
+      "recommendedFix": "Remove the parentheses and specify an explicit tolerance or single limit (e.g., 2X R3.18 ±0.5 or R3.2 ±0.5) unless governed by a general profile tolerance.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 358,
+        "xmin": 639,
+        "ymax": 405,
+        "xmax": 755
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right View, Zone C9-D10",
+      "description": "The flange length dimension 20 ±0.5 is applied only to the upper flange with no 2X multiplier or separate dimension for the lower flange, and no orientation/profile control governs parallelism or twist between the two flanges.",
+      "impact": "The lower flange length cannot be assumed equal from pictorial alignment alone, and uncontrolled bend-to-bend twist along the 46 mm width can cause latch-guide binding.",
+      "recommendedFix": "Apply '2X 20 ±0.5' (or dimension the lower flange separately) and add a Parallelism or Profile tolerance between the two flanges if functional alignment is required.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 248,
+        "xmin": 694,
+        "ymax": 488,
+        "xmax": 765
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right View, Zone D9-D10",
+      "description": "Both 90° sheet-metal bend angles in 2.03 mm Aluminum 5052-H32 are toleranced to ±0.2° ('2x90° ±0.2°'), and the nominal value '90°' does not match the single decimal place of '±0.2°'.",
+      "impact": "Holding ±0.2° on formed sheet-metal bends exceeds standard press-brake air-bending capability (±1° to ±2°), forcing specialized coining/bottoming dies, secondary hand straightening, and 100% angle inspection that significantly increase piece price; mismatched decimal precision also violates ASME Y14.5-2018 5.3.3.",
+      "recommendedFix": "Relax the bend angle tolerance to standard press-brake capability (e.g., 2X 90° ±1°) if functionally permissible, or format as '2X 90.0° ±0.2°' if tight angularity is strictly required.",
+      "asmeCitation": "ASME-Y14.5-2018 5.3.3",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 412,
+        "xmin": 698,
+        "ymax": 482,
+        "xmax": 759
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View, Zone B8",
+      "description": "The hole location dimension 2x8.73 ±0.2 is referenced from the sheared/bent free tip of the flange rather than from the outer back web surface (the 20 ±0.5 flange origin).",
+      "impact": "Dimensioning a ±0.2 mm hole offset from a free flange tip carrying ±0.5 mm length tolerance stacks flange-length and bend-allowance variation directly onto the hole position, preventing economical flat-pattern punching/laser cutting prior to forming and forcing an expensive secondary post-bend drilling setup.",
+      "recommendedFix": "Re-dimension the hole centerline from the outer back web surface (matching the 20 ±0.5 origin) and review whether ±0.2 mm can be opened to ±0.4 or ±0.5 mm to permit punch-before-bend manufacturing.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 173,
+        "xmin": 565,
+        "ymax": 300,
+        "xmax": 616
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View, Zone A4-B6",
+      "description": "The hole callout '2X Ø 6.5 ±0.5' contains an illegal space between the diameter symbol 'Ø' and '6.5', and omits 'THRU' while adjacent Front, Right, and Bottom views omit hidden lines for the holes.",
+      "impact": "Space separation violates ASME Y14.5-2018 4.5.1 and 6.3.7, and the lack of 'THRU' or hidden lines in projection views leaves through-hole depth visually unconfirmed.",
+      "recommendedFix": "Remove the space after 'Ø' and add 'THRU' (i.e., '2X Ø6.5 ±0.5 THRU'), and display hidden lines for the holes in the Front and Right views if helpful for clarity.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.1",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 104,
+        "xmin": 294,
+        "ymax": 180,
+        "xmax": 445
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zone G6-H11) and Revision Block (Zone A10-A12)",
+      "description": "Despite Revision A showing '2025-04-16 | INITIAL RELEASE | cc', the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields are completely blank, DECLARED WEIGHT contains placeholder '[*]', and the title block DATE (9/19/2024) conflicts with the Revision A date (2025-04-16).",
+      "impact": "Releasing a part for production without engineering/quality approvals, with unpopulated weight placeholders, and with conflicting dates creates document-control risk on the shop floor.",
+      "recommendedFix": "Complete all required sign-off fields, reconcile the drawing and revision dates, replace '[*]' with the verified weight or N/A, and specify total sheet count (e.g., SHEET: 1 OF 1).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 814,
+        "xmin": 404,
+        "ymax": 976,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View, Zone C5-D5",
+      "description": "The overall outside height of the U-bracket across two 90° formed bends in 2.03 mm Aluminum 5052-H32 is toleranced to 25.4 ±0.2.",
+      "impact": "Holding ±0.2 mm (±0.008 in) across two formed bends exceeds typical commercial press-brake tolerance (±0.5 mm) due to sheet thickness variation and springback, increasing tooling setup effort, inspection overhead, and scrap cost.",
+      "recommendedFix": "Open the overall height tolerance to ±0.4 mm or ±0.5 mm if mating clearances allow, or confirm a secondary sizing/calibration step is acceptable.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 342,
+        "xmin": 337,
+        "ymax": 488,
+        "xmax": 415
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zone B8) and Right View (Zone C8-D10)",
+      "description": "Repetitive feature prefixes use lowercase 'x' and omit the mandatory single space after 'X' in '2x8.73 ±0.2' and '2x90° ±0.2°' (and lowercase 'x' in '2x (R3.18)'), and '2x' is improperly applied to a single locating dimension along a shared centerline.",
+      "impact": "Violates ASME Y14.5-2018 4.6.5 formatting rules and introduces minor ambiguity regarding whether 8.73 applies once to the shared centerline or individually.",
+      "recommendedFix": "Format all repetitive count prefixes as uppercase '2X' followed by one space (e.g., '2X 90.0° ±0.2°', '2X R3.18 ±0.5'), and remove '2X' from the single shared-centerline offset.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 225,
+        "xmin": 598,
+        "ymax": 482,
+        "xmax": 760
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (Zone C5-D5), Top View (Zone B8), and Right View (Zone C8)",
+      "description": "Vertical linear dimensions (25.4 ±0.2, 2x8.73 ±0.2, and 2.03 ±0.2) are rotated 90° (aligned reading from the right) rather than placed horizontally to read from the bottom of the drawing.",
+      "impact": "Rotated dimension text departs from ASME Y14.5-2018 4.4.5 unidirectional reading conventions and reduces readability on digital and printed shop sheets.",
+      "recommendedFix": "Reorient all dimension numerals horizontally to read unidirectionally from the bottom edge of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 342,
+        "xmin": 337,
+        "ymax": 488,
+        "xmax": 415
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Zone H1-H4",
+      "description": "General notes 1–4 are written in mixed/lowercase lettering instead of ALL UPPERCASE, and Notes 1 and 2 use non-binding wording ('should') and subjective criteria ('obvious scratches, dents, or blemishes', 'sanded and deburred') without quantitative edge-break limits.",
+      "impact": "Non-mandatory 'should' phrasing and unquantified cosmetic/deburr terms lead to inconsistent quality disputes between fabrication and receiving inspection.",
+      "recommendedFix": "Convert all notes to ALL UPPERCASE per ASME Y14.5-2018 1.4.5, change 'should' to 'SHALL', specify a quantitative edge-break range (e.g., BREAK SHARP EDGES 0.1-0.4 MM), and cite an objective workmanship criterion.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 840,
+        "xmin": 56,
+        "ymax": 915,
+        "xmax": 391
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone G11-G12",
+      "description": "The unit note reads 'ALL DIMENSIONS IN MM' rather than the mandatory 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and no general tolerance block is present on the sheet.",
+      "impact": "Abbreviated unit text deviates from ASME Y14.5-2018 4.2.3, and omitting a general tolerance block leaves any untoleranced or implied 90° features without a default tolerance.",
+      "recommendedFix": "Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and add a general tolerance block or general profile tolerance note.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 815,
+        "xmin": 864,
+        "ymax": 833,
+        "xmax": 984
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1974598_BRACKET__GUIDE__LATCH_A.pdf (BRACKET, GUIDE, LATCH B2 - P/N 1974598)\n\n**Verdict:** REVISE (15 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1974598_BRACKET__GUIDE__LATCH_A.pdf (BRACKET, GUIDE, LATCH B2) identified 15 actionable findings (2 P0, 8 P1, and 5 P2), making the drawing not ready for production release in its current state. The two P0 blockers prevent fabrication outright: the 2X Ø6.5 mounting hole pattern lacks any horizontal locating dimension across the 46 mm bracket width, and the corner chamfers are completely undimensioned while contradicting third-angle projection across the Top, Front, and Bottom views. Major P1 and P2 issues include missing GD&T datums and Position controls for the holes, an incomplete ASME Y14.5 revision citation without a general tolerance block, an untoleranced reference bend radius, an undefined lower flange length, blank title block approvals with conflicting dates, and three cost-driving sheet-metal tolerances (2x90° ±0.2° bend angles, 2x8.73 ±0.2 hole edge distance referenced from the free flange tip, and 25.4 ±0.2 formed height) that should be relaxed or re-datumed before release.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Top View, Zone A6-B7:** The two 2X Ø 6.5 ±0.5 mounting holes have a center-to-center spacing (28 ±0.5) and a vertical edge offset (2x8.73 ±0.2), but no horizontal dimension locates the hole pattern relative to either side edge or a centerline across the 46 ±1 bracket width. (ASME-Y14.5-2018 4.1(b)) -> The drawing is incomplete for fabrication and inspection; machinists or press operators cannot position the hole pair along the 46 mm width without guessing or scaling the 2D sheet. -> Add an explicit horizontal locating dimension (preferably a Basic dimension from a designated datum side edge or center plane) tying the 28 ±0.5 hole pattern to the 46 ±1 bracket width.\n- **Sheet 1, Top View (Zone B6-B7), Front View (Zone D6-D7), and Bottom View (Zone F6-F7):** Prominent corner chamfers are drawn on the lower corners of the Top View and appear as vertical edge lines on the lower flange of the Front View, whereas the upper flange in the Front View and all corners of the Bottom View are drawn square; furthermore, no chamfer leg length or angle dimension is provided anywhere. (ASME-Y14.5-2018 4.1(b)) -> The orthographic views contradict each other under third-angle projection (making it unclear which flange carries the chamfers) and the corner cuts cannot be manufactured or inspected without scaling. -> Reconcile the Top, Front, and Bottom views so chamfered vs. square corners match third-angle projection on the intended flange(s), and add explicit chamfer dimensions (e.g., 2X 4 X 45°) per ASME Y14.5-2018 4.5.16.1.\n\n### P1 (Major)\n- **Sheet 1, Top View, Zone A6-B8:** The 2X Ø 6.5 ±0.5 holes (regular features of size) are located with directly applied plus/minus tolerances (28 ±0.5 and 2x8.73 ±0.2), and the drawing contains no Datum Feature Symbols or Feature Control Frames. (ASME-Y14.5-2018 I-2) -> Under ASME Y14.5-2018 Mandatory Appendix I-2, directly toleranced plus/minus dimensions locating features of size have no defined meaning, creating ambiguous rectangular inspection zones and omitting functional MMC bonus clearance. -> Assign Datum Feature Symbols to the functional mounting surface, back web, and side edge (A, B, C), convert the hole locating dimensions to Basic dimensions, and add a Position Feature Control Frame beneath 2X Ø6.5 ±0.5.\n- **Sheet 1, Title Block, Zone G6-G7:** The TOLERANCE STANDARD field states 'ASME Y14.5' without specifying the mandatory '-2018' revision year. (ASME-Y14.5-2018 1.3) -> Omitting the exact standard designation creates contractual and inspection ambiguity across ASME Y14.5 revisions (1994, 2009, 2018) and triggers default interpretation ambiguity under ASME Y14.5-2018 1.5. -> Update the title block standard entry or general notes to explicitly read 'ASME Y14.5-2018'.\n- **Sheet 1, Right View, Zone C8-D9:** Both inside bend radii are marked as a Reference dimension '2x (R3.18)' in parentheses, while no other dimension, note, or general profile tolerance governs the bend radius. (ASME-Y14.5-2018 4.1(a)) -> Because Reference dimensions carry no tolerance requirement and no general tolerance block exists, the inside bend radius is completely untoleranced, risking material cracking in Aluminum 5052-H32 if bent too tight or mating interference if oversized. -> Remove the parentheses and specify an explicit tolerance or single limit (e.g., 2X R3.18 ±0.5 or R3.2 ±0.5) unless governed by a general profile tolerance.\n- **Sheet 1, Right View, Zone C9-D10:** The flange length dimension 20 ±0.5 is applied only to the upper flange with no 2X multiplier or separate dimension for the lower flange, and no orientation/profile control governs parallelism or twist between the two flanges. (ASME-Y14.5-2018 4.1(b)) -> The lower flange length cannot be assumed equal from pictorial alignment alone, and uncontrolled bend-to-bend twist along the 46 mm width can cause latch-guide binding. -> Apply '2X 20 ±0.5' (or dimension the lower flange separately) and add a Parallelism or Profile tolerance between the two flanges if functional alignment is required.\n- **Sheet 1, Right View, Zone D9-D10:** [High Cost Impact] Both 90° sheet-metal bend angles in 2.03 mm Aluminum 5052-H32 are toleranced to ±0.2° ('2x90° ±0.2°'), and the nominal value '90°' does not match the single decimal place of '±0.2°'. (ASME-Y14.5-2018 5.3.3) -> Holding ±0.2° on formed sheet-metal bends exceeds standard press-brake air-bending capability (±1° to ±2°), forcing specialized coining/bottoming dies, secondary hand straightening, and 100% angle inspection that significantly increase piece price; mismatched decimal precision also violates ASME Y14.5-2018 5.3.3. -> Relax the bend angle tolerance to standard press-brake capability (e.g., 2X 90° ±1°) if functionally permissible, or format as '2X 90.0° ±0.2°' if tight angularity is strictly required.\n- **Sheet 1, Top View, Zone B8:** [High Cost Impact] The hole location dimension 2x8.73 ±0.2 is referenced from the sheared/bent free tip of the flange rather than from the outer back web surface (the 20 ±0.5 flange origin). -> Dimensioning a ±0.2 mm hole offset from a free flange tip carrying ±0.5 mm length tolerance stacks flange-length and bend-allowance variation directly onto the hole position, preventing economical flat-pattern punching/laser cutting prior to forming and forcing an expensive secondary post-bend drilling setup. -> Re-dimension the hole centerline from the outer back web surface (matching the 20 ±0.5 origin) and review whether ±0.2 mm can be opened to ±0.4 or ±0.5 mm to permit punch-before-bend manufacturing.\n- **Sheet 1, Top View, Zone A4-B6:** The hole callout '2X Ø 6.5 ±0.5' contains an illegal space between the diameter symbol 'Ø' and '6.5', and omits 'THRU' while adjacent Front, Right, and Bottom views omit hidden lines for the holes. (ASME-Y14.5-2018 4.5.1) -> Space separation violates ASME Y14.5-2018 4.5.1 and 6.3.7, and the lack of 'THRU' or hidden lines in projection views leaves through-hole depth visually unconfirmed. -> Remove the space after 'Ø' and add 'THRU' (i.e., '2X Ø6.5 ±0.5 THRU'), and display hidden lines for the holes in the Front and Right views if helpful for clarity.\n- **Sheet 1, Title Block (Zone G6-H11) and Revision Block (Zone A10-A12):** Despite Revision A showing '2025-04-16 | INITIAL RELEASE | cc', the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL fields are completely blank, DECLARED WEIGHT contains placeholder '[*]', and the title block DATE (9/19/2024) conflicts with the Revision A date (2025-04-16). -> Releasing a part for production without engineering/quality approvals, with unpopulated weight placeholders, and with conflicting dates creates document-control risk on the shop floor. -> Complete all required sign-off fields, reconcile the drawing and revision dates, replace '[*]' with the verified weight or N/A, and specify total sheet count (e.g., SHEET: 1 OF 1).\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Front View, Zone C5-D5:** [High Cost Impact] The overall outside height of the U-bracket across two 90° formed bends in 2.03 mm Aluminum 5052-H32 is toleranced to 25.4 ±0.2. -> Holding ±0.2 mm (±0.008 in) across two formed bends exceeds typical commercial press-brake tolerance (±0.5 mm) due to sheet thickness variation and springback, increasing tooling setup effort, inspection overhead, and scrap cost. -> Open the overall height tolerance to ±0.4 mm or ±0.5 mm if mating clearances allow, or confirm a secondary sizing/calibration step is acceptable.\n- **Sheet 1, Top View (Zone B8) and Right View (Zone C8-D10):** Repetitive feature prefixes use lowercase 'x' and omit the mandatory single space after 'X' in '2x8.73 ±0.2' and '2x90° ±0.2°' (and lowercase 'x' in '2x (R3.18)'), and '2x' is improperly applied to a single locating dimension along a shared centerline. (ASME-Y14.5-2018 4.6.5) -> Violates ASME Y14.5-2018 4.6.5 formatting rules and introduces minor ambiguity regarding whether 8.73 applies once to the shared centerline or individually. -> Format all repetitive count prefixes as uppercase '2X' followed by one space (e.g., '2X 90.0° ±0.2°', '2X R3.18 ±0.5'), and remove '2X' from the single shared-centerline offset.\n- **Sheet 1, Front View (Zone C5-D5), Top View (Zone B8), and Right View (Zone C8):** Vertical linear dimensions (25.4 ±0.2, 2x8.73 ±0.2, and 2.03 ±0.2) are rotated 90° (aligned reading from the right) rather than placed horizontally to read from the bottom of the drawing. (ASME-Y14.5-2018 4.4.5) -> Rotated dimension text departs from ASME Y14.5-2018 4.4.5 unidirectional reading conventions and reduces readability on digital and printed shop sheets. -> Reorient all dimension numerals horizontally to read unidirectionally from the bottom edge of the drawing.\n- **Sheet 1, General Notes, Zone H1-H4:** General notes 1–4 are written in mixed/lowercase lettering instead of ALL UPPERCASE, and Notes 1 and 2 use non-binding wording ('should') and subjective criteria ('obvious scratches, dents, or blemishes', 'sanded and deburred') without quantitative edge-break limits. (ASME-Y14.5-2018 1.4.5) -> Non-mandatory 'should' phrasing and unquantified cosmetic/deburr terms lead to inconsistent quality disputes between fabrication and receiving inspection. -> Convert all notes to ALL UPPERCASE per ASME Y14.5-2018 1.4.5, change 'should' to 'SHALL', specify a quantitative edge-break range (e.g., BREAK SHARP EDGES 0.1-0.4 MM), and cite an objective workmanship criterion.\n- **Sheet 1, Title Block, Zone G11-G12:** The unit note reads 'ALL DIMENSIONS IN MM' rather than the mandatory 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS', and no general tolerance block is present on the sheet. (ASME-Y14.5-2018 4.2.3) -> Abbreviated unit text deviates from ASME Y14.5-2018 4.2.3, and omitting a general tolerance block leaves any untoleranced or implied 90° features without a default tolerance. -> Update the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS' and add a general tolerance block or general profile tolerance note.\n\n### P3 (Suggestion)\n- None identified.",
+  "analyzedAt": "2026-12-16T06:47:40.483Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

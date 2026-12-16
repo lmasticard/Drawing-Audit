@@ -1,0 +1,261 @@
+{
+  "drawingName": "1974038 - ASY, PRIVACY SHADE, LOUNGE SIDE LH (Rev C)",
+  "executive_summary": "This manufacturing design review of drawing 1974038 (Rev C) identified 13 findings (4 P0, 5 P1, 3 P2, and 1 P3) that prevent immediate fabrication and assembly release. Critical P0 blockers include the complete omission of a BOM/Parts List and view balloons for a declared multimaterial assembly, a missing thickness/second orthographic view, missing diameter and through/depth callouts for all 29 holes, and missing Y/X locating dimensions for the top-edge and interior/right grid holes. Major P1 compliance and design-intent gaps include invalid plus/minus coordinate tolerancing of hole locations without datums or Position FCFs, missing '-2018' and full millimeter unit phrasing in the title block, no general angular/profile tolerance block, and no surface finish, deburr, coating, or restraint notes, alongside P2/P3 drafting and cost-optimization improvements.",
+  "generalAssessment": "This manufacturing design review of drawing 1974038 (Rev C) identified 13 findings (4 P0, 5 P1, 3 P2, and 1 P3) that prevent immediate fabrication and assembly release. Critical P0 blockers include the complete omission of a BOM/Parts List and view balloons for a declared multimaterial assembly, a missing thickness/second orthographic view, missing diameter and through/depth callouts for all 29 holes, and missing Y/X locating dimensions for the top-edge and interior/right grid holes. Major P1 compliance and design-intent gaps include invalid plus/minus coordinate tolerancing of hole locations without datums or Position FCFs, missing '-2018' and full millimeter unit phrasing in the title block, no general angular/profile tolerance block, and no surface finish, deburr, coating, or restraint notes, alongside P2/P3 drafting and cost-optimization improvements.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Title Block & Drawing Field, Sheet 1",
+      "description": "Although titled 'ASY, PRIVACY SHADE, LOUNGE SIDE LH' with 'MATERIAL: MULTIMATERIAL', the drawing contains no Bill of Materials (BOM) / Parts List, no item balloons, no subcomponent part numbers, and no fastener or joining specifications.",
+      "impact": "Blocks procurement, kitting, assembly, and incoming inspection because subcomponents, materials, quantities, and assembly hardware/methods are completely undefined.",
+      "recommendedFix": "Add a complete BOM / Parts List table (Item, Qty, Part Number, Description, Material/Hardware spec) and place corresponding item balloons with quantities on the assembly views, along with assembly/joining notes.",
+      "costImpact": false,
+      "category": "BOM & Assembly",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 899,
+        "xmin": 653,
+        "ymax": 987,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View, Sheet 1",
+      "description": "Only a single 2D orthographic view is provided, with no side view, top view, section view, or note specifying overall thickness or Z-axis depth of the assembly and its features.",
+      "impact": "Part cannot be fabricated or inspected because third-axis geometry is missing and scaling from the drawing is prohibited.",
+      "recommendedFix": "Add at least one projected orthographic or section view (or an explicit thickness note if uniform sheet/panel) defining all Z-axis dimensions and tolerances.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 235,
+        "xmin": 267,
+        "ymax": 706,
+        "xmax": 722
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View (All 29 Circular Holes), Sheet 1",
+      "description": "None of the 29 circular holes (5 along the slanted top edge and 24 in the 3x8 array) have diameter ('Ø') dimensions, feature counts ('nX'), or depth/'THRU' specifications.",
+      "impact": "Manufacturing cannot select tooling, punch/drill sizes, or hardware clearances, making the drawing un-manufacturable as released.",
+      "recommendedFix": "Specify each hole group's diameter preceded by 'Ø', quantity prefix (e.g., '24X Ø...'), tolerance, and 'THRU' or depth callout.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 235,
+        "xmin": 267,
+        "ymax": 706,
+        "xmax": 722
+      }
+    },
+    {
+      "id": "finding-p1-p0-4",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Front View (Top-Edge Holes & 3x8 Hole Grid), Sheet 1",
+      "description": "The 5 top-edge holes have X-dimensions (14.6, 276.7, 532.2, 792.4, 1058.6) but zero Y-locating dimensions; in the 3x8 grid, the upper 7 holes of the middle and right columns lack X-dimensions, the bottom-middle and bottom-right holes lack Y-dimensions, and the upper 7 left-column holes lack explicit X-alignment/tie dimensions.",
+      "impact": "Shop floor must assume vertical offsets for the top-edge holes and column/row alignment for the 24-hole array, causing hole misplacement and assembly interference.",
+      "recommendedFix": "Add explicit Y-locating (or edge-offset) dimensions for the 5 top holes and formally define the 3x8 hole grid using basic X/Y coordinates or a hole table tied to datums.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 235,
+        "xmin": 267,
+        "ymax": 706,
+        "xmax": 722
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View (All Hole-Locating Dimensions), Sheet 1",
+      "description": "All hole-locating dimensions (14.6 ±0.5, 276.7 ±0.5, 532.2 ±0.5, 792.4 ±0.5, 1058.6 ±0.5, 12.3 ±0.5, 85 ±0.5 through 595 ±0.5, 532.1 ±0.5, 1058.3 ±0.5) use directly applied ±0.5 coordinate tolerances, and the drawing defines zero Datum Feature Symbols and zero Feature Control Frames.",
+      "impact": "Directly applied ± tolerances locating regular features of size have no defined meaning under ASME Y14.5-2018 and leave inspection origin and datum orientation ambiguous.",
+      "recommendedFix": "Establish a functional Datum Reference Frame (e.g., Datums A, B, C), convert hole-locating dimensions to Basic dimensions, and apply Positional tolerances ('⌖') to all hole features.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 164,
+        "xmin": 130,
+        "ymax": 774,
+        "xmax": 722
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block (TOLERANCE STANDARD Cell), Sheet 1",
+      "description": "The title block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation.",
+      "impact": "Creates ambiguity over which revision's rules apply (e.g., 1994, 2009, or 2018) and fails mandatory standard invocation requirements.",
+      "recommendedFix": "Update the title block cell or general notes to explicitly state 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 899,
+        "xmin": 653,
+        "ymax": 916,
+        "xmax": 754
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block (Units Cell), Sheet 1",
+      "description": "The title block uses the abbreviated note 'ALL DIMENSIONS IN MM' instead of the mandatory phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "impact": "Non-compliant linear unit identification under ASME Y14.5-2018 Section 4.2.3.",
+      "recommendedFix": "Revise the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 899,
+        "xmin": 922,
+        "ymax": 916,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block & Panel Outline, Sheet 1",
+      "description": "The drawing omits a general tolerance block/note for angular and unspecified features, leaving the implied 90-degree corners at the bottom edges and the slanted top edge orientation/straightness untoleranced.",
+      "impact": "Violates the mandate that every feature have a defined tolerance and leaves panel squareness and top-edge straightness open to shop dispute.",
+      "recommendedFix": "Add a general angular tolerance note (or convert the outline to Basic dimensions controlled by a general Profile of a Surface tolerance).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 899,
+        "xmin": 653,
+        "ymax": 987,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Notes Area (Upper Right, Zone B19-C23), Sheet 1",
+      "description": "No general engineering notes are present to define surface finish, edge-break/deburring, protective/cosmetic coating, or free-state vs. restrained inspection conditions for this 0.56 kg multimaterial shade assembly.",
+      "impact": "Inconsistent edge quality, cosmetic finish rejections, and ambiguous inspection of a lightweight potentially non-rigid panel can drive rework, scrap, and unnecessary inspection fixture costs.",
+      "recommendedFix": "Add complete general notes covering surface texture, edge break/deburring, finish/coating requirements (and whether limits apply before/after coating), and restraint instructions if non-rigid.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 105,
+        "xmin": 865,
+        "ymax": 160,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block & Revision Notes, Sheet 1",
+      "description": "Multiple title block and revision metadata gaps exist: 'DECLARED WEIGHT: [*]' has an unresolved placeholder, 'SHEET: 1' omits total sheet count, approval fields show 'SEE CA', 'DATE: 9/24/2024' predates Revisions A/B/C, and 'REVISION B' notes ('B-1 : MATERIAL CHANGE', 'B-2 : VARIANT CALL-OUT') lack corresponding flag symbols on the drawing.",
+      "impact": "Reduces configuration control traceability and leaves engineers and suppliers unsure whether Rev B/C updates were fully reflected on the sheet.",
+      "recommendedFix": "Populate declared weight, format sheet numbering as '1 OF 1', resolve or link 'SEE CA' approvals, and place B-1/B-2 flag triangles on the affected drawing regions or clean up obsolete note references.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 899,
+        "xmin": 653,
+        "ymax": 987,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View (Hole Grid & Bottom-Left Corner), Sheet 1",
+      "description": "Center marks are shown inconsistently across the 3x8 hole grid (only the 8 left-column holes and bottom-middle/bottom-right holes have crosshairs, while the 14 upper middle/right holes lack center marks), and dimensions 12.3 ±0.5 and 14.6 ±0.5 are crowded closely against the bottom-left corner geometry.",
+      "impact": "Visually implies the 14 unmarked holes may differ from the marked holes and degrades readability at the bottom-left corner.",
+      "recommendedFix": "Apply consistent center marks to all holes of the same type and relocate 12.3 ±0.5 and 14.6 ±0.5 outside the crowded corner area with clear spacing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 330,
+        "xmin": 225,
+        "ymax": 750,
+        "xmax": 722
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Front View (Left & Right Vertical Dimensions), Sheet 1",
+      "description": "All vertical dimensions (784.9 ±0.5, 595 ±0.5 down to 85 ±0.5, 12.3 ±0.5, and 673.3 ±0.5) are rotated 90 degrees vertically rather than oriented horizontally to read from the bottom of the drawing.",
+      "impact": "Reduces shop-floor readability and deviates from recommended ASME Y14.5 unidirectional dimension text orientation.",
+      "recommendedFix": "Reorient all dimension numerals horizontally so the entire drawing reads unidirectionally from the bottom edge.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 235,
+        "xmin": 130,
+        "ymax": 750,
+        "xmax": 765
+      }
+    },
+    {
+      "id": "finding-p1-p3-13",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Front View (Left Baseline Stack 85 to 595), Sheet 1",
+      "description": "The 7 evenly spaced vertical baseline dimensions (85, 170, 255, 340, 425, 510, 595 at ±0.5 mm) create unnecessary line clutter and apply tight uniform ±0.5 mm tolerances across a >1071 mm multimaterial assembly without datum or restraint definitions.",
+      "impact": "Increases drafting clutter and can drive higher tooling/inspection costs if non-critical pitch dimensions are held to tight ±0.5 mm tolerances over large flexible spans.",
+      "recommendedFix": "Consolidate the uniform 85 mm spacing using a Basic repetitive pitch callout ('7X 85 (= 595)') with a functional Position tolerance (and MMC bonus where clearance holes allow) to simplify the view and lower manufacturing/inspection cost.",
+      "asmeCitation": "ASME-Y14.5-2018 4.6.5",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 330,
+        "xmin": 168,
+        "ymax": 706,
+        "xmax": 275
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1974038 - ASY, PRIVACY SHADE, LOUNGE SIDE LH (Rev C)\n\n**Verdict:** REVISE (13 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1974038 (Rev C) identified 13 findings (4 P0, 5 P1, 3 P2, and 1 P3) that prevent immediate fabrication and assembly release. Critical P0 blockers include the complete omission of a BOM/Parts List and view balloons for a declared multimaterial assembly, a missing thickness/second orthographic view, missing diameter and through/depth callouts for all 29 holes, and missing Y/X locating dimensions for the top-edge and interior/right grid holes. Major P1 compliance and design-intent gaps include invalid plus/minus coordinate tolerancing of hole locations without datums or Position FCFs, missing '-2018' and full millimeter unit phrasing in the title block, no general angular/profile tolerance block, and no surface finish, deburr, coating, or restraint notes, alongside P2/P3 drafting and cost-optimization improvements.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Title Block & Drawing Field, Sheet 1:** Although titled 'ASY, PRIVACY SHADE, LOUNGE SIDE LH' with 'MATERIAL: MULTIMATERIAL', the drawing contains no Bill of Materials (BOM) / Parts List, no item balloons, no subcomponent part numbers, and no fastener or joining specifications. -> Blocks procurement, kitting, assembly, and incoming inspection because subcomponents, materials, quantities, and assembly hardware/methods are completely undefined. -> Add a complete BOM / Parts List table (Item, Qty, Part Number, Description, Material/Hardware spec) and place corresponding item balloons with quantities on the assembly views, along with assembly/joining notes.\n- **Front View, Sheet 1:** Only a single 2D orthographic view is provided, with no side view, top view, section view, or note specifying overall thickness or Z-axis depth of the assembly and its features. (ASME-Y14.5-2018 4.1(b)) -> Part cannot be fabricated or inspected because third-axis geometry is missing and scaling from the drawing is prohibited. -> Add at least one projected orthographic or section view (or an explicit thickness note if uniform sheet/panel) defining all Z-axis dimensions and tolerances.\n- **Front View (All 29 Circular Holes), Sheet 1:** None of the 29 circular holes (5 along the slanted top edge and 24 in the 3x8 array) have diameter ('Ø') dimensions, feature counts ('nX'), or depth/'THRU' specifications. (ASME-Y14.5-2018 4.1(b)) -> Manufacturing cannot select tooling, punch/drill sizes, or hardware clearances, making the drawing un-manufacturable as released. -> Specify each hole group's diameter preceded by 'Ø', quantity prefix (e.g., '24X Ø...'), tolerance, and 'THRU' or depth callout.\n- **Front View (Top-Edge Holes & 3x8 Hole Grid), Sheet 1:** The 5 top-edge holes have X-dimensions (14.6, 276.7, 532.2, 792.4, 1058.6) but zero Y-locating dimensions; in the 3x8 grid, the upper 7 holes of the middle and right columns lack X-dimensions, the bottom-middle and bottom-right holes lack Y-dimensions, and the upper 7 left-column holes lack explicit X-alignment/tie dimensions. (ASME-Y14.5-2018 4.1(b)) -> Shop floor must assume vertical offsets for the top-edge holes and column/row alignment for the 24-hole array, causing hole misplacement and assembly interference. -> Add explicit Y-locating (or edge-offset) dimensions for the 5 top holes and formally define the 3x8 hole grid using basic X/Y coordinates or a hole table tied to datums.\n\n### P1 (Major)\n- **Front View (All Hole-Locating Dimensions), Sheet 1:** All hole-locating dimensions (14.6 ±0.5, 276.7 ±0.5, 532.2 ±0.5, 792.4 ±0.5, 1058.6 ±0.5, 12.3 ±0.5, 85 ±0.5 through 595 ±0.5, 532.1 ±0.5, 1058.3 ±0.5) use directly applied ±0.5 coordinate tolerances, and the drawing defines zero Datum Feature Symbols and zero Feature Control Frames. (ASME-Y14.5-2018 I-2) -> Directly applied ± tolerances locating regular features of size have no defined meaning under ASME Y14.5-2018 and leave inspection origin and datum orientation ambiguous. -> Establish a functional Datum Reference Frame (e.g., Datums A, B, C), convert hole-locating dimensions to Basic dimensions, and apply Positional tolerances ('⌖') to all hole features.\n- **Title Block (TOLERANCE STANDARD Cell), Sheet 1:** The title block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation. (ASME-Y14.5-2018 1.3) -> Creates ambiguity over which revision's rules apply (e.g., 1994, 2009, or 2018) and fails mandatory standard invocation requirements. -> Update the title block cell or general notes to explicitly state 'ASME Y14.5-2018'.\n- **Title Block (Units Cell), Sheet 1:** The title block uses the abbreviated note 'ALL DIMENSIONS IN MM' instead of the mandatory phrasing 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Non-compliant linear unit identification under ASME Y14.5-2018 Section 4.2.3. -> Revise the unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Title Block & Panel Outline, Sheet 1:** The drawing omits a general tolerance block/note for angular and unspecified features, leaving the implied 90-degree corners at the bottom edges and the slanted top edge orientation/straightness untoleranced. (ASME-Y14.5-2018 4.1(a)) -> Violates the mandate that every feature have a defined tolerance and leaves panel squareness and top-edge straightness open to shop dispute. -> Add a general angular tolerance note (or convert the outline to Basic dimensions controlled by a general Profile of a Surface tolerance).\n- **General Notes Area (Upper Right, Zone B19-C23), Sheet 1:** [High Cost Impact] No general engineering notes are present to define surface finish, edge-break/deburring, protective/cosmetic coating, or free-state vs. restrained inspection conditions for this 0.56 kg multimaterial shade assembly. (ASME-Y14.5-2018 4.1(e)) -> Inconsistent edge quality, cosmetic finish rejections, and ambiguous inspection of a lightweight potentially non-rigid panel can drive rework, scrap, and unnecessary inspection fixture costs. -> Add complete general notes covering surface texture, edge break/deburring, finish/coating requirements (and whether limits apply before/after coating), and restraint instructions if non-rigid.\n\n### P2 (Minor / Clarity)\n- **Title Block & Revision Notes, Sheet 1:** Multiple title block and revision metadata gaps exist: 'DECLARED WEIGHT: [*]' has an unresolved placeholder, 'SHEET: 1' omits total sheet count, approval fields show 'SEE CA', 'DATE: 9/24/2024' predates Revisions A/B/C, and 'REVISION B' notes ('B-1 : MATERIAL CHANGE', 'B-2 : VARIANT CALL-OUT') lack corresponding flag symbols on the drawing. -> Reduces configuration control traceability and leaves engineers and suppliers unsure whether Rev B/C updates were fully reflected on the sheet. -> Populate declared weight, format sheet numbering as '1 OF 1', resolve or link 'SEE CA' approvals, and place B-1/B-2 flag triangles on the affected drawing regions or clean up obsolete note references.\n- **Front View (Hole Grid & Bottom-Left Corner), Sheet 1:** Center marks are shown inconsistently across the 3x8 hole grid (only the 8 left-column holes and bottom-middle/bottom-right holes have crosshairs, while the 14 upper middle/right holes lack center marks), and dimensions 12.3 ±0.5 and 14.6 ±0.5 are crowded closely against the bottom-left corner geometry. (ASME-Y14.5-2018 4.1(g)) -> Visually implies the 14 unmarked holes may differ from the marked holes and degrades readability at the bottom-left corner. -> Apply consistent center marks to all holes of the same type and relocate 12.3 ±0.5 and 14.6 ±0.5 outside the crowded corner area with clear spacing.\n- **Front View (Left & Right Vertical Dimensions), Sheet 1:** All vertical dimensions (784.9 ±0.5, 595 ±0.5 down to 85 ±0.5, 12.3 ±0.5, and 673.3 ±0.5) are rotated 90 degrees vertically rather than oriented horizontally to read from the bottom of the drawing. (ASME-Y14.5-2018 4.4.5) -> Reduces shop-floor readability and deviates from recommended ASME Y14.5 unidirectional dimension text orientation. -> Reorient all dimension numerals horizontally so the entire drawing reads unidirectionally from the bottom edge.\n\n### P3 (Suggestion)\n- **Front View (Left Baseline Stack 85 to 595), Sheet 1:** [High Cost Impact] The 7 evenly spaced vertical baseline dimensions (85, 170, 255, 340, 425, 510, 595 at ±0.5 mm) create unnecessary line clutter and apply tight uniform ±0.5 mm tolerances across a >1071 mm multimaterial assembly without datum or restraint definitions. (ASME-Y14.5-2018 4.6.5) -> Increases drafting clutter and can drive higher tooling/inspection costs if non-critical pitch dimensions are held to tight ±0.5 mm tolerances over large flexible spans. -> Consolidate the uniform 85 mm spacing using a Basic repetitive pitch callout ('7X 85 (= 595)') with a functional Position tolerance (and MMC bonus where clearance holes allow) to simplify the view and lower manufacturing/inspection cost.",
+  "analyzedAt": "2026-12-16T06:46:12.860Z",
+  "rulebookVersion": "ASME Y14.5-2018 (Assembly)",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": true,
+  "isWelded": false,
+  "weldingStandard": null
+}

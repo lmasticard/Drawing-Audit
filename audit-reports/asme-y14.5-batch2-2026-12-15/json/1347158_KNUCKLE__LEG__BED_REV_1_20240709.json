@@ -1,0 +1,428 @@
+{
+  "drawingName": "1347158 - KNUCKLE, LEG, BED (Rev 1)",
+  "executive_summary": "Drawing 1347158 (KNUCKLE, LEG, BED, Rev 1) is NOT ready for manufacturing release and contains 22 actionable findings (6 P0 critical blockers, 7 P1 major compliance/functional risks, 7 P2 minor/DFM issues, and 2 P3 suggestions). Critical blockers prevent fabrication and inspection due to geometrically contradictory left-end projections across the Top, Front, and Bottom views, missing step/cutout dimensions, omitted locating dimensions for all four holes, and a 7.2 mm depth collision where the bottom M6x1.0 (12 mm deep) tapped hole breaks into the top Ø10 (23 mm deep) blind bore inside a 27.8 mm block. Major compliance and cost risks include an incomplete ASME Y14.5 citation missing '-2018', unpopulated Title Block placeholders, absence of datums and GD&T controls alongside conflicting ±2° angular and ±0.25 mm linear tolerances, missing thread classes and powdercoat before/after applicability notes, contradictory 'BRUSHED NO.3' and 'SEMI GLOSS / MATTE BLACK' finish callouts, and avoidable cost drivers such as a 4.375xD M8x1.25 tap depth, ±0.05 mm tolerance on an M8 clearance hole, and sharp internal CNC pocket corners.",
+  "generalAssessment": "Drawing 1347158 (KNUCKLE, LEG, BED, Rev 1) is NOT ready for manufacturing release and contains 22 actionable findings (6 P0 critical blockers, 7 P1 major compliance/functional risks, 7 P2 minor/DFM issues, and 2 P3 suggestions). Critical blockers prevent fabrication and inspection due to geometrically contradictory left-end projections across the Top, Front, and Bottom views, missing step/cutout dimensions, omitted locating dimensions for all four holes, and a 7.2 mm depth collision where the bottom M6x1.0 (12 mm deep) tapped hole breaks into the top Ø10 (23 mm deep) blind bore inside a 27.8 mm block. Major compliance and cost risks include an incomplete ASME Y14.5 citation missing '-2018', unpopulated Title Block placeholders, absence of datums and GD&T controls alongside conflicting ±2° angular and ±0.25 mm linear tolerances, missing thread classes and powdercoat before/after applicability notes, contradictory 'BRUSHED NO.3' and 'SEMI GLOSS / MATTE BLACK' finish callouts, and avoidable cost drivers such as a 4.375xD M8x1.25 tap depth, ±0.05 mm tolerance on an M8 clearance hole, and sharp internal CNC pocket corners.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zone B7), Front View (Zone D7), & Bottom View (Zone E7)",
+      "description": "The Top View, Front View, and Bottom View show geometrically contradictory outlines at the left-end stepped region. In the Top View, the outer silhouette spans the full 26 mm width all the way to the leftmost edge (111.36 mm), and the Front View shows no upper overhang above the bottom flange; however, the Bottom View shows approximately two-thirds of the width notched out/cut back to the shoulder line at the leftmost end.",
+      "impact": "The orthographic views cannot represent a single consistent 3D solid, making the left-end mating geometry impossible to interpret, program, or inspect without engineering revision.",
+      "recommendedFix": "Correct the orthographic projection across the Top, Front, Left, and Bottom views (under third-angle projection) so all views agree on whether the left-end tongue is full width or notched, and add hidden lines or a partial section view for clarity.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 240,
+        "xmin": 565,
+        "ymax": 640,
+        "xmax": 605
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone D6), Front View (Zone D7), & Bottom View (Zone E7)",
+      "description": "Critical feature dimensions for the left-end stepped geometry are completely omitted. Neither the Front View nor the Left View dimensions the vertical thickness/height of the lower flange or the raised step/rib, and the Bottom View omits both the length and width dimensions of its stepped cutout.",
+      "impact": "Fabrication of the stepped knuckle end is impossible without scaling the drawing or guessing dimensions, which is strictly prohibited and will result in non-functional mating parts.",
+      "recommendedFix": "Add explicit, toleranced (or Basic with Profile) dimensions defining the flange height, step/rib height, and the exact length and width of the left-end cutout in the Front, Left, and Bottom views.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 468,
+        "ymax": 472,
+        "xmax": 605
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zones B8-B9)",
+      "description": "Both the blind Ø10 ±0.05 (depth 23 mm) hole and the Ø8.1 ±0.05 THRU hole in the Top View have zero X or Y locating dimensions from any edge, feature, or datum, nor any center-to-center spacing dimension.",
+      "impact": "Shop-floor machinists and CMM inspectors cannot locate either precision hole without scaling the CAD print or requesting missing data, blocking manufacturing.",
+      "recommendedFix": "Establish a Datum Reference Frame and add Basic X and Y locating dimensions (with Position Feature Control Frames) from the functional datum faces to both the Ø10 ±0.05 and Ø8.1 ±0.05 holes.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 240,
+        "xmin": 665,
+        "ymax": 310,
+        "xmax": 742
+      }
+    },
+    {
+      "id": "finding-p1-p0-4",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View (Zone E9)",
+      "description": "The Ø5 TAP M6X1.0 (depth 12 mm) hole in the Bottom View has zero X or Y locating dimensions and no explicit coaxiality or positional relationship tying it to the top-face Ø10 hole or part edges.",
+      "impact": "The tapped hole cannot be machined or inspected, preventing assembly with the mating component.",
+      "recommendedFix": "Add Basic X and Y locating dimensions and a Position Feature Control Frame (with Projected Tolerance Zone if applicable per 10.4.1) relative to the part Datum Reference Frame.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 570,
+        "xmin": 715,
+        "ymax": 638,
+        "xmax": 742
+      }
+    },
+    {
+      "id": "finding-p1-p0-5",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone D6)",
+      "description": "The Ø6.8 TAP M8X1.25 (depth 35 mm) hole in the Left View has zero horizontal or vertical locating dimensions on the end face, and it is unclear from the Left View alone whether it enters at the 111.36 mm tip or the 95.86 mm vertical shoulder face.",
+      "impact": "The axial M8x1.25 hole cannot be drilled, tapped, or inspected without guessing its coordinates and starting surface.",
+      "recommendedFix": "Add explicit Basic Y and Z locating dimensions and a Position Feature Control Frame for the M8x1.25 hole, and clarify the starting face in the Front View or a longitudinal Section View.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 468,
+        "ymax": 470,
+        "xmax": 516
+      }
+    },
+    {
+      "id": "finding-p1-p0-6",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Bottom View (Zones E9-E11) vs. Top View (Zone B9) & Front View (Zone D10)",
+      "description": "The Ø5 TAP M6X1.0 ↧ 12MM hole on the bottom face appears directly aligned/coaxial beneath the Ø10 ±0.05 ↧ 23MM blind hole on the top face within a 27.8 mm total block height. Combined depths equal 35 mm (23 mm + 12 mm), exceeding the 27.8 mm part thickness by 7.2 mm.",
+      "impact": "Drilling and tapping 12 mm deep from the bottom beneath a 23 mm deep bore leaves only 4.8 mm of material, causing the tap drill and M6 tap to break into the Ø10 ±0.05 precision bore, stripping away 7.2 mm of thread engagement, creating internal burrs, and risking tap breakage and part scrap.",
+      "recommendedFix": "Verify design intent: either reduce the Ø10 blind hole depth and/or M6x1.0 thread depth so sufficient solid wall remains (minimum 1.5D–2.0D thread engagement plus drill-point clearance), convert to a single-sided through/counterbored feature, or offset the hole axes.",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 580,
+        "xmin": 715,
+        "ymax": 625,
+        "xmax": 855
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zones G5-G6)",
+      "description": "The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation.",
+      "impact": "Omitting the revision year creates ambiguity over which edition's rules apply (e.g., whether deprecated Concentricity/Symmetry or legacy RFS/envelope interpretations apply, and under 1.5 an incomplete standard reference risks defaulting to ASME PDS-1.1-2013).",
+      "recommendedFix": "Update the Title Block standard citation to 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 403,
+        "ymax": 832,
+        "xmax": 578
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zones G7-H8)",
+      "description": "The Title Block contains unpopulated CAD template tags: 'MATERIAL: [Core Material.Title]' and 'DECLARED WEIGHT: [*]'.",
+      "impact": "Unresolved property placeholders in a released Revision 1 title block conflict with General Note 2 ('AL 6061-T6'), undermine document control, and fail to provide verified part weight.",
+      "recommendedFix": "Populate the Title Block MATERIAL field with 'AL 6061-T6' (or 'SEE NOTE 2') and enter the verified DECLARED WEIGHT before release.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 869,
+        "xmin": 578,
+        "ymax": 938,
+        "xmax": 691
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zones G11-G12)",
+      "description": "The Title Block linear unit note reads 'ALL DIMENSIONS IN MM', omitting the mandatory 'UNLESS OTHERWISE SPECIFIED' phrase.",
+      "impact": "Non-compliance with ASME Y14.5-2018 Section 4.2.3 mandatory single-unit drawing notation.",
+      "recommendedFix": "Change the Title Block unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 858,
+        "ymax": 832,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 4 (Zones B1-C3)",
+      "description": "The drawing defines zero Datum Features and zero GD&T Feature Control Frames, relying instead on 'ALL POINT TO POINT DIMENSIONS ±0.25MM' and 'ALL ANGLES ±2°' despite mating requirements (Note 5: 'MATES WITH 2347168 KNUCKLE, LEG, BED') and ±0.05 mm precision bores. Directly applied ± tolerances have no defined meaning for locating features of size, fail to control orientation/flatness between mating planes, and ±2° on implied 90° corners permits up to ±3.89 mm deviation over the 111.36 mm length, contradicting ±0.25 mm.",
+      "impact": "Severe inspection ambiguity, uncontrolled mating-surface squareness/flatness, and high risk of assembly interference with mating part 2347168.",
+      "recommendedFix": "Define functional datums A, B, and C on mating surfaces, apply flatness/perpendicularity/profile controls to planar surfaces, and locate all holes with Basic dimensions and Position Feature Control Frames.",
+      "asmeCitation": "ASME-Y14.5-2018 I-2",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 236,
+        "xmin": 34,
+        "ymax": 333,
+        "xmax": 210
+      }
+    },
+    {
+      "id": "finding-p1-p1-11",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone D5) & Bottom View (Zones E10-E11)",
+      "description": "Both tapped hole callouts ('Ø 6.8 / TAP M8X1.25 ↧ 35MM' and 'Ø 5 / TAP M6X1.0 ↧ 12MM') omit the mandatory thread tolerance class (e.g., 6H), use the manufacturing process verb 'TAP', leave drill depth vs. minimum full-thread depth ambiguous, and inherit Note 4's ±0.15 mm general hole tolerance on the tap drill diameters—allowing Ø6.65–6.95 mm (exceeding M8x1.25-6H max minor diameter 6.912 mm) and Ø4.85–5.15 mm (below M6x1.0-6H min minor diameter 4.917 mm).",
+      "impact": "Undefined thread go/no-go gage criteria, risk of stripped/weak M8 threads at maximum hole size, and risk of M6 tap breakage at minimum hole size.",
+      "recommendedFix": "Remove 'TAP' and the separate tap-drill size callout, and specify standard internal thread designations with tolerance class, explicit full-thread depth, and tap-drill depth if blind (e.g., 'M8x1.25-6H ↧16 MIN FULL THREAD (DRILL ↧20 MAX)' and 'M6x1.0-6H ↧12 MIN FULL THREAD').",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 368,
+        "ymax": 456,
+        "xmax": 515
+      }
+    },
+    {
+      "id": "finding-p1-p1-12",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 3 (Zones B1-B3)",
+      "description": "Note 3 specifies 'POWDERCOAT', which typically builds 0.05–0.13 mm per surface (0.10–0.26 mm across widths and thicknesses), but the drawing omits whether dimensional limits apply BEFORE or AFTER coating and omits coating thickness limits.",
+      "impact": "Unmasked external mating dimensions (26, 27.8, 6.5, 95.86, 111.36) can exceed tolerance limits or fail to mate with part 2347168 after powdercoating, causing assembly rejection or rework.",
+      "recommendedFix": "Add 'UNLESS OTHERWISE SPECIFIED, DIMENSIONAL LIMITS APPLY AFTER POWDERCOAT' (or BEFORE, if mating dimensions apply pre-coat) and specify target powdercoat thickness (e.g., 50–100 µm) plus masking on tight mating faces if needed.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4.1",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 171,
+        "xmin": 34,
+        "ymax": 220,
+        "xmax": 270
+      }
+    },
+    {
+      "id": "finding-p1-p1-13",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Notes 2 & 3 (Zones A1-B3)",
+      "description": "Note 2 specifies 'FINISH: BRUSHED NO.3' (an ASTM A480 stainless steel sheet polish not standard for CNC-machined 6061-T6 aluminum), while Note 3 specifies opaque 'POWDERCOAT' with two contradictory gloss levels: 'COLOR: SEMI GLOSS / MATTE BLACK', and omits surface pretreatment (e.g., chromate conversion).",
+      "impact": "Performing a mechanical brushed #3 finish prior to abrasive blasting/powdercoating adds wasted manual finishing cost, while conflicting 'SEMI GLOSS / MATTE' wording makes cosmetic inspection ambiguous.",
+      "recommendedFix": "Remove 'BRUSHED NO.3' if the entire part is powdercoated (specify standard machined surface roughness, e.g., Ra 3.2 µm, plus pretreatment per MIL-DTL-5541 / media blast), and choose a single unambiguous gloss specification with a target gloss-unit range.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 126,
+        "xmin": 34,
+        "ymax": 220,
+        "xmax": 270
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View (Zone D5)",
+      "description": "The M8x1.25 tapped hole specifies a 35 mm depth, which equals 4.375 times the nominal thread diameter (4.375xD) in Al 6061-T6.",
+      "impact": "Deep small-diameter tapping beyond 2xD requires specialty long-reach drills and extension taps, dramatically increasing chip-packing, tap breakage, cycle time, and scrap cost with negligible mechanical strength gain.",
+      "recommendedFix": "Reduce the M8x1.25 full-thread depth to 12–16 mm (1.5xD–2.0xD), or specify a counterbored clearance/relief section if deep reach is required.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 368,
+        "ymax": 456,
+        "xmax": 515
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zones B8-C11)",
+      "description": "The Ø8.1 THRU hole (a close-fit M8 fastener clearance hole) carries a tight ±0.05 mm tolerance alongside the Ø10 ±0.05 (23 mm deep) blind bore, and Note 3 requires masking all four holes across three different part faces from powdercoat.",
+      "impact": "Holding ±0.05 mm on a clearance hole forces secondary boring/reaming operations instead of standard drilling, and multi-face manual masking plugs increase finishing labor cost.",
+      "recommendedFix": "Relax the Ø8.1 THRU clearance hole tolerance to standard drill tolerance (±0.15 mm or Ø8.4 +0.2/-0.1 per ISO 273) unless used as a precision locating pin hole, and confirm masking is strictly required on clearance bores.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 163,
+        "xmin": 668,
+        "ymax": 318,
+        "xmax": 952
+      }
+    },
+    {
+      "id": "finding-p1-p2-16",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (Zone D7) & General Notes, Note 4 (Zones C1-C3)",
+      "description": "Internal corners of the left-end stepped pocket/shoulder are depicted as sharp 90° corners with no CNC endmill fillet radius specified, while Note 4 specifies an unusually loose general tolerance of 'ALL RADII ± 2MM'.",
+      "impact": "Sharp internal CNC pocket corners cannot be milled directly without sinker EDM or broaching (major cost driver), and a ±2 mm general radius tolerance allows radii to collapse to zero or exceed functional clearance.",
+      "recommendedFix": "Specify explicit generous internal corner fillet radii (e.g., R1.5 or R2.0 MAX to accommodate standard endmills) and tighten Note 4's general radius tolerance to ±0.25 mm (or ±0.5 mm).",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 566,
+        "ymax": 472,
+        "xmax": 605
+      }
+    },
+    {
+      "id": "finding-p1-p2-17",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zones B6-C7) & Front View (Zone D10)",
+      "description": "Vertical dimension values ('26', '6.5', and '27.8') are rotated 90° counterclockwise (aligned text reading from the right) rather than oriented horizontally for unidirectional reading from the bottom of the sheet.",
+      "impact": "Inconsistent text orientation reduces drawing readability on the shop floor and deviates from ASME Y14.5-2018 unidirectional drafting conventions.",
+      "recommendedFix": "Reorient '26', '6.5', and '27.8' horizontally so all dimension numerals read from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 240,
+        "xmin": 480,
+        "ymax": 310,
+        "xmax": 540
+      }
+    },
+    {
+      "id": "finding-p1-p2-18",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Top View (Zone B10), Left View (Zone D5), & Bottom View (Zones E10-E11)",
+      "description": "Multiple hole callouts insert a space between the diameter symbol 'Ø' and numeral ('Ø 8.1', 'Ø 6.8', 'Ø 5') and between the depth symbol '↧' and numeral ('↧ 23MM', '↧ 35MM', '↧ 12MM'), while appending redundant uppercase 'MM' suffixes.",
+      "impact": "Violates ASME Y14.5-2018 prefix symbol spacing rules (4.5.1, 6.3.4, 6.3.7, 6.3.15) and clutters callouts.",
+      "recommendedFix": "Remove spaces after 'Ø' and '↧' (e.g., 'Ø8.1', '↧23') and omit redundant 'MM' unit suffixes since the drawing is millimeter-only.",
+      "asmeCitation": "ASME-Y14.5-2018 6.3.4",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 580,
+        "xmin": 775,
+        "ymax": 625,
+        "xmax": 855
+      }
+    },
+    {
+      "id": "finding-p1-p2-19",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Front View (Zones D7-D10)",
+      "description": "Neither hidden lines nor a cross-sectional view is provided in the Front View to show the internal depths and potential intersection of the Ø10 blind hole, Ø8.1 thru hole, M6x1.0 tapped hole, and M8x1.25 tapped hole.",
+      "impact": "Internal wall thicknesses and the 7.2 mm hole-depth collision between the top Ø10 bore and bottom M6x1.0 hole are hidden from visual verification during review and machining.",
+      "recommendedFix": "Add a full longitudinal Section View (e.g., Section A-A through the centerline) showing true internal profiles and depths per ASME Y14.5-2018 4.1(h).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(h)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 400,
+        "xmin": 566,
+        "ymax": 472,
+        "xmax": 810
+      }
+    },
+    {
+      "id": "finding-p1-p2-20",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Zones G5-H6)",
+      "description": "The Title Block fields for 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' are completely blank on a Revision 1 'INITIAL RELEASE' drawing.",
+      "impact": "Lack of documented engineering, manufacturing, and quality sign-offs bypasses formal release governance.",
+      "recommendedFix": "Complete all required drafter, checker, manufacturing, and quality approval names/dates prior to formal release.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 851,
+        "xmin": 403,
+        "ymax": 938,
+        "xmax": 578
+      }
+    },
+    {
+      "id": "finding-p1-p3-21",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 1 (Zones A1-A3)",
+      "description": "Note 1 mandates 'MANUFACTURING PROCESS: CNC MACHINING' even though no functional metallurgical or surface-lay requirement requires restricting the fabrication method.",
+      "impact": "Unnecessarily restricts suppliers from using cost-effective near-net-shape processes (such as extruded profile stock plus finish machining).",
+      "recommendedFix": "Remove Note 1 and let part geometry, tolerances, and surface finish define acceptance criteria.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 84,
+        "xmin": 34,
+        "ymax": 114,
+        "xmax": 200
+      }
+    },
+    {
+      "id": "finding-p1-p3-22",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes, Note 4 (Zones B1-C3)",
+      "description": "No edge-break / deburr requirement is specified for external sharp edges, and Note 4 uses non-standard uppercase 'MM' suffixes ('±0.15MM', '±0.25MM', '± 2MM') alongside inconsistent spacing around '±'.",
+      "impact": "Undefined edge conditions can leave sharp burrs or degrade powdercoat edge coverage, while non-standard 'MM' formatting reduces drafting polish.",
+      "recommendedFix": "Add a standard edge-break note (e.g., 'BREAK ALL SHARP EDGES 0.2–0.5') and standardize unit symbols to lowercase 'mm' or omit them per the drawing unit note.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 236,
+        "xmin": 34,
+        "ymax": 333,
+        "xmax": 210
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1347158 - KNUCKLE, LEG, BED (Rev 1)\n\n**Verdict:** REVISE (22 findings)\n\n**Executive Assessment:** Drawing 1347158 (KNUCKLE, LEG, BED, Rev 1) is NOT ready for manufacturing release and contains 22 actionable findings (6 P0 critical blockers, 7 P1 major compliance/functional risks, 7 P2 minor/DFM issues, and 2 P3 suggestions). Critical blockers prevent fabrication and inspection due to geometrically contradictory left-end projections across the Top, Front, and Bottom views, missing step/cutout dimensions, omitted locating dimensions for all four holes, and a 7.2 mm depth collision where the bottom M6x1.0 (12 mm deep) tapped hole breaks into the top Ø10 (23 mm deep) blind bore inside a 27.8 mm block. Major compliance and cost risks include an incomplete ASME Y14.5 citation missing '-2018', unpopulated Title Block placeholders, absence of datums and GD&T controls alongside conflicting ±2° angular and ±0.25 mm linear tolerances, missing thread classes and powdercoat before/after applicability notes, contradictory 'BRUSHED NO.3' and 'SEMI GLOSS / MATTE BLACK' finish callouts, and avoidable cost drivers such as a 4.375xD M8x1.25 tap depth, ±0.05 mm tolerance on an M8 clearance hole, and sharp internal CNC pocket corners.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Top View (Zone B7), Front View (Zone D7), & Bottom View (Zone E7):** The Top View, Front View, and Bottom View show geometrically contradictory outlines at the left-end stepped region. In the Top View, the outer silhouette spans the full 26 mm width all the way to the leftmost edge (111.36 mm), and the Front View shows no upper overhang above the bottom flange; however, the Bottom View shows approximately two-thirds of the width notched out/cut back to the shoulder line at the leftmost end. (ASME-Y14.5-2018 4.1(d)) -> The orthographic views cannot represent a single consistent 3D solid, making the left-end mating geometry impossible to interpret, program, or inspect without engineering revision. -> Correct the orthographic projection across the Top, Front, Left, and Bottom views (under third-angle projection) so all views agree on whether the left-end tongue is full width or notched, and add hidden lines or a partial section view for clarity.\n- **Sheet 1, Left View (Zone D6), Front View (Zone D7), & Bottom View (Zone E7):** Critical feature dimensions for the left-end stepped geometry are completely omitted. Neither the Front View nor the Left View dimensions the vertical thickness/height of the lower flange or the raised step/rib, and the Bottom View omits both the length and width dimensions of its stepped cutout. (ASME-Y14.5-2018 4.1(b)) -> Fabrication of the stepped knuckle end is impossible without scaling the drawing or guessing dimensions, which is strictly prohibited and will result in non-functional mating parts. -> Add explicit, toleranced (or Basic with Profile) dimensions defining the flange height, step/rib height, and the exact length and width of the left-end cutout in the Front, Left, and Bottom views.\n- **Sheet 1, Top View (Zones B8-B9):** Both the blind Ø10 ±0.05 (depth 23 mm) hole and the Ø8.1 ±0.05 THRU hole in the Top View have zero X or Y locating dimensions from any edge, feature, or datum, nor any center-to-center spacing dimension. (ASME-Y14.5-2018 4.1(b)) -> Shop-floor machinists and CMM inspectors cannot locate either precision hole without scaling the CAD print or requesting missing data, blocking manufacturing. -> Establish a Datum Reference Frame and add Basic X and Y locating dimensions (with Position Feature Control Frames) from the functional datum faces to both the Ø10 ±0.05 and Ø8.1 ±0.05 holes.\n- **Sheet 1, Bottom View (Zone E9):** The Ø5 TAP M6X1.0 (depth 12 mm) hole in the Bottom View has zero X or Y locating dimensions and no explicit coaxiality or positional relationship tying it to the top-face Ø10 hole or part edges. (ASME-Y14.5-2018 4.1(b)) -> The tapped hole cannot be machined or inspected, preventing assembly with the mating component. -> Add Basic X and Y locating dimensions and a Position Feature Control Frame (with Projected Tolerance Zone if applicable per 10.4.1) relative to the part Datum Reference Frame.\n- **Sheet 1, Left View (Zone D6):** The Ø6.8 TAP M8X1.25 (depth 35 mm) hole in the Left View has zero horizontal or vertical locating dimensions on the end face, and it is unclear from the Left View alone whether it enters at the 111.36 mm tip or the 95.86 mm vertical shoulder face. (ASME-Y14.5-2018 4.1(b)) -> The axial M8x1.25 hole cannot be drilled, tapped, or inspected without guessing its coordinates and starting surface. -> Add explicit Basic Y and Z locating dimensions and a Position Feature Control Frame for the M8x1.25 hole, and clarify the starting face in the Front View or a longitudinal Section View.\n- **Sheet 1, Bottom View (Zones E9-E11) vs. Top View (Zone B9) & Front View (Zone D10):** [High Cost Impact] The Ø5 TAP M6X1.0 ↧ 12MM hole on the bottom face appears directly aligned/coaxial beneath the Ø10 ±0.05 ↧ 23MM blind hole on the top face within a 27.8 mm total block height. Combined depths equal 35 mm (23 mm + 12 mm), exceeding the 27.8 mm part thickness by 7.2 mm. -> Drilling and tapping 12 mm deep from the bottom beneath a 23 mm deep bore leaves only 4.8 mm of material, causing the tap drill and M6 tap to break into the Ø10 ±0.05 precision bore, stripping away 7.2 mm of thread engagement, creating internal burrs, and risking tap breakage and part scrap. -> Verify design intent: either reduce the Ø10 blind hole depth and/or M6x1.0 thread depth so sufficient solid wall remains (minimum 1.5D–2.0D thread engagement plus drill-point clearance), convert to a single-sided through/counterbored feature, or offset the hole axes.\n\n### P1 (Major)\n- **Sheet 1, Title Block (Zones G5-G6):** The Title Block states 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory '-2018' revision designation. (ASME-Y14.5-2018 1.3) -> Omitting the revision year creates ambiguity over which edition's rules apply (e.g., whether deprecated Concentricity/Symmetry or legacy RFS/envelope interpretations apply, and under 1.5 an incomplete standard reference risks defaulting to ASME PDS-1.1-2013). -> Update the Title Block standard citation to 'ASME Y14.5-2018'.\n- **Sheet 1, Title Block (Zones G7-H8):** The Title Block contains unpopulated CAD template tags: 'MATERIAL: [Core Material.Title]' and 'DECLARED WEIGHT: [*]'. (ASME-Y14.5-2018 4.1(d)) -> Unresolved property placeholders in a released Revision 1 title block conflict with General Note 2 ('AL 6061-T6'), undermine document control, and fail to provide verified part weight. -> Populate the Title Block MATERIAL field with 'AL 6061-T6' (or 'SEE NOTE 2') and enter the verified DECLARED WEIGHT before release.\n- **Sheet 1, Title Block (Zones G11-G12):** The Title Block linear unit note reads 'ALL DIMENSIONS IN MM', omitting the mandatory 'UNLESS OTHERWISE SPECIFIED' phrase. (ASME-Y14.5-2018 4.2.3) -> Non-compliance with ASME Y14.5-2018 Section 4.2.3 mandatory single-unit drawing notation. -> Change the Title Block unit note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Sheet 1, General Notes, Note 4 (Zones B1-C3):** The drawing defines zero Datum Features and zero GD&T Feature Control Frames, relying instead on 'ALL POINT TO POINT DIMENSIONS ±0.25MM' and 'ALL ANGLES ±2°' despite mating requirements (Note 5: 'MATES WITH 2347168 KNUCKLE, LEG, BED') and ±0.05 mm precision bores. Directly applied ± tolerances have no defined meaning for locating features of size, fail to control orientation/flatness between mating planes, and ±2° on implied 90° corners permits up to ±3.89 mm deviation over the 111.36 mm length, contradicting ±0.25 mm. (ASME-Y14.5-2018 I-2) -> Severe inspection ambiguity, uncontrolled mating-surface squareness/flatness, and high risk of assembly interference with mating part 2347168. -> Define functional datums A, B, and C on mating surfaces, apply flatness/perpendicularity/profile controls to planar surfaces, and locate all holes with Basic dimensions and Position Feature Control Frames.\n- **Sheet 1, Left View (Zone D5) & Bottom View (Zones E10-E11):** Both tapped hole callouts ('Ø 6.8 / TAP M8X1.25 ↧ 35MM' and 'Ø 5 / TAP M6X1.0 ↧ 12MM') omit the mandatory thread tolerance class (e.g., 6H), use the manufacturing process verb 'TAP', leave drill depth vs. minimum full-thread depth ambiguous, and inherit Note 4's ±0.15 mm general hole tolerance on the tap drill diameters—allowing Ø6.65–6.95 mm (exceeding M8x1.25-6H max minor diameter 6.912 mm) and Ø4.85–5.15 mm (below M6x1.0-6H min minor diameter 4.917 mm). (ASME-Y14.5-2018 4.1(d)) -> Undefined thread go/no-go gage criteria, risk of stripped/weak M8 threads at maximum hole size, and risk of M6 tap breakage at minimum hole size. -> Remove 'TAP' and the separate tap-drill size callout, and specify standard internal thread designations with tolerance class, explicit full-thread depth, and tap-drill depth if blind (e.g., 'M8x1.25-6H ↧16 MIN FULL THREAD (DRILL ↧20 MAX)' and 'M6x1.0-6H ↧12 MIN FULL THREAD').\n- **Sheet 1, General Notes, Note 3 (Zones B1-B3):** Note 3 specifies 'POWDERCOAT', which typically builds 0.05–0.13 mm per surface (0.10–0.26 mm across widths and thicknesses), but the drawing omits whether dimensional limits apply BEFORE or AFTER coating and omits coating thickness limits. (ASME-Y14.5-2018 5.4.1) -> Unmasked external mating dimensions (26, 27.8, 6.5, 95.86, 111.36) can exceed tolerance limits or fail to mate with part 2347168 after powdercoating, causing assembly rejection or rework. -> Add 'UNLESS OTHERWISE SPECIFIED, DIMENSIONAL LIMITS APPLY AFTER POWDERCOAT' (or BEFORE, if mating dimensions apply pre-coat) and specify target powdercoat thickness (e.g., 50–100 µm) plus masking on tight mating faces if needed.\n- **Sheet 1, General Notes, Notes 2 & 3 (Zones A1-B3):** [High Cost Impact] Note 2 specifies 'FINISH: BRUSHED NO.3' (an ASTM A480 stainless steel sheet polish not standard for CNC-machined 6061-T6 aluminum), while Note 3 specifies opaque 'POWDERCOAT' with two contradictory gloss levels: 'COLOR: SEMI GLOSS / MATTE BLACK', and omits surface pretreatment (e.g., chromate conversion). -> Performing a mechanical brushed #3 finish prior to abrasive blasting/powdercoating adds wasted manual finishing cost, while conflicting 'SEMI GLOSS / MATTE' wording makes cosmetic inspection ambiguous. -> Remove 'BRUSHED NO.3' if the entire part is powdercoated (specify standard machined surface roughness, e.g., Ra 3.2 µm, plus pretreatment per MIL-DTL-5541 / media blast), and choose a single unambiguous gloss specification with a target gloss-unit range.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Left View (Zone D5):** [High Cost Impact] The M8x1.25 tapped hole specifies a 35 mm depth, which equals 4.375 times the nominal thread diameter (4.375xD) in Al 6061-T6. -> Deep small-diameter tapping beyond 2xD requires specialty long-reach drills and extension taps, dramatically increasing chip-packing, tap breakage, cycle time, and scrap cost with negligible mechanical strength gain. -> Reduce the M8x1.25 full-thread depth to 12–16 mm (1.5xD–2.0xD), or specify a counterbored clearance/relief section if deep reach is required.\n- **Sheet 1, Top View (Zones B8-C11):** [High Cost Impact] The Ø8.1 THRU hole (a close-fit M8 fastener clearance hole) carries a tight ±0.05 mm tolerance alongside the Ø10 ±0.05 (23 mm deep) blind bore, and Note 3 requires masking all four holes across three different part faces from powdercoat. -> Holding ±0.05 mm on a clearance hole forces secondary boring/reaming operations instead of standard drilling, and multi-face manual masking plugs increase finishing labor cost. -> Relax the Ø8.1 THRU clearance hole tolerance to standard drill tolerance (±0.15 mm or Ø8.4 +0.2/-0.1 per ISO 273) unless used as a precision locating pin hole, and confirm masking is strictly required on clearance bores.\n- **Sheet 1, Front View (Zone D7) & General Notes, Note 4 (Zones C1-C3):** [High Cost Impact] Internal corners of the left-end stepped pocket/shoulder are depicted as sharp 90° corners with no CNC endmill fillet radius specified, while Note 4 specifies an unusually loose general tolerance of 'ALL RADII ± 2MM'. -> Sharp internal CNC pocket corners cannot be milled directly without sinker EDM or broaching (major cost driver), and a ±2 mm general radius tolerance allows radii to collapse to zero or exceed functional clearance. -> Specify explicit generous internal corner fillet radii (e.g., R1.5 or R2.0 MAX to accommodate standard endmills) and tighten Note 4's general radius tolerance to ±0.25 mm (or ±0.5 mm).\n- **Sheet 1, Top View (Zones B6-C7) & Front View (Zone D10):** Vertical dimension values ('26', '6.5', and '27.8') are rotated 90° counterclockwise (aligned text reading from the right) rather than oriented horizontally for unidirectional reading from the bottom of the sheet. (ASME-Y14.5-2018 4.4.5) -> Inconsistent text orientation reduces drawing readability on the shop floor and deviates from ASME Y14.5-2018 unidirectional drafting conventions. -> Reorient '26', '6.5', and '27.8' horizontally so all dimension numerals read from the bottom of the drawing.\n- **Sheet 1, Top View (Zone B10), Left View (Zone D5), & Bottom View (Zones E10-E11):** Multiple hole callouts insert a space between the diameter symbol 'Ø' and numeral ('Ø 8.1', 'Ø 6.8', 'Ø 5') and between the depth symbol '↧' and numeral ('↧ 23MM', '↧ 35MM', '↧ 12MM'), while appending redundant uppercase 'MM' suffixes. (ASME-Y14.5-2018 6.3.4) -> Violates ASME Y14.5-2018 prefix symbol spacing rules (4.5.1, 6.3.4, 6.3.7, 6.3.15) and clutters callouts. -> Remove spaces after 'Ø' and '↧' (e.g., 'Ø8.1', '↧23') and omit redundant 'MM' unit suffixes since the drawing is millimeter-only.\n- **Sheet 1, Front View (Zones D7-D10):** Neither hidden lines nor a cross-sectional view is provided in the Front View to show the internal depths and potential intersection of the Ø10 blind hole, Ø8.1 thru hole, M6x1.0 tapped hole, and M8x1.25 tapped hole. (ASME-Y14.5-2018 4.1(h)) -> Internal wall thicknesses and the 7.2 mm hole-depth collision between the top Ø10 bore and bottom M6x1.0 hole are hidden from visual verification during review and machining. -> Add a full longitudinal Section View (e.g., Section A-A through the centerline) showing true internal profiles and depths per ASME Y14.5-2018 4.1(h).\n- **Sheet 1, Title Block (Zones G5-H6):** The Title Block fields for 'DRAWN', 'CHECKED', 'MFG. APPROVAL', and 'QUALITY APPROVAL' are completely blank on a Revision 1 'INITIAL RELEASE' drawing. -> Lack of documented engineering, manufacturing, and quality sign-offs bypasses formal release governance. -> Complete all required drafter, checker, manufacturing, and quality approval names/dates prior to formal release.\n\n### P3 (Suggestion)\n- **Sheet 1, General Notes, Note 1 (Zones A1-A3):** Note 1 mandates 'MANUFACTURING PROCESS: CNC MACHINING' even though no functional metallurgical or surface-lay requirement requires restricting the fabrication method. (ASME-Y14.5-2018 4.1(e)) -> Unnecessarily restricts suppliers from using cost-effective near-net-shape processes (such as extruded profile stock plus finish machining). -> Remove Note 1 and let part geometry, tolerances, and surface finish define acceptance criteria.\n- **Sheet 1, General Notes, Note 4 (Zones B1-C3):** No edge-break / deburr requirement is specified for external sharp edges, and Note 4 uses non-standard uppercase 'MM' suffixes ('±0.15MM', '±0.25MM', '± 2MM') alongside inconsistent spacing around '±'. (ASME-Y14.5-2018 4.1(s)) -> Undefined edge conditions can leave sharp burrs or degrade powdercoat edge coverage, while non-standard 'MM' formatting reduces drafting polish. -> Add a standard edge-break note (e.g., 'BREAK ALL SHARP EDGES 0.2–0.5') and standardize unit symbols to lowercase 'mm' or omit them per the drawing unit note.",
+  "analyzedAt": "2026-12-16T04:46:08.870Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

@@ -1,0 +1,280 @@
+{
+  "drawingName": "1474560 - WINDOW 2.0, PC, LOUNGE FRONT LH #8 (REV B)",
+  "executive_summary": "This manufacturing design review of drawing 1474560 (Revision B) identified 14 findings (3 P0 critical blockers, 7 P1 major issues, 3 P2 minor clarity gaps, and 1 P3 suggestion), with 3 findings carrying significant manufacturing cost impact. Fabrication and inspection are currently blocked by three P0 defects: Note 11 references undefined datums A, B, and C, the sheet omits all part, frit-border, and label-locating dimensions in favor of mirroring RH drawing 4423688, and Section A-A specifies an impossible tangent R4 full pencil edge on 6 mm thick polycarbonate. Major P1 and P2 risks further include missing ASME Y14.5-2018 edition and unit notes, an untoleranced R4 callout, ambiguous hard-coating versus screen-printing masking/stackup for polyurethane bonding, a tight ±2% IR transmittance tolerance without defined spectral bandwidth, improper Section A-A dot leader terminations, glass-grinding terminology applied to polycarbonate, and an unresolved [*] weight placeholder.",
+  "generalAssessment": "This manufacturing design review of drawing 1474560 (Revision B) identified 14 findings (3 P0 critical blockers, 7 P1 major issues, 3 P2 minor clarity gaps, and 1 P3 suggestion), with 3 findings carrying significant manufacturing cost impact. Fabrication and inspection are currently blocked by three P0 defects: Note 11 references undefined datums A, B, and C, the sheet omits all part, frit-border, and label-locating dimensions in favor of mirroring RH drawing 4423688, and Section A-A specifies an impossible tangent R4 full pencil edge on 6 mm thick polycarbonate. Major P1 and P2 risks further include missing ASME Y14.5-2018 edition and unit notes, an untoleranced R4 callout, ambiguous hard-coating versus screen-printing masking/stackup for polyurethane bonding, a tight ±2% IR transmittance tolerance without defined spectral bandwidth, improper Section A-A dot leader terminations, glass-grinding terminology applied to polycarbonate, and an unresolved [*] weight placeholder.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 11 & Orthographic Views",
+      "description": "Note 11 invokes a general profile tolerance of 4 relative to datums A, B, and C (|profile|4|A|B|C|), but no Datum Feature Symbols (A, B, or C), datum targets, or labeled Datum Reference Frame coordinate axes are defined anywhere on the drawing views.",
+      "impact": "The sole geometric tolerance controlling the part contour cannot be constructed, simulated, or inspected on the shop floor, blocking fabrication sign-off and CMM or fixture qualification.",
+      "recommendedFix": "Define Datum Features A, B, and C (or Datum Targets A1-A3, B1-B2, C1) directly on the drawing views with supporting form, orientation, and location controls per ASME Y14.5-2018 7.9, or formally designate an ASME Y14.41 3D MBD dataset that contains the DRF.",
+      "asmeCitation": "ASME-Y14.5-2018 7.10",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 855,
+        "xmin": 530,
+        "ymax": 875,
+        "xmax": 725
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Inside View & Bottom-Left Symmetric Note",
+      "description": "Except for the 6 ±0.2 thickness and R4 edge callout in Section A-A, the drawing omits all defining dimensions including overall envelope size, Section A-A cut location, screen-printing perimeter width, and the Rev B part label box location, relying instead on a note referencing RH drawing 4423688.",
+      "impact": "Fabrication and first-article inspection cannot proceed from this drawing alone without sourcing a separate RH drawing, and text-oriented features like the part label cannot simply be mirrored symmetrically without risking upside-down or mislocated marking.",
+      "recommendedFix": "Add overall envelope dimensions, Section A-A cut location dimensions, screen-print border dimensions (or an explicit MBD CAD model reference per ASME Y14.41), and explicit locating dimensions for the part label zone.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 125,
+        "xmin": 72,
+        "ymax": 600,
+        "xmax": 430
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A (5:1)",
+      "description": "Section A-A specifies a panel thickness of 6 ±0.2 and calls out PENCIL GROUND EDGE: R4 while illustrating a full semicircular tangent edge across the thickness; geometrically, a full tangent semicircle on a 6 mm thick plate has radius R3, whereas R4 creates non-tangent ~41.4 degree corner intersections.",
+      "impact": "Suppliers cannot produce a tangent R4 full pencil edge on 6 mm thick polycarbonate; machining R4 leaves sharp edge corners that violate Note 10 (NO SHARP EDGES ALLOWED) and Note 5a (SAE J673 Pencil Edge No. 1), causing scrap or rework.",
+      "recommendedFix": "Change the perimeter edge radius callout to R3 (with an appropriate tolerance such as ±0.3) to match half of the 6 mm panel thickness, or explicitly dimension a truncated/blended R4 nose geometry if flatter edge contact is intended.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 55,
+        "xmin": 610,
+        "ymax": 270,
+        "xmax": 834
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Tolerance Standard Cell",
+      "description": "The title block lists TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory -2018 edition designation.",
+      "impact": "Under ASME Y14.5-2018 1.3 and 1.5, omitting the exact standard designation leaves the governing revision ambiguous and risks defaulting drawing interpretation to ASME PDS-1.1-2013 or superseded Y14.5 editions.",
+      "recommendedFix": "Update the title block cell or general notes to explicitly state ASME Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 907,
+        "xmin": 702,
+        "ymax": 924,
+        "xmax": 795
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A (5:1), Edge Radius Callout",
+      "description": "The PENCIL GROUND EDGE: R4 callout lacks any direct plus/minus tolerance, is not enclosed in a Basic dimension box, lacks a leader line to the feature, and the drawing has no general linear tolerance block.",
+      "impact": "Allowable edge radius variation is undefined, creating inspection ambiguity on edge profile acceptance and potential fitment interference with window perimeter seals.",
+      "recommendedFix": "Apply a direct tolerance to the corrected edge radius (e.g., R3 ±0.3) or enclose it in a Basic dimension frame governed by a Profile FCF, and attach a leader line pointing directly to the rounded edge.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 248,
+        "xmin": 610,
+        "ymax": 270,
+        "xmax": 775
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A (5:1) & Notes 5c-5d",
+      "description": "Note 5c requires scratch-resistant hard coating on both outside and inside surfaces while Note 5d requires interior screen printing compatible with polyurethane bonding, yet Section A-A shows both layers on the interior surface without specifying coating masking boundaries or layer sequence (hard coat over ink vs. ink over hard coat).",
+      "impact": "Applying hard coating over the screen-printed bonding border can cause structural polyurethane adhesive bond failure, whereas printing over hard coat can degrade frit pull-off strength below 5.0 MPa; adding precision masking also increases tooling and cycle-time cost.",
+      "recommendedFix": "Explicitly define in Section A-A and Notes 5c-5d whether the interior hard coat is masked from the screen-printed bonding flange or applied beneath/over the ink, and qualify polyurethane primer compatibility.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 102,
+        "xmin": 648,
+        "ymax": 245,
+        "xmax": 895
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 11",
+      "description": "Note 11 specifies UNSPECIFIED PROFILE TOLERANCES TO BE: |profile|4|A|B|C| without the mandatory ALL OVER symbol or ALL OVER notation beneath the FCF, and applies a large 4 mm total zone (±2.0 mm) across a critical-to-function bonded window.",
+      "impact": "Omitting ALL OVER leaves profile zone extent ambiguous under ASME Y14.5-2018 11.3.1.5, while a ±2.0 mm perimeter profile allowance on a polyurethane-bonded FMVSS 205 window risks excessive gap variation, poor flushness, and water leaks.",
+      "recommendedFix": "Add the ALL OVER symbol or text to the general profile FCF per 11.3.1.5, and specify a tighter localized profile tolerance for the perimeter trim and bonding flange separate from global panel contour if needed.",
+      "asmeCitation": "ASME-Y14.5-2018 11.3.1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 855,
+        "xmin": 530,
+        "ymax": 875,
+        "xmax": 725
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 5b",
+      "description": "Note 5b specifies UV/IR COATING with FINAL IR TRANSMITTANCE: 40 ± 2% and FINAL UV TRANSMITTANCE: 2% MAX without specifying the spectral wavelength band, test standard, or coated surface side(s), and imposes a tight ±2% IR tolerance across a 5.266 kg curved polycarbonate window.",
+      "impact": "Missing spectral bandwidth and test methods prevent consistent optical inspection, while holding ±2% IR transmittance uniformity on large formed/coated polycarbonate drives expensive optical coating controls and high scrap rates.",
+      "recommendedFix": "Specify the exact UV/IR wavelength ranges and test standard (e.g., ISO 9050 or ASTM E903), identify which surface(s) receive the coating in Section A-A, and relax the IR transmittance tolerance (e.g., 40 ± 5%) unless ±2% is functionally essential.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 533,
+        "xmin": 536,
+        "ymax": 565,
+        "xmax": 706
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Units Cell",
+      "description": "The title block uses the abbreviated note ALL DIMENSIONS IN MM rather than the mandatory explicit linear unit statement required on single-unit millimeter drawings.",
+      "impact": "Non-compliant linear unit notation under ASME Y14.5-2018 4.2.3 creates minor standard compliance risk for automated and external supplier drawing checks.",
+      "recommendedFix": "Replace ALL DIMENSIONS IN MM with UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 907,
+        "xmin": 930,
+        "ymax": 924,
+        "xmax": 991
+      }
+    },
+    {
+      "id": "finding-p1-p1-10",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A (5:1), Coating Leaders",
+      "description": "In Section A-A, the leader lines for HARD COATING (INTERIOR SIDE) and HARD COATING (EXTERIOR SIDE) terminate in dot/circle symbols directly on the edge-view surface outlines instead of arrowheads.",
+      "impact": "Violates ASME Y14.5-2018 4.4.4, which reserves dot terminations exclusively for leaders ending inside a surface outline in direct view and requires arrowheads when pointing to an edge or surface seen in edge view.",
+      "recommendedFix": "Replace the dot/circle terminations on both HARD COATING leaders in Section A-A with standard arrowheads pointing to the interior and exterior surface lines.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.4",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 102,
+        "xmin": 686,
+        "ymax": 245,
+        "xmax": 895
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 10",
+      "description": "Note 10 specifies BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (WHERE APPLICABLE), inserting a space between R and 0.2, embedding MM in a metric note, and leaving the maximum edge break completely unbounded.",
+      "impact": "Violates radius prefix spacing rules (R0.2 has no space) and leaves the upper limit of edge break undefined, creating minor ambiguity where sharp corners meet coated or bonded edges.",
+      "recommendedFix": "Update Note 10 to BREAK ALL SHARP EDGES TO R0.2-R0.5 (or R0.2 MIN where functionally unbounded) with no space after R and without the redundant MM suffix.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.2",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 838,
+        "xmin": 530,
+        "ymax": 853,
+        "xmax": 904
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Declared Weight) & Revision Block",
+      "description": "The DECLARED WEIGHT cell in the title block contains an unresolved template placeholder [*] alongside COMPUTED WEIGHT 5.266kg, and the Revision B table lists change 1. UPDATED DIMENSIONS without a corresponding B-1 revision triangle on the drawing (only B-2 and B-3 appear).",
+      "impact": "Incomplete title block weight data and mismatched revision flags complicate configuration management and incoming quality verification.",
+      "recommendedFix": "Replace [*] in DECLARED WEIGHT with the verified part weight (or N/A) and add the missing B-1 revision triangle to the updated dimensions or revise the Revision B log.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 937,
+        "xmin": 793,
+        "ymax": 951,
+        "xmax": 845
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Notes 5a & 5d.iv",
+      "description": "Notes 5a and 5d.iv specify glass-glazing processes (PENCIL GROUND EDGE NO. 1 PER SAE J673 and FRIT ADHESION) on a polycarbonate plastic part (Note 4).",
+      "impact": "Specifying glass diamond-grinding standards and fired ceramic frit terminology on polycarbonate can mislead suppliers into quoting unnecessary grinding steps or questioning incompatible thermal processes.",
+      "recommendedFix": "Clarify Note 5a as a CNC-machined/polished pencil edge profile matching SAE J673 No. 1 geometry (specifying edge finish) and change FRIT ADHESION in Note 5d.iv to SCREEN PRINT INK ADHESION with sampling frequency.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 517,
+        "xmin": 537,
+        "ymax": 658,
+        "xmax": 955
+      }
+    },
+    {
+      "id": "finding-p1-p3-14",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Requirements Note 1",
+      "description": "Note 1 assigns nominal geometry to the 3D MODEL OF SAME PART NUMBER without specifying the governing CAD revision level, native/STEP file identifier, or ASME Y14.41 MBD authority.",
+      "impact": "Independent CAD model revisions can drift from Revision B of this 2D drawing without traceability.",
+      "recommendedFix": "Cite the exact authoritative 3D CAD file identifier and revision (matching Revision B) and reference ASME Y14.41 in Note 1.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 345,
+        "xmin": 530,
+        "ymax": 375,
+        "xmax": 969
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1474560 - WINDOW 2.0, PC, LOUNGE FRONT LH #8 (REV B)\n\n**Verdict:** REVISE (14 findings)\n\n**Executive Assessment:** This manufacturing design review of drawing 1474560 (Revision B) identified 14 findings (3 P0 critical blockers, 7 P1 major issues, 3 P2 minor clarity gaps, and 1 P3 suggestion), with 3 findings carrying significant manufacturing cost impact. Fabrication and inspection are currently blocked by three P0 defects: Note 11 references undefined datums A, B, and C, the sheet omits all part, frit-border, and label-locating dimensions in favor of mirroring RH drawing 4423688, and Section A-A specifies an impossible tangent R4 full pencil edge on 6 mm thick polycarbonate. Major P1 and P2 risks further include missing ASME Y14.5-2018 edition and unit notes, an untoleranced R4 callout, ambiguous hard-coating versus screen-printing masking/stackup for polyurethane bonding, a tight ±2% IR transmittance tolerance without defined spectral bandwidth, improper Section A-A dot leader terminations, glass-grinding terminology applied to polycarbonate, and an unresolved [*] weight placeholder.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Requirements Note 11 & Orthographic Views:** Note 11 invokes a general profile tolerance of 4 relative to datums A, B, and C (|profile|4|A|B|C|), but no Datum Feature Symbols (A, B, or C), datum targets, or labeled Datum Reference Frame coordinate axes are defined anywhere on the drawing views. (ASME-Y14.5-2018 7.10) -> The sole geometric tolerance controlling the part contour cannot be constructed, simulated, or inspected on the shop floor, blocking fabrication sign-off and CMM or fixture qualification. -> Define Datum Features A, B, and C (or Datum Targets A1-A3, B1-B2, C1) directly on the drawing views with supporting form, orientation, and location controls per ASME Y14.5-2018 7.9, or formally designate an ASME Y14.41 3D MBD dataset that contains the DRF.\n- **Sheet 1, Inside View & Bottom-Left Symmetric Note:** Except for the 6 ±0.2 thickness and R4 edge callout in Section A-A, the drawing omits all defining dimensions including overall envelope size, Section A-A cut location, screen-printing perimeter width, and the Rev B part label box location, relying instead on a note referencing RH drawing 4423688. (ASME-Y14.5-2018 4.1(b)) -> Fabrication and first-article inspection cannot proceed from this drawing alone without sourcing a separate RH drawing, and text-oriented features like the part label cannot simply be mirrored symmetrically without risking upside-down or mislocated marking. -> Add overall envelope dimensions, Section A-A cut location dimensions, screen-print border dimensions (or an explicit MBD CAD model reference per ASME Y14.41), and explicit locating dimensions for the part label zone.\n- **Sheet 1, Section A-A (5:1):** Section A-A specifies a panel thickness of 6 ±0.2 and calls out PENCIL GROUND EDGE: R4 while illustrating a full semicircular tangent edge across the thickness; geometrically, a full tangent semicircle on a 6 mm thick plate has radius R3, whereas R4 creates non-tangent ~41.4 degree corner intersections. (ASME-Y14.5-2018 4.1(d)) -> Suppliers cannot produce a tangent R4 full pencil edge on 6 mm thick polycarbonate; machining R4 leaves sharp edge corners that violate Note 10 (NO SHARP EDGES ALLOWED) and Note 5a (SAE J673 Pencil Edge No. 1), causing scrap or rework. -> Change the perimeter edge radius callout to R3 (with an appropriate tolerance such as ±0.3) to match half of the 6 mm panel thickness, or explicitly dimension a truncated/blended R4 nose geometry if flatter edge contact is intended.\n\n### P1 (Major)\n- **Sheet 1, Title Block, Tolerance Standard Cell:** The title block lists TOLERANCE STANDARD: ASME Y14.5 without specifying the mandatory -2018 edition designation. (ASME-Y14.5-2018 1.3) -> Under ASME Y14.5-2018 1.3 and 1.5, omitting the exact standard designation leaves the governing revision ambiguous and risks defaulting drawing interpretation to ASME PDS-1.1-2013 or superseded Y14.5 editions. -> Update the title block cell or general notes to explicitly state ASME Y14.5-2018.\n- **Sheet 1, Section A-A (5:1), Edge Radius Callout:** The PENCIL GROUND EDGE: R4 callout lacks any direct plus/minus tolerance, is not enclosed in a Basic dimension box, lacks a leader line to the feature, and the drawing has no general linear tolerance block. (ASME-Y14.5-2018 4.1(a)) -> Allowable edge radius variation is undefined, creating inspection ambiguity on edge profile acceptance and potential fitment interference with window perimeter seals. -> Apply a direct tolerance to the corrected edge radius (e.g., R3 ±0.3) or enclose it in a Basic dimension frame governed by a Profile FCF, and attach a leader line pointing directly to the rounded edge.\n- **Sheet 1, Section A-A (5:1) & Notes 5c-5d:** [High Cost Impact] Note 5c requires scratch-resistant hard coating on both outside and inside surfaces while Note 5d requires interior screen printing compatible with polyurethane bonding, yet Section A-A shows both layers on the interior surface without specifying coating masking boundaries or layer sequence (hard coat over ink vs. ink over hard coat). (ASME-Y14.5-2018 4.1(e)) -> Applying hard coating over the screen-printed bonding border can cause structural polyurethane adhesive bond failure, whereas printing over hard coat can degrade frit pull-off strength below 5.0 MPa; adding precision masking also increases tooling and cycle-time cost. -> Explicitly define in Section A-A and Notes 5c-5d whether the interior hard coat is masked from the screen-printed bonding flange or applied beneath/over the ink, and qualify polyurethane primer compatibility.\n- **Sheet 1, Requirements Note 11:** Note 11 specifies UNSPECIFIED PROFILE TOLERANCES TO BE: |profile|4|A|B|C| without the mandatory ALL OVER symbol or ALL OVER notation beneath the FCF, and applies a large 4 mm total zone (±2.0 mm) across a critical-to-function bonded window. (ASME-Y14.5-2018 11.3.1.3) -> Omitting ALL OVER leaves profile zone extent ambiguous under ASME Y14.5-2018 11.3.1.5, while a ±2.0 mm perimeter profile allowance on a polyurethane-bonded FMVSS 205 window risks excessive gap variation, poor flushness, and water leaks. -> Add the ALL OVER symbol or text to the general profile FCF per 11.3.1.5, and specify a tighter localized profile tolerance for the perimeter trim and bonding flange separate from global panel contour if needed.\n- **Sheet 1, Requirements Note 5b:** [High Cost Impact] Note 5b specifies UV/IR COATING with FINAL IR TRANSMITTANCE: 40 ± 2% and FINAL UV TRANSMITTANCE: 2% MAX without specifying the spectral wavelength band, test standard, or coated surface side(s), and imposes a tight ±2% IR tolerance across a 5.266 kg curved polycarbonate window. -> Missing spectral bandwidth and test methods prevent consistent optical inspection, while holding ±2% IR transmittance uniformity on large formed/coated polycarbonate drives expensive optical coating controls and high scrap rates. -> Specify the exact UV/IR wavelength ranges and test standard (e.g., ISO 9050 or ASTM E903), identify which surface(s) receive the coating in Section A-A, and relax the IR transmittance tolerance (e.g., 40 ± 5%) unless ±2% is functionally essential.\n- **Sheet 1, Title Block, Units Cell:** The title block uses the abbreviated note ALL DIMENSIONS IN MM rather than the mandatory explicit linear unit statement required on single-unit millimeter drawings. (ASME-Y14.5-2018 4.2.3) -> Non-compliant linear unit notation under ASME Y14.5-2018 4.2.3 creates minor standard compliance risk for automated and external supplier drawing checks. -> Replace ALL DIMENSIONS IN MM with UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS.\n- **Sheet 1, Section A-A (5:1), Coating Leaders:** In Section A-A, the leader lines for HARD COATING (INTERIOR SIDE) and HARD COATING (EXTERIOR SIDE) terminate in dot/circle symbols directly on the edge-view surface outlines instead of arrowheads. (ASME-Y14.5-2018 4.4.4) -> Violates ASME Y14.5-2018 4.4.4, which reserves dot terminations exclusively for leaders ending inside a surface outline in direct view and requires arrowheads when pointing to an edge or surface seen in edge view. -> Replace the dot/circle terminations on both HARD COATING leaders in Section A-A with standard arrowheads pointing to the interior and exterior surface lines.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Requirements Note 10:** Note 10 specifies BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (WHERE APPLICABLE), inserting a space between R and 0.2, embedding MM in a metric note, and leaving the maximum edge break completely unbounded. (ASME-Y14.5-2018 4.5.2) -> Violates radius prefix spacing rules (R0.2 has no space) and leaves the upper limit of edge break undefined, creating minor ambiguity where sharp corners meet coated or bonded edges. -> Update Note 10 to BREAK ALL SHARP EDGES TO R0.2-R0.5 (or R0.2 MIN where functionally unbounded) with no space after R and without the redundant MM suffix.\n- **Sheet 1, Title Block (Declared Weight) & Revision Block:** The DECLARED WEIGHT cell in the title block contains an unresolved template placeholder [*] alongside COMPUTED WEIGHT 5.266kg, and the Revision B table lists change 1. UPDATED DIMENSIONS without a corresponding B-1 revision triangle on the drawing (only B-2 and B-3 appear). -> Incomplete title block weight data and mismatched revision flags complicate configuration management and incoming quality verification. -> Replace [*] in DECLARED WEIGHT with the verified part weight (or N/A) and add the missing B-1 revision triangle to the updated dimensions or revise the Revision B log.\n- **Sheet 1, Requirements Notes 5a & 5d.iv:** [High Cost Impact] Notes 5a and 5d.iv specify glass-glazing processes (PENCIL GROUND EDGE NO. 1 PER SAE J673 and FRIT ADHESION) on a polycarbonate plastic part (Note 4). (ASME-Y14.5-2018 4.1(e)) -> Specifying glass diamond-grinding standards and fired ceramic frit terminology on polycarbonate can mislead suppliers into quoting unnecessary grinding steps or questioning incompatible thermal processes. -> Clarify Note 5a as a CNC-machined/polished pencil edge profile matching SAE J673 No. 1 geometry (specifying edge finish) and change FRIT ADHESION in Note 5d.iv to SCREEN PRINT INK ADHESION with sampling frequency.\n\n### P3 (Suggestion)\n- **Sheet 1, Requirements Note 1:** Note 1 assigns nominal geometry to the 3D MODEL OF SAME PART NUMBER without specifying the governing CAD revision level, native/STEP file identifier, or ASME Y14.41 MBD authority. (ASME-Y14.5-2018 1.4.8) -> Independent CAD model revisions can drift from Revision B of this 2D drawing without traceability. -> Cite the exact authoritative 3D CAD file identifier and revision (matching Revision B) and reference ASME Y14.41 in Note 1.",
+  "analyzedAt": "2026-12-16T06:38:26.958Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

@@ -1,0 +1,184 @@
+{
+  "drawingName": "1413792 - EXTRUSIONS - ACTUATOR HOUSING - FRONT RH",
+  "executive_summary": "This formal manufacturing design review identified 9 findings across Sheet 1 (2 P0, 3 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or inspection. The two P0 blockers stem from the absence of any orthographic views, dimensions, CAD dataset authority, datums, or tolerances—relying solely on an isometric view and a mirrored reference note to drawing 1413776. Three P1 major issues include omitting the '-2018' designation from the ASME Y14.5 title block callout, lacking surface finish, coating applicability, edge-break, and extrusion tolerance notes, and leaving post-machined flange notches and internal corner radii undefined (which along with missing finish specs drives manufacturing cost). Additionally, three P2 clarity/title block gaps (non-standard unit note wording, blank sign-offs with an unresolved weight placeholder, and a mixed-case hardcoded revision note) and one P3 suggestion (claiming 1:1 scale on an isometric-only sheet) should be resolved prior to production release.",
+  "generalAssessment": "This formal manufacturing design review identified 9 findings across Sheet 1 (2 P0, 3 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or inspection. The two P0 blockers stem from the absence of any orthographic views, dimensions, CAD dataset authority, datums, or tolerances—relying solely on an isometric view and a mirrored reference note to drawing 1413776. Three P1 major issues include omitting the '-2018' designation from the ASME Y14.5 title block callout, lacking surface finish, coating applicability, edge-break, and extrusion tolerance notes, and leaving post-machined flange notches and internal corner radii undefined (which along with missing finish specs drives manufacturing cost). Additionally, three P2 clarity/title block gaps (non-standard unit note wording, blank sign-offs with an unresolved weight placeholder, and a mixed-case hardcoded revision note) and one P3 suggestion (claiming 1:1 scale on an isometric-only sheet) should be resolved prior to production release.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Isometric View & Mirrored Reference Note, Zones B3-F11",
+      "description": "The drawing contains only a single isometric pictorial view and a note stating 'Symmetrically Opposite (Mirrored) from 1413776 - EXTRUSIONS - ACTUATOR HOUSING - FRONT LH rev B' with zero orthographic views, cross-sections, dimensions, or reference to an authoritative 3D CAD dataset.",
+      "impact": "Under ASME Y14.5-2018 Section 4.1(b), scaling from a drawing or assuming feature geometry is prohibited; manufacturing and inspection cannot determine extrusion cross-section geometry, overall length, flange notch dimensions, or slot locations directly from this sheet.",
+      "recommendedFix": "Add fully dimensioned orthographic and cross-section views (or formally reference an authoritative 3D MBD CAD model per ASME Y14.5-2018 1.4.8 and 4.1(b)) and explicitly specify in a general note whether all dimensions and tolerances mirror drawing 1413776 unless otherwise specified.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 210,
+        "xmin": 235,
+        "ymax": 712,
+        "xmax": 848
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block & Part View, Zones H5-H12",
+      "description": "Every feature on the drawing is completely untoleranced: there are no direct dimensional tolerances, no Feature Control Frames, no datum feature symbols, and no general tolerance block or general profile tolerance note.",
+      "impact": "Per ASME Y14.5-2018 Section 4.1(a), every feature must have a defined tolerance; without tolerances or datums, suppliers cannot quote accurately and quality control has no pass/fail acceptance criteria for extrusion profile, bow, twist, or machined cutouts.",
+      "recommendedFix": "Add a General Profile of a Surface tolerance note or general linear/angular tolerance block, define primary/secondary/tertiary datum features (A, B, C), and apply explicit Feature Control Frames and size tolerances to all critical mating and machined features.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 812,
+        "xmin": 404,
+        "ymax": 974,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (TOLERANCE STANDARD cell), Zone H5-H8",
+      "description": "The title block specifies 'TOLERANCE STANDARD: ASME Y14.5' without the required edition year ('-2018').",
+      "impact": "Omitting the exact designation 'ASME Y14.5-2018' violates Section 1.3 and creates ambiguity over which standard revision governs GD&T defaults, datum rules, and deprecated symbols (or risks defaulting to ASME PDS-1.1-2013 per Section 1.5).",
+      "recommendedFix": "Update the title block cell or add a general note reading 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 813,
+        "xmin": 404,
+        "ymax": 833,
+        "xmax": 624
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (MATERIAL cell) & Missing General Notes, Zone H7-H8",
+      "description": "Although 'MATERIAL: AA 6063-T6' is specified, the drawing omits surface finish/roughness requirements, protective finish/anodize specifications (including whether dimensional limits apply before or after coating), deburring/edge-break notes, and an extrusion tolerance standard (e.g., ASTM B221) for unmachined surfaces.",
+      "impact": "Missing coating applicability violates ASME Y14.5-2018 5.4.1 when plated or anodized, omitted deburr callouts risk assembly interference and sharp-edge hazards, and leaving extrusion vs. machined surface expectations undefined causes suppliers to over-machine mill faces, significantly increasing cost.",
+      "recommendedFix": "Add general notes specifying surface texture limits, edge-break/deburring requirements, protective finish callouts with an explicit note stating whether dimensional limits apply before or after coating, and an applicable aluminum extrusion tolerance standard.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 923,
+        "xmin": 548,
+        "ymax": 941,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Isometric View (Flange Steps/Notches & Central Slot), Zones B3-F9",
+      "description": "The isometric geometry depicts an extruded profile with a central elongated slot and stepped cutouts on the outer vertical flanges at both ends, but provides no distinction between as-extruded surfaces and secondary CNC-machined features, nor internal corner radii at the flange steps.",
+      "impact": "Unspecified internal corner radii at machined flange transitions and unclear boundaries between mill-extruded and post-machined surfaces force conservative quoting for extra CNC setups, small-radius end-milling, or sharp-corner operations, driving up manufacturing cost and lead time.",
+      "recommendedFix": "Clearly identify secondary machined features versus as-extruded faces on orthographic/section views and specify generous, standard cutter-friendly internal corner radii (e.g., R3 mm to R6 mm) at all machined slots and flange notches.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 215,
+        "xmin": 238,
+        "ymax": 603,
+        "xmax": 754
+      }
+    },
+    {
+      "id": "finding-p1-p2-6",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Top-Right Unit Cell), Zone H11-H12",
+      "description": "The title block reads 'ALL DIMENSIONS IN MM' rather than the ASME Y14.5-2018 Section 4.2.3 mandatory unit statement 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "impact": "Non-standard abbreviated unit wording fails strict Section 4.2.3 syntax and lacks the 'unless otherwise specified' qualifier if commercial inch hardware or mixed-unit callouts are introduced later.",
+      "recommendedFix": "Update the unit note in the title block or general notes to read 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 813,
+        "xmin": 872,
+        "ymax": 833,
+        "xmax": 985
+      }
+    },
+    {
+      "id": "finding-p1-p2-7",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Approval & Weight Cells), Zone H5-H8",
+      "description": "Despite being issued at Revision A ('initial release'), the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are blank, and DECLARED WEIGHT displays an unresolved placeholder '[*]' alongside COMPUTED WEIGHT: 2586.5g.",
+      "impact": "Releasing a drawing without documented engineering, manufacturing, and quality sign-offs risks unreviewed errors reaching production, and placeholder characters indicate an incomplete title block release.",
+      "recommendedFix": "Populate all required approval blocks with responsible personnel initials/signatures and replace '[*]' in DECLARED WEIGHT with the verified part mass or 'N/A'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 851,
+        "xmin": 404,
+        "ymax": 941,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p2-8",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Mirrored Reference Note, Zone F2-F11",
+      "description": "The note 'Symmetrically Opposite (Mirrored) from 1413776 - EXTRUSIONS - ACTUATOR HOUSING - FRONT LH rev B' uses mixed-case lettering instead of ALL UPPERCASE per ASME Y14.5-2018 1.4.5 and hardcodes a specific revision ('rev B') of the opposite-hand drawing.",
+      "impact": "Hardcoding 'rev B' creates configuration control risk if drawing 1413776 is revised independently, and mixed-case literal notes deviate from ASME Y14.5/Y14.2 drafting standards.",
+      "recommendedFix": "Rewrite the note in ALL UPPERCASE lettering, manage the sibling drawing revision relationship through PDM/BOM control rather than a hardcoded revision string, and define how datum axes mirror between LH and RH parts.",
+      "asmeCitation": "ASME-Y14.5-2018 1.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 675,
+        "xmin": 155,
+        "ymax": 708,
+        "xmax": 845
+      }
+    },
+    {
+      "id": "finding-p1-p3-9",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Scale Cell), Zone H11-H12",
+      "description": "The title block lists 'SCALE: 1:1' on an A2 sheet even though only a foreshortened isometric pictorial view is present.",
+      "impact": "Isometric views are inherently foreshortened and not true-scale; stating 'SCALE: 1:1' can mislead shop personnel regarding true part proportions despite the 'DO NOT SCALE' notice.",
+      "recommendedFix": "Label the isometric view 'ISOMETRIC VIEW (NOT TO SCALE)' and ensure the title block scale reflects the actual scale of the added orthographic views.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 958,
+        "xmin": 872,
+        "ymax": 974,
+        "xmax": 942
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1413792 - EXTRUSIONS - ACTUATOR HOUSING - FRONT RH\n\n**Verdict:** REVISE (9 findings)\n\n**Executive Assessment:** This formal manufacturing design review identified 9 findings across Sheet 1 (2 P0, 3 P1, 3 P2, and 1 P3), concluding that the drawing is not ready for fabrication or inspection. The two P0 blockers stem from the absence of any orthographic views, dimensions, CAD dataset authority, datums, or tolerances—relying solely on an isometric view and a mirrored reference note to drawing 1413776. Three P1 major issues include omitting the '-2018' designation from the ASME Y14.5 title block callout, lacking surface finish, coating applicability, edge-break, and extrusion tolerance notes, and leaving post-machined flange notches and internal corner radii undefined (which along with missing finish specs drives manufacturing cost). Additionally, three P2 clarity/title block gaps (non-standard unit note wording, blank sign-offs with an unresolved weight placeholder, and a mixed-case hardcoded revision note) and one P3 suggestion (claiming 1:1 scale on an isometric-only sheet) should be resolved prior to production release.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Isometric View & Mirrored Reference Note, Zones B3-F11:** The drawing contains only a single isometric pictorial view and a note stating 'Symmetrically Opposite (Mirrored) from 1413776 - EXTRUSIONS - ACTUATOR HOUSING - FRONT LH rev B' with zero orthographic views, cross-sections, dimensions, or reference to an authoritative 3D CAD dataset. (ASME-Y14.5-2018 4.1(b)) -> Under ASME Y14.5-2018 Section 4.1(b), scaling from a drawing or assuming feature geometry is prohibited; manufacturing and inspection cannot determine extrusion cross-section geometry, overall length, flange notch dimensions, or slot locations directly from this sheet. -> Add fully dimensioned orthographic and cross-section views (or formally reference an authoritative 3D MBD CAD model per ASME Y14.5-2018 1.4.8 and 4.1(b)) and explicitly specify in a general note whether all dimensions and tolerances mirror drawing 1413776 unless otherwise specified.\n- **Sheet 1, Title Block & Part View, Zones H5-H12:** Every feature on the drawing is completely untoleranced: there are no direct dimensional tolerances, no Feature Control Frames, no datum feature symbols, and no general tolerance block or general profile tolerance note. (ASME-Y14.5-2018 4.1(a)) -> Per ASME Y14.5-2018 Section 4.1(a), every feature must have a defined tolerance; without tolerances or datums, suppliers cannot quote accurately and quality control has no pass/fail acceptance criteria for extrusion profile, bow, twist, or machined cutouts. -> Add a General Profile of a Surface tolerance note or general linear/angular tolerance block, define primary/secondary/tertiary datum features (A, B, C), and apply explicit Feature Control Frames and size tolerances to all critical mating and machined features.\n\n### P1 (Major)\n- **Sheet 1, Title Block (TOLERANCE STANDARD cell), Zone H5-H8:** The title block specifies 'TOLERANCE STANDARD: ASME Y14.5' without the required edition year ('-2018'). (ASME-Y14.5-2018 1.3) -> Omitting the exact designation 'ASME Y14.5-2018' violates Section 1.3 and creates ambiguity over which standard revision governs GD&T defaults, datum rules, and deprecated symbols (or risks defaulting to ASME PDS-1.1-2013 per Section 1.5). -> Update the title block cell or add a general note reading 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018'.\n- **Sheet 1, Title Block (MATERIAL cell) & Missing General Notes, Zone H7-H8:** [High Cost Impact] Although 'MATERIAL: AA 6063-T6' is specified, the drawing omits surface finish/roughness requirements, protective finish/anodize specifications (including whether dimensional limits apply before or after coating), deburring/edge-break notes, and an extrusion tolerance standard (e.g., ASTM B221) for unmachined surfaces. (ASME-Y14.5-2018 5.4) -> Missing coating applicability violates ASME Y14.5-2018 5.4.1 when plated or anodized, omitted deburr callouts risk assembly interference and sharp-edge hazards, and leaving extrusion vs. machined surface expectations undefined causes suppliers to over-machine mill faces, significantly increasing cost. -> Add general notes specifying surface texture limits, edge-break/deburring requirements, protective finish callouts with an explicit note stating whether dimensional limits apply before or after coating, and an applicable aluminum extrusion tolerance standard.\n- **Sheet 1, Isometric View (Flange Steps/Notches & Central Slot), Zones B3-F9:** [High Cost Impact] The isometric geometry depicts an extruded profile with a central elongated slot and stepped cutouts on the outer vertical flanges at both ends, but provides no distinction between as-extruded surfaces and secondary CNC-machined features, nor internal corner radii at the flange steps. -> Unspecified internal corner radii at machined flange transitions and unclear boundaries between mill-extruded and post-machined surfaces force conservative quoting for extra CNC setups, small-radius end-milling, or sharp-corner operations, driving up manufacturing cost and lead time. -> Clearly identify secondary machined features versus as-extruded faces on orthographic/section views and specify generous, standard cutter-friendly internal corner radii (e.g., R3 mm to R6 mm) at all machined slots and flange notches.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Title Block (Top-Right Unit Cell), Zone H11-H12:** The title block reads 'ALL DIMENSIONS IN MM' rather than the ASME Y14.5-2018 Section 4.2.3 mandatory unit statement 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Non-standard abbreviated unit wording fails strict Section 4.2.3 syntax and lacks the 'unless otherwise specified' qualifier if commercial inch hardware or mixed-unit callouts are introduced later. -> Update the unit note in the title block or general notes to read 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Sheet 1, Title Block (Approval & Weight Cells), Zone H5-H8:** Despite being issued at Revision A ('initial release'), the DRAWN, CHECKED, MFG. APPROVAL, and QUALITY APPROVAL blocks are blank, and DECLARED WEIGHT displays an unresolved placeholder '[*]' alongside COMPUTED WEIGHT: 2586.5g. -> Releasing a drawing without documented engineering, manufacturing, and quality sign-offs risks unreviewed errors reaching production, and placeholder characters indicate an incomplete title block release. -> Populate all required approval blocks with responsible personnel initials/signatures and replace '[*]' in DECLARED WEIGHT with the verified part mass or 'N/A'.\n- **Sheet 1, Mirrored Reference Note, Zone F2-F11:** The note 'Symmetrically Opposite (Mirrored) from 1413776 - EXTRUSIONS - ACTUATOR HOUSING - FRONT LH rev B' uses mixed-case lettering instead of ALL UPPERCASE per ASME Y14.5-2018 1.4.5 and hardcodes a specific revision ('rev B') of the opposite-hand drawing. (ASME-Y14.5-2018 1.4.5) -> Hardcoding 'rev B' creates configuration control risk if drawing 1413776 is revised independently, and mixed-case literal notes deviate from ASME Y14.5/Y14.2 drafting standards. -> Rewrite the note in ALL UPPERCASE lettering, manage the sibling drawing revision relationship through PDM/BOM control rather than a hardcoded revision string, and define how datum axes mirror between LH and RH parts.\n\n### P3 (Suggestion)\n- **Sheet 1, Title Block (Scale Cell), Zone H11-H12:** The title block lists 'SCALE: 1:1' on an A2 sheet even though only a foreshortened isometric pictorial view is present. -> Isometric views are inherently foreshortened and not true-scale; stating 'SCALE: 1:1' can mislead shop personnel regarding true part proportions despite the 'DO NOT SCALE' notice. -> Label the isometric view 'ISOMETRIC VIEW (NOT TO SCALE)' and ensure the title block scale reflects the actual scale of the added orthographic views.",
+  "analyzedAt": "2026-12-16T04:48:36.374Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

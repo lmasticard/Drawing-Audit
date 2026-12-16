@@ -1,0 +1,336 @@
+{
+  "drawingName": "1173478 - CANOPY HOOK (Rev B, drw-OI000045741-00025355)",
+  "executive_summary": "This review of drawing 1173478 (CANOPY HOOK, Rev B) identified 17 findings (2 P0, 7 P1, 6 P2, and 2 P3) and concludes the drawing is not ready for production release without revision. Two critical P0 blockers will halt fabrication and QA acceptance: the title block computed mass (0.028kg) is more than triple the actual ~9 g mass of a 60 x 20 x 3.175 mm aluminum plate (with declared weight left as [*]), making Note 11's 5% mass verification impossible to pass, and Note 13's post-coat 0.2 mm general profile tolerance conflicts with raw 1/8\" sheet stock tolerances plus powder-coat buildup. Seven P1 issues—including missing -2018 standard year citation, self-referencing datum profile controls, clocking on the short 20 mm tumbled edge (Datum B) instead of the 60 mm edge (Datum C), conflicting edge-radius rules (R1 ±0.2 vs. tumbled 1 mm vs. R 0.2MM min), mixed inch/metric unit syntax, omitted THRU/hidden hole lines, and unrevisioned 3D model dependency—along with six P2 clarity/approval gaps and two P3 DFM/format suggestions must be resolved prior to release.",
+  "generalAssessment": "This review of drawing 1173478 (CANOPY HOOK, Rev B) identified 17 findings (2 P0, 7 P1, 6 P2, and 2 P3) and concludes the drawing is not ready for production release without revision. Two critical P0 blockers will halt fabrication and QA acceptance: the title block computed mass (0.028kg) is more than triple the actual ~9 g mass of a 60 x 20 x 3.175 mm aluminum plate (with declared weight left as [*]), making Note 11's 5% mass verification impossible to pass, and Note 13's post-coat 0.2 mm general profile tolerance conflicts with raw 1/8\" sheet stock tolerances plus powder-coat buildup. Seven P1 issues—including missing -2018 standard year citation, self-referencing datum profile controls, clocking on the short 20 mm tumbled edge (Datum B) instead of the 60 mm edge (Datum C), conflicting edge-radius rules (R1 ±0.2 vs. tumbled 1 mm vs. R 0.2MM min), mixed inch/metric unit syntax, omitted THRU/hidden hole lines, and unrevisioned 3D model dependency—along with six P2 clarity/approval gaps and two P3 DFM/format suggestions must be resolved prior to release.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Title Block Weight Cells & General Note 11 (Zones F2-F9, Q19-R20)",
+      "description": "The title block lists COMPUTED WEIGHT as 0.028kg (28 g) and DECLARED WEIGHT as an unresolved placeholder [*], while Note 11 mandates verifying actual part mass within 5% of the title block mass. A 60 x 20 x 3.175 mm plate of Aluminum 5052-H32 (2.68 g/cm3) with a Ø6.5 mm hole and R1 edge radii weighs approximately 0.009 kg (9 g), making 0.028kg more than triple the physical part mass.",
+      "impact": "Every compliant part produced to drawing dimensions will fail the Note 11 5% mass verification by roughly 68%, blocking inspection sign-off and shipment; enforcing a ±5% mass tolerance (~±0.45 g) on a sheet-metal coated part also drives significant QA weighing cost.",
+      "recommendedFix": "Recompute the CAD mass for the Revision B (60 mm) geometry in Aluminum 5052-H32, replace [*] and 0.028kg with the true part mass (accounting for coating if measured post-finish), or remove Note 11 if mass verification is non-functional for this bracket.",
+      "costImpact": true,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 933,
+        "xmin": 773,
+        "ymax": 958,
+        "xmax": 843
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "General Notes 3, 4, 9 & 13 (Zones B2-G6)",
+      "description": "Note 13 imposes a general Surface Profile tolerance of 0.2 mm relative to Datums A, B, and C on all unspecified surfaces, and Note 9 mandates that all dimensions apply after tumbling and powder coating. Applying a ±0.10 mm profile band to the raw 1/8\" Aluminum 5052-H32 sheet thickness (which already carries ~±0.10 mm mill tolerance) after adding ~0.05-0.13 mm per side of powder coat is physically conflicting.",
+      "impact": "Parts fabricated from standard 1/8\" sheet stock and powder coated cannot reliably meet a 0.2 mm post-coat thickness profile without costly secondary surface grinding or extensive masking of faces and holes, resulting in high scrap rates or inflated unit price.",
+      "recommendedFix": "Exclude raw stock thickness from the 0.2 mm general profile tolerance or widen the thickness/profile tolerance to cover ASTM B209 sheet tolerances plus powder-coat buildup, clarify pre-coat vs. post-coat dimensional applicability per feature, and specify a basic thickness if profile governs the back face.",
+      "asmeCitation": "ASME-Y14.5-2018 5.4",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 377,
+        "xmin": 10,
+        "ymax": 395,
+        "xmax": 231
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Title Block, Tolerance Standard Cell (Zones Q17-Q18)",
+      "description": "The title block specifies TOLERANCE STANDARD: ASME Y14.5 without stating the mandatory -2018 edition designation.",
+      "impact": "Omitting the standard revision year creates contractual and inspection ambiguity regarding whether ASME Y14.5-2018 or legacy 1994/2009 defaults apply, and per Section 1.5 an incomplete standard reference can cause non-Y14.5-2018 defaults to govern.",
+      "recommendedFix": "Update the title block tolerance standard entry (or add a general note) to explicitly read ASME Y14.5-2018.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 905,
+        "xmin": 703,
+        "ymax": 920,
+        "xmax": 843
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Bottom View Datum A & General Note 13 (Zones N8, G2-G6)",
+      "description": "Primary Datum A, Secondary Datum B, and Tertiary Datum C lack explicit form (flatness) and orientation (perpendicularity) tolerances. Instead, they fall under Note 13's unspecified profile tolerance (Profile 0.2 | A | B | C), causing the datum features to reference themselves in an equal bilateral profile zone.",
+      "impact": "Self-referencing datum features lack unambiguous datum-qualification tolerances per 7.9, and per 11.4.3.1 an equal bilateral profile referencing itself restricts high-point interpretation to half-zone boundaries, creating CMM inspection disputes.",
+      "recommendedFix": "Apply an explicit Flatness tolerance to Primary Datum A, Perpendicularity to Secondary Datum B relative to A, and Perpendicularity to Tertiary Datum C relative to A and B (or specify unilateral into-material profile with the U modifier on datum surfaces).",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 755,
+        "xmin": 310,
+        "ymax": 780,
+        "xmax": 326
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View, Datums B and C (Zones J7-L4)",
+      "description": "Secondary Datum B is assigned to the short 20 mm left edge (whose flat contact height is reduced to ~1.1 mm by top and bottom R1 edge fillets on 3.175 mm stock), whereas Tertiary Datum C is assigned to the 3x longer 60 mm top edge.",
+      "impact": "Clocking rotation in the primary plane on a short, tumbled, powder-coated ~1.1 mm tall edge amplifies angular fixture and CMM measurement error by 3x compared to the 60 mm edge, degrading repeatability and risking false positional rejections on the Ø6.5 hole.",
+      "recommendedFix": "Swap Datums B and C so the 60 mm edge serves as Secondary Datum B to stabilize rotation and the 20 mm edge serves as Tertiary Datum C, unless functional mating strictly requires otherwise.",
+      "asmeCitation": "ASME-Y14.5-2018 7.8",
+      "costImpact": true,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 506,
+        "xmin": 168,
+        "ymax": 623,
+        "xmax": 326
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Bottom View R1 ±0.2 TYP. & General Notes 4 and 10 (Zones C3, F3, M11-N13)",
+      "description": "Edge-radius specifications conflict across three locations: Note 4 specifies TUMBLED UNTIL ALL EDGES ARE SOFT, 1mm Radius, the Bottom View specifies R1 ±0.2 TYP. on the upper and lower edges, and Note 10 requires BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (also inserting a prohibited space between R and 0.2MM per 6.3.7). Holding ±0.2 mm on an R1 edge via mass tumbling is unreliable and risks eroding the Ø6.5±0.2 hole, while CNC ball-milling the edge adds high machining cost.",
+      "impact": "Inspectors face contradictory acceptance criteria (0.2 mm min vs. 1.0 ± 0.2 mm), and manufacturers may quote expensive secondary CNC corner-rounding operations to meet the ±0.2 mm tolerance.",
+      "recommendedFix": "Consolidate Notes 4, 10, and the Bottom View callout into a single consistent edge requirement (e.g., remove R1 ±0.2 TYP. if tumbled edge softening R0.2 MIN or R0.5-R1.0 reference is acceptable, or explicitly limit R1 ±0.2 to required outer perimeter edges) and format Note 10 without a space as R0.2 MIN.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 722,
+        "xmin": 468,
+        "ymax": 751,
+        "xmax": 562
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Note 3, Front View, Bottom View & Title Block (Zones B2, L8, N12, Q23)",
+      "description": "Multiple unit-formatting violations appear: the title block uses ALL DIMENSIONS IN MM instead of the mandatory wording UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (4.2.3); Note 3 specifies THICKNESS : 1/8\" as a fractional inch without decimal value or IN suffix on a metric drawing (4.2.4, 4.3); and Ø6.5±0.2mm and (3.175mm) redundantly append mm on a metric drawing.",
+      "impact": "Violates ASME Y14.5-2018 unit syntax and introduces potential unit-conversion errors between fractional inch stock callouts and metric tolerances.",
+      "recommendedFix": "Change the title block unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, specify sheet thickness as 3.175 (or 0.125 IN with (1/8\" STOCK) in parentheses), and remove redundant mm suffixes from Ø6.5±0.2 and (3.175).",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.4",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 89,
+        "xmin": 22,
+        "ymax": 104,
+        "xmax": 102
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Front View Hole Callout & Orthographic Side/Bottom Views (Zones L7-L9)",
+      "description": "The Ø6.5±0.2mm hole callout does not include THRU, and neither the Bottom View nor the Right Side View shows hidden lines for the hole.",
+      "impact": "It is not visually confirmed in the 2D orthographic views whether the hole passes completely through the plate or is blind, creating ambiguity on the shop floor without interrogating the 3D CAD model.",
+      "recommendedFix": "Append THRU to the hole callout (Ø6.5±0.2 THRU) and add hidden lines depicting the through-hole in the Bottom and Right Side views.",
+      "asmeCitation": "ASME-Y14.5-2018 4.5.10",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 668,
+        "xmin": 275,
+        "ymax": 706,
+        "xmax": 357
+      }
+    },
+    {
+      "id": "finding-p1-p1-9",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "General Note 1 & Front View Outer Corners (Zones A2-A18, K5-L11)",
+      "description": "Note 1 delegates all unspecified nominal geometry—including the four rounded outer corners of the plate, which are completely undimensioned on the 2D drawing—to the 3D MODEL OF SAME PART NUMBER without specifying the exact CAD model revision or MBD standard (ASME Y14.41). Revision B shortened the part by 30 mm, making revision synchronization critical.",
+      "impact": "If a supplier pulls Revision A of the 3D model or attempts to inspect without CAD access, the part length and corner radii cannot be independently verified from the 2D drawing.",
+      "recommendedFix": "Explicitly state the controlling 3D CAD revision (e.g., REVISION B) and ASME Y14.41 authority in Note 1, and add explicit corner radius dimensions on the Front View.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 27,
+        "xmin": 10,
+        "ymax": 56,
+        "xmax": 758
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Note 12 (Zones F2-G11)",
+      "description": "Note 12 defines SC = SIGNIFICANT CHARACTERISTIC requiring 1.67 Cpk process capability or 100% inspection, but no dimension, tolerance, or feature control frame on the drawing is flagged with SC.",
+      "impact": "Suppliers may either ignore the requirement or unnecessarily apply 1.67 Cpk / 100% inspection to all features out of caution, inflating part cost and causing QA audit discrepancies.",
+      "recommendedFix": "Flag the specific functional feature(s) with SC where statistical process control is required, or remove Note 12 if no significant characteristics apply.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": true,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 373,
+        "xmin": 10,
+        "ymax": 389,
+        "xmax": 470
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Notes 6 & 7 (Zones D2-E15)",
+      "description": "Note 6 requires APPROPRIATE LOT/BATCH MARKINGS ON PART and Note 7 references part-number labeling, yet no marking location, text size, marking method (e.g., laser etch, ink stamp, bag tag), or pre/post-powder-coat requirement is defined on this small 60 x 20 mm part.",
+      "impact": "Unclear permanent marking instructions risk obscuring functional/datum faces, damaging powder coat corrosion protection, or creating unreadable markings.",
+      "recommendedFix": "Specify the exact marking zone, method, character height, and whether marking applies post-coating (or permit bag/tag batch labeling in Note 6).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 248,
+        "xmin": 10,
+        "ymax": 298,
+        "xmax": 632
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "General Note 4 Surface Finish Line (Zones C2-C8)",
+      "description": "Note 4 specifies GENERAL SURFACE FINISH: MAX 3.2um Ra UNLESS OTHERWISE SPECIFIED directly beneath POWDER COATED without an ASME Y14.36 surface texture symbol and without clarifying whether the roughness limit applies to the bare aluminum prior to coating or to the final powder-coated surface.",
+      "impact": "Powder-coated surfaces commonly exhibit orange-peel texture exceeding 3.2 um Ra, leading to inspection disputes over pre-coat vs. post-coat measurement.",
+      "recommendedFix": "Clarify that 3.2 um Ra applies to the bare metal surface prior to powder coating (or reference the finish specification for cured coating texture) using a standard ASME Y14.36 surface finish symbol.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 125,
+        "xmin": 10,
+        "ymax": 200,
+        "xmax": 340
+      }
+    },
+    {
+      "id": "finding-p1-p2-13",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Title Block Approval & Date Cells (Zones Q17-R18)",
+      "description": "The CHECKED, MFG. APPROVAL, and QUALITY APPROVAL signature blocks are blank on a Revision B drawing, and the title block DATE remains 11/4/2025 (Rev A initial release) instead of 2/23/2026 (Rev B date).",
+      "impact": "Indicates the drawing was revised without formal engineering, manufacturing, and quality sign-offs and creates conflicting release-date records.",
+      "recommendedFix": "Complete all required check, manufacturing, and quality approvals and update the title block date to match Revision B (2/23/2026).",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 933,
+        "xmin": 703,
+        "ymax": 983,
+        "xmax": 773
+      }
+    },
+    {
+      "id": "finding-p1-p2-14",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Right View & Front View Dimensions 20 and 10 (Zones K11, K15)",
+      "description": "The basic dimension 20 is placed inside the Right Side View outline despite ample surrounding whitespace, and both basic dimensions 10 (Front View) and 20 (Right View) are rotated vertically instead of reading horizontally from the bottom of the drawing.",
+      "impact": "Reduces view legibility and violates ASME Y14.5-2018 unidirectional reading direction and external dimension placement practices.",
+      "recommendedFix": "Move the basic dimension 20 outside the Right Side View outline and orient both 10 and 20 horizontally so all text reads from the bottom of the sheet.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.8",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 585,
+        "xmin": 627,
+        "ymax": 610,
+        "xmax": 642
+      }
+    },
+    {
+      "id": "finding-p1-p2-15",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Bottom View, R1 ±0.2 TYP. Callout (Zones M11-N13)",
+      "description": "The R1 ±0.2 TYP. callout uses a single leader branching into two arrowheads on the right-hand edge fillets and relies on TYP. without specifying exact feature count or full perimeter applicability.",
+      "impact": "Creates ambiguity regarding whether R1 ±0.2 applies only to the two pointed-to edges, all four outer top/bottom edges, or also the hole rim.",
+      "recommendedFix": "Replace the branched leader and TYP. abbreviation with an explicit feature count or ALL AROUND / note defining exact edge applicability.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.4.1",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 722,
+        "xmin": 450,
+        "ymax": 816,
+        "xmax": 562
+      }
+    },
+    {
+      "id": "finding-p1-p3-16",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Front View, Hole Position Feature Control Frame (Zones L7-L9)",
+      "description": "The Ø6.5±0.2mm hole uses a positional tolerance of Ø0.2 relative to A, B, C on an RFS basis (no MMC modifier). If this hole provides clearance for an M6 fastener or hook pin, omitting the MMC modifier forfeits up to 0.2 mm of bonus positional tolerance.",
+      "impact": "Unnecessarily tightens machining/punching positional capability and increases inspection/scrap risk, particularly when combined with post-powder-coat hole buildup.",
+      "recommendedFix": "Evaluate mating fastener clearance; if a Ø6.1 mm virtual condition is functionally acceptable, add the MMC modifier (Ø0.2M | A | B | C) to allow functional bonus tolerance.",
+      "asmeCitation": "ASME-Y14.5-2018 10.3.1",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 668,
+        "xmin": 275,
+        "ymax": 706,
+        "xmax": 357
+      }
+    },
+    {
+      "id": "finding-p1-p3-17",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Title Block Sheet Size & Scale Cells (Zones Q19-R24)",
+      "description": "A 60 x 20 x 3.175 mm part is detailed at 1:1 scale on an oversized A0 sheet (841 x 1189 mm), leaving over 85% of the sheet blank and rendering the orthographic views very small relative to the drawing format.",
+      "impact": "When printed on standard shop-floor A3 or Letter paper, the 1:1 views and small dimension callouts become difficult to read.",
+      "recommendedFix": "Re-layout the drawing on an A3 or A4 sheet (or increase the orthographic view scale to 2:1 or 4:1) to improve shop-floor readability.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 920,
+        "xmin": 773,
+        "ymax": 934,
+        "xmax": 843
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1173478 - CANOPY HOOK (Rev B, drw-OI000045741-00025355)\n\n**Verdict:** REVISE (17 findings)\n\n**Executive Assessment:** This review of drawing 1173478 (CANOPY HOOK, Rev B) identified 17 findings (2 P0, 7 P1, 6 P2, and 2 P3) and concludes the drawing is not ready for production release without revision. Two critical P0 blockers will halt fabrication and QA acceptance: the title block computed mass (0.028kg) is more than triple the actual ~9 g mass of a 60 x 20 x 3.175 mm aluminum plate (with declared weight left as [*]), making Note 11's 5% mass verification impossible to pass, and Note 13's post-coat 0.2 mm general profile tolerance conflicts with raw 1/8\" sheet stock tolerances plus powder-coat buildup. Seven P1 issues—including missing -2018 standard year citation, self-referencing datum profile controls, clocking on the short 20 mm tumbled edge (Datum B) instead of the 60 mm edge (Datum C), conflicting edge-radius rules (R1 ±0.2 vs. tumbled 1 mm vs. R 0.2MM min), mixed inch/metric unit syntax, omitted THRU/hidden hole lines, and unrevisioned 3D model dependency—along with six P2 clarity/approval gaps and two P3 DFM/format suggestions must be resolved prior to release.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Title Block Weight Cells & General Note 11 (Zones F2-F9, Q19-R20):** [High Cost Impact] The title block lists COMPUTED WEIGHT as 0.028kg (28 g) and DECLARED WEIGHT as an unresolved placeholder [*], while Note 11 mandates verifying actual part mass within 5% of the title block mass. A 60 x 20 x 3.175 mm plate of Aluminum 5052-H32 (2.68 g/cm3) with a Ø6.5 mm hole and R1 edge radii weighs approximately 0.009 kg (9 g), making 0.028kg more than triple the physical part mass. -> Every compliant part produced to drawing dimensions will fail the Note 11 5% mass verification by roughly 68%, blocking inspection sign-off and shipment; enforcing a ±5% mass tolerance (~±0.45 g) on a sheet-metal coated part also drives significant QA weighing cost. -> Recompute the CAD mass for the Revision B (60 mm) geometry in Aluminum 5052-H32, replace [*] and 0.028kg with the true part mass (accounting for coating if measured post-finish), or remove Note 11 if mass verification is non-functional for this bracket.\n- **General Notes 3, 4, 9 & 13 (Zones B2-G6):** [High Cost Impact] Note 13 imposes a general Surface Profile tolerance of 0.2 mm relative to Datums A, B, and C on all unspecified surfaces, and Note 9 mandates that all dimensions apply after tumbling and powder coating. Applying a ±0.10 mm profile band to the raw 1/8\" Aluminum 5052-H32 sheet thickness (which already carries ~±0.10 mm mill tolerance) after adding ~0.05-0.13 mm per side of powder coat is physically conflicting. (ASME-Y14.5-2018 5.4) -> Parts fabricated from standard 1/8\" sheet stock and powder coated cannot reliably meet a 0.2 mm post-coat thickness profile without costly secondary surface grinding or extensive masking of faces and holes, resulting in high scrap rates or inflated unit price. -> Exclude raw stock thickness from the 0.2 mm general profile tolerance or widen the thickness/profile tolerance to cover ASTM B209 sheet tolerances plus powder-coat buildup, clarify pre-coat vs. post-coat dimensional applicability per feature, and specify a basic thickness if profile governs the back face.\n\n### P1 (Major)\n- **Title Block, Tolerance Standard Cell (Zones Q17-Q18):** The title block specifies TOLERANCE STANDARD: ASME Y14.5 without stating the mandatory -2018 edition designation. (ASME-Y14.5-2018 1.3) -> Omitting the standard revision year creates contractual and inspection ambiguity regarding whether ASME Y14.5-2018 or legacy 1994/2009 defaults apply, and per Section 1.5 an incomplete standard reference can cause non-Y14.5-2018 defaults to govern. -> Update the title block tolerance standard entry (or add a general note) to explicitly read ASME Y14.5-2018.\n- **Bottom View Datum A & General Note 13 (Zones N8, G2-G6):** Primary Datum A, Secondary Datum B, and Tertiary Datum C lack explicit form (flatness) and orientation (perpendicularity) tolerances. Instead, they fall under Note 13's unspecified profile tolerance (Profile 0.2 | A | B | C), causing the datum features to reference themselves in an equal bilateral profile zone. (ASME-Y14.5-2018 7.9) -> Self-referencing datum features lack unambiguous datum-qualification tolerances per 7.9, and per 11.4.3.1 an equal bilateral profile referencing itself restricts high-point interpretation to half-zone boundaries, creating CMM inspection disputes. -> Apply an explicit Flatness tolerance to Primary Datum A, Perpendicularity to Secondary Datum B relative to A, and Perpendicularity to Tertiary Datum C relative to A and B (or specify unilateral into-material profile with the U modifier on datum surfaces).\n- **Front View, Datums B and C (Zones J7-L4):** [High Cost Impact] Secondary Datum B is assigned to the short 20 mm left edge (whose flat contact height is reduced to ~1.1 mm by top and bottom R1 edge fillets on 3.175 mm stock), whereas Tertiary Datum C is assigned to the 3x longer 60 mm top edge. (ASME-Y14.5-2018 7.8) -> Clocking rotation in the primary plane on a short, tumbled, powder-coated ~1.1 mm tall edge amplifies angular fixture and CMM measurement error by 3x compared to the 60 mm edge, degrading repeatability and risking false positional rejections on the Ø6.5 hole. -> Swap Datums B and C so the 60 mm edge serves as Secondary Datum B to stabilize rotation and the 20 mm edge serves as Tertiary Datum C, unless functional mating strictly requires otherwise.\n- **Bottom View R1 ±0.2 TYP. & General Notes 4 and 10 (Zones C3, F3, M11-N13):** [High Cost Impact] Edge-radius specifications conflict across three locations: Note 4 specifies TUMBLED UNTIL ALL EDGES ARE SOFT, 1mm Radius, the Bottom View specifies R1 ±0.2 TYP. on the upper and lower edges, and Note 10 requires BREAK ALL SHARP EDGES TO R 0.2MM MINIMUM (also inserting a prohibited space between R and 0.2MM per 6.3.7). Holding ±0.2 mm on an R1 edge via mass tumbling is unreliable and risks eroding the Ø6.5±0.2 hole, while CNC ball-milling the edge adds high machining cost. (ASME-Y14.5-2018 4.1(d)) -> Inspectors face contradictory acceptance criteria (0.2 mm min vs. 1.0 ± 0.2 mm), and manufacturers may quote expensive secondary CNC corner-rounding operations to meet the ±0.2 mm tolerance. -> Consolidate Notes 4, 10, and the Bottom View callout into a single consistent edge requirement (e.g., remove R1 ±0.2 TYP. if tumbled edge softening R0.2 MIN or R0.5-R1.0 reference is acceptable, or explicitly limit R1 ±0.2 to required outer perimeter edges) and format Note 10 without a space as R0.2 MIN.\n- **General Note 3, Front View, Bottom View & Title Block (Zones B2, L8, N12, Q23):** Multiple unit-formatting violations appear: the title block uses ALL DIMENSIONS IN MM instead of the mandatory wording UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS (4.2.3); Note 3 specifies THICKNESS : 1/8\" as a fractional inch without decimal value or IN suffix on a metric drawing (4.2.4, 4.3); and Ø6.5±0.2mm and (3.175mm) redundantly append mm on a metric drawing. (ASME-Y14.5-2018 4.2.4) -> Violates ASME Y14.5-2018 unit syntax and introduces potential unit-conversion errors between fractional inch stock callouts and metric tolerances. -> Change the title block unit note to UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS, specify sheet thickness as 3.175 (or 0.125 IN with (1/8\" STOCK) in parentheses), and remove redundant mm suffixes from Ø6.5±0.2 and (3.175).\n- **Front View Hole Callout & Orthographic Side/Bottom Views (Zones L7-L9):** The Ø6.5±0.2mm hole callout does not include THRU, and neither the Bottom View nor the Right Side View shows hidden lines for the hole. (ASME-Y14.5-2018 4.5.10) -> It is not visually confirmed in the 2D orthographic views whether the hole passes completely through the plate or is blind, creating ambiguity on the shop floor without interrogating the 3D CAD model. -> Append THRU to the hole callout (Ø6.5±0.2 THRU) and add hidden lines depicting the through-hole in the Bottom and Right Side views.\n- **General Note 1 & Front View Outer Corners (Zones A2-A18, K5-L11):** Note 1 delegates all unspecified nominal geometry—including the four rounded outer corners of the plate, which are completely undimensioned on the 2D drawing—to the 3D MODEL OF SAME PART NUMBER without specifying the exact CAD model revision or MBD standard (ASME Y14.41). Revision B shortened the part by 30 mm, making revision synchronization critical. (ASME-Y14.5-2018 4.1(b)) -> If a supplier pulls Revision A of the 3D model or attempts to inspect without CAD access, the part length and corner radii cannot be independently verified from the 2D drawing. -> Explicitly state the controlling 3D CAD revision (e.g., REVISION B) and ASME Y14.41 authority in Note 1, and add explicit corner radius dimensions on the Front View.\n\n### P2 (Minor / Clarity)\n- **General Note 12 (Zones F2-G11):** [High Cost Impact] Note 12 defines SC = SIGNIFICANT CHARACTERISTIC requiring 1.67 Cpk process capability or 100% inspection, but no dimension, tolerance, or feature control frame on the drawing is flagged with SC. (ASME-Y14.5-2018 4.1(d)) -> Suppliers may either ignore the requirement or unnecessarily apply 1.67 Cpk / 100% inspection to all features out of caution, inflating part cost and causing QA audit discrepancies. -> Flag the specific functional feature(s) with SC where statistical process control is required, or remove Note 12 if no significant characteristics apply.\n- **General Notes 6 & 7 (Zones D2-E15):** Note 6 requires APPROPRIATE LOT/BATCH MARKINGS ON PART and Note 7 references part-number labeling, yet no marking location, text size, marking method (e.g., laser etch, ink stamp, bag tag), or pre/post-powder-coat requirement is defined on this small 60 x 20 mm part. (ASME-Y14.5-2018 4.1(d)) -> Unclear permanent marking instructions risk obscuring functional/datum faces, damaging powder coat corrosion protection, or creating unreadable markings. -> Specify the exact marking zone, method, character height, and whether marking applies post-coating (or permit bag/tag batch labeling in Note 6).\n- **General Note 4 Surface Finish Line (Zones C2-C8):** Note 4 specifies GENERAL SURFACE FINISH: MAX 3.2um Ra UNLESS OTHERWISE SPECIFIED directly beneath POWDER COATED without an ASME Y14.36 surface texture symbol and without clarifying whether the roughness limit applies to the bare aluminum prior to coating or to the final powder-coated surface. (ASME-Y14.5-2018 4.1(s)) -> Powder-coated surfaces commonly exhibit orange-peel texture exceeding 3.2 um Ra, leading to inspection disputes over pre-coat vs. post-coat measurement. -> Clarify that 3.2 um Ra applies to the bare metal surface prior to powder coating (or reference the finish specification for cured coating texture) using a standard ASME Y14.36 surface finish symbol.\n- **Title Block Approval & Date Cells (Zones Q17-R18):** The CHECKED, MFG. APPROVAL, and QUALITY APPROVAL signature blocks are blank on a Revision B drawing, and the title block DATE remains 11/4/2025 (Rev A initial release) instead of 2/23/2026 (Rev B date). -> Indicates the drawing was revised without formal engineering, manufacturing, and quality sign-offs and creates conflicting release-date records. -> Complete all required check, manufacturing, and quality approvals and update the title block date to match Revision B (2/23/2026).\n- **Right View & Front View Dimensions 20 and 10 (Zones K11, K15):** The basic dimension 20 is placed inside the Right Side View outline despite ample surrounding whitespace, and both basic dimensions 10 (Front View) and 20 (Right View) are rotated vertically instead of reading horizontally from the bottom of the drawing. (ASME-Y14.5-2018 4.4.8) -> Reduces view legibility and violates ASME Y14.5-2018 unidirectional reading direction and external dimension placement practices. -> Move the basic dimension 20 outside the Right Side View outline and orient both 10 and 20 horizontally so all text reads from the bottom of the sheet.\n- **Bottom View, R1 ±0.2 TYP. Callout (Zones M11-N13):** The R1 ±0.2 TYP. callout uses a single leader branching into two arrowheads on the right-hand edge fillets and relies on TYP. without specifying exact feature count or full perimeter applicability. (ASME-Y14.5-2018 4.4.4.1) -> Creates ambiguity regarding whether R1 ±0.2 applies only to the two pointed-to edges, all four outer top/bottom edges, or also the hole rim. -> Replace the branched leader and TYP. abbreviation with an explicit feature count or ALL AROUND / note defining exact edge applicability.\n\n### P3 (Suggestion)\n- **Front View, Hole Position Feature Control Frame (Zones L7-L9):** [High Cost Impact] The Ø6.5±0.2mm hole uses a positional tolerance of Ø0.2 relative to A, B, C on an RFS basis (no MMC modifier). If this hole provides clearance for an M6 fastener or hook pin, omitting the MMC modifier forfeits up to 0.2 mm of bonus positional tolerance. (ASME-Y14.5-2018 10.3.1) -> Unnecessarily tightens machining/punching positional capability and increases inspection/scrap risk, particularly when combined with post-powder-coat hole buildup. -> Evaluate mating fastener clearance; if a Ø6.1 mm virtual condition is functionally acceptable, add the MMC modifier (Ø0.2M | A | B | C) to allow functional bonus tolerance.\n- **Title Block Sheet Size & Scale Cells (Zones Q19-R24):** A 60 x 20 x 3.175 mm part is detailed at 1:1 scale on an oversized A0 sheet (841 x 1189 mm), leaving over 85% of the sheet blank and rendering the orthographic views very small relative to the drawing format. -> When printed on standard shop-floor A3 or Letter paper, the 1:1 views and small dimension callouts become difficult to read. -> Re-layout the drawing on an A3 or A4 sheet (or increase the orthographic view scale to 2:1 or 4:1) to improve shop-floor readability.",
+  "analyzedAt": "2026-12-16T01:23:32.717Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

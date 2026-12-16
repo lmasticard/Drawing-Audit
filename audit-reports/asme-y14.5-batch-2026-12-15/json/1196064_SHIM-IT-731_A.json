@@ -1,0 +1,240 @@
+{
+  "drawingName": "1196064 - SHIM-IT-731 (Rev A)",
+  "executive_summary": "This audit of drawing 1196064 - SHIM-IT-731 (Rev A) identified 12 actionable findings (2 P0, 4 P1, 4 P2, and 2 P3) that currently prevent the drawing from being released for production. The critical blockers stem from relying on an uncontrolled CAD model for all unmarked geometry without a general tolerance or Profile of a Surface control, as well as having zero datums or geometric tolerances to define the functional 5.7 mm to 6.9 mm tapered wedge surfaces. Major risks include an incomplete ASME Y14.5 year citation, contradictory 3D-printing versus injection-molding boilerplate notes, missing cross-sectional views for slot/step depths, and a 'PRINT FLAT ON BED' mandate that introduces high-cost Z-axis stair-stepping on the shim taper. Resolving the CAD/GD&T definition, aligning the additive manufacturing notes, and cleaning up the four minor title-block and clarity items will make the drawing inspection-ready and more economical to produce.",
+  "generalAssessment": "This audit of drawing 1196064 - SHIM-IT-731 (Rev A) identified 12 actionable findings (2 P0, 4 P1, 4 P2, and 2 P3) that currently prevent the drawing from being released for production. The critical blockers stem from relying on an uncontrolled CAD model for all unmarked geometry without a general tolerance or Profile of a Surface control, as well as having zero datums or geometric tolerances to define the functional 5.7 mm to 6.9 mm tapered wedge surfaces. Major risks include an incomplete ASME Y14.5 year citation, contradictory 3D-printing versus injection-molding boilerplate notes, missing cross-sectional views for slot/step depths, and a 'PRINT FLAT ON BED' mandate that introduces high-cost Z-axis stair-stepping on the shim taper. Resolving the CAD/GD&T definition, aligning the additive manufacturing notes, and cleaning up the four minor title-block and clarity items will make the drawing inspection-ready and more economical to produce.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 1, Zone E2-F8",
+      "description": "Note 1 states 'UNMARKED DIMENSIONS TO BE TAKEN FROM SUPPLIED CAD MODEL OF SAME PART NUMBER', yet the drawing lacks a general tolerance block, a general Profile of a Surface tolerance, an 'UNTOLERANCED DIMENSIONS ARE BASIC' note, and an authoritative CAD revision/file specification.",
+      "impact": "All features other than the four overall dimensions—including the five vertical slots, corner radii, upper step geometry, taper ramp contour, and '731' marking—have no defined tolerance and cannot be legally fabricated or inspected for acceptance.",
+      "recommendedFix": "Add an explicit CAD model authority note citing part number, revision, and file format, add 'UNTOLERANCED DIMENSIONS ARE BASIC' (or invoke ASME Y14.5-2018 1.4.8), and apply an All-Over Profile of a Surface tolerance (e.g., Profile 0.4 relative to A|B|C) to govern all CAD-queried geometry.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 574,
+        "xmin": 38,
+        "ymax": 604,
+        "xmax": 640
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Center Orthographic View (Side Profile), Zone B13-E14",
+      "description": "No Datum Feature Symbols or geometric tolerances (Flatness, Angularity, or Profile) exist anywhere on the drawing, leaving the functional wedge thicknesses 5.7 ±0.2 and 6.9 ±0.2 and the tapered surface completely unreferenced to a Datum Reference Frame.",
+      "impact": "Because a shim's primary function depends on wedge angle, surface flatness, and controlled thickness between non-parallel faces, direct plus/minus dimensions without a datum plane create severe measurement ambiguity during inspection and risk assembly misalignment.",
+      "recommendedFix": "Establish the flat mating face (with '731') as Primary Datum A with a Flatness control, establish Secondary and Tertiary datums on orthogonal edges, convert the wedge dimensions and upper step to Basic dimensions, and control the sloped shim surface with a Profile of a Surface or Angularity FCF.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 142,
+        "xmin": 519,
+        "ymax": 430,
+        "xmax": 602
+      }
+    },
+    {
+      "id": "finding-p1-p1-3",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Top Cell), Zone Q19-Q21",
+      "description": "The title block cites 'TOLERANCE STANDARD ASME Y14.5' without the mandatory revision year designation '-2018'.",
+      "impact": "Omitting the exact 'ASME Y14.5-2018' designation fails mandatory standard invocation and creates contractual ambiguity regarding which revision rules apply (or defaults to ASME PDS-1.1-2013 under 1.5).",
+      "recommendedFix": "Update the title block standard callout to explicitly read 'ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 884,
+        "xmin": 791,
+        "ymax": 898,
+        "xmax": 905
+      }
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Notes 3, 6, and 7, Zone G1-R15",
+      "description": "General notes contain conflicting manufacturing process specifications: Note 3 specifies FFF 3D printing ('ASA-CF', 'PRINT FLAT ON BED', 'INFILL TYPE = GYROID', 'INFILL = 60%'), while Note 6 references '(Molded Plastics)' and 'MOLD RELEASE' and Note 7 references 'ANODIZING, TUMBLING, SHOTPEEN'.",
+      "impact": "Contradictory boilerplate notes create supplier confusion regarding intended fabrication method, surface finish expectations, and incoming quality inspection criteria.",
+      "recommendedFix": "Remove inapplicable injection-molding and metal-finishing boilerplate from Notes 6 and 7, and tailor cleanliness and final-dimension notes specifically to polymer FFF additive manufacturing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 660,
+        "xmin": 38,
+        "ymax": 952,
+        "xmax": 632
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 3.c, Zone H2-J4",
+      "description": "Note 3.c.i mandates 'PRINT FLAT ON BED' without identifying which face rests on the build plate, while the part features a shallow 1.2 mm taper (5.7 ±0.2 to 6.9 ±0.2) on one large face and '731' marking on the opposing face.",
+      "impact": "Printing flat on the '731' face places the shallow ~3 degree shim taper along the Z-axis, producing severe layer stair-stepping that jeopardizes the ±0.2 mm thickness tolerance and forces ultra-fine layer heights or secondary machining, driving up print time and unit cost.",
+      "recommendedFix": "Remove the restrictive 'PRINT FLAT ON BED' mandate or explicitly specify an optimal build orientation (such as standing vertically on a flat edge) along with required layer height and perimeter count to achieve the taper accuracy economically.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 693,
+        "xmin": 52,
+        "ymax": 763,
+        "xmax": 175
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right Orthographic View, Zone B15-E22",
+      "description": "No section view, detail view, hidden lines, or depth dimensions are provided to clarify the cross-sectional geometry of the five vertical slots, the upper vertical step on the tapered face, or whether the '731' marking is raised or recessed.",
+      "impact": "Shop-floor machinists, print operators, and inspectors cannot visually verify slot depth, step height, or marking relief direction without opening the native CAD file, increasing the risk of support-material or interference errors.",
+      "recommendedFix": "Add a cross-sectional view through the five slots and '731' marking (with Basic or toleranced depth and step-height callouts) so all internal and recessed geometry is clearly depicted.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 206,
+        "xmin": 665,
+        "ymax": 386,
+        "xmax": 898
+      }
+    },
+    {
+      "id": "finding-p1-p2-7",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 5, Zone N1-P14",
+      "description": "Note 5 instructs 'PLACE LABEL WHERE SHOWN', while sub-note 5.a specifies 'Bulk part label on bag or container' and no label symbol or location leader is shown anywhere on the drawing views.",
+      "impact": "Creates minor drafting ambiguity for shipping and receiving personnel regarding whether a physical label must also be applied directly to the part.",
+      "recommendedFix": "Delete 'PLACE LABEL WHERE SHOWN' from Note 5 so it aligns unambiguously with bulk bag/container labeling in Note 5.a.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 814,
+        "xmin": 38,
+        "ymax": 860,
+        "xmax": 586
+      }
+    },
+    {
+      "id": "finding-p1-p2-8",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right Orthographic View, Zone C22",
+      "description": "The overall height dimension '25 ±0.2' is oriented vertically to read from the right side of the sheet rather than horizontally (unidirectional) from the bottom.",
+      "impact": "Violates ASME Y14.5-2018 unidirectional reading conventions and reduces readability on a landscape drawing sheet.",
+      "recommendedFix": "Rotate the '25 ±0.2' dimension text to read horizontally from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 271,
+        "xmin": 941,
+        "ymax": 323,
+        "xmax": 955
+      }
+    },
+    {
+      "id": "finding-p1-p2-9",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (Units Cell), Zone Q19-Q21",
+      "description": "The title block uses the abbreviated note 'ALL DIMENSIONS IN MM, UNLESS OTHERWISE SPECIFIED' instead of the full unit name wording required by ASME Y14.5-2018 4.2.3.",
+      "impact": "Minor standards compliance gap in unit identification formatting.",
+      "recommendedFix": "Update the units note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 895,
+        "xmin": 791,
+        "ymax": 909,
+        "xmax": 905
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block (DRAWN Cell), Zone Q19",
+      "description": "The 'DRAWN:' field in the title block is completely blank.",
+      "impact": "Reduces document control traceability between the drafter and the responsible engineer listed in the revision block.",
+      "recommendedFix": "Populate the 'DRAWN:' cell with the name or initials of the drafter prior to release.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 907,
+        "xmin": 791,
+        "ymax": 926,
+        "xmax": 849
+      }
+    },
+    {
+      "id": "finding-p1-p3-11",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, General Note 3.c, Zone H2-J4",
+      "description": "Specifying 'INFILL TYPE = GYROID' and 'INFILL = 60%' for a thin 5.7–6.9 mm structural shim is suboptimal for compressive stiffness and print speed compared to 100% solid perimeters or rectilinear fill.",
+      "impact": "Gyroid toolpaths increase nozzle acceleration changes and print cycle time without providing higher compressive rigidity than solid/rectilinear infill, unnecessarily increasing part cost.",
+      "recommendedFix": "Specify 100% solid infill (or full perimeters) with vertical edge orientation if maximum shim stiffness and faster cycle time are desired, or relax infill constraints to allow supplier DFM optimization.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 693,
+        "xmin": 52,
+        "ymax": 763,
+        "xmax": 175
+      }
+    },
+    {
+      "id": "finding-p1-p3-12",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left Orthographic View ('731' Marking), Zone C5-D6",
+      "description": "The '731' marking appears on the primary flat face without an explicit note confirming it is recessed (debossed) rather than proud (embossed).",
+      "impact": "If embossed or subject to first-layer elephant-foot spread during printing, the marking could create high spots that prevent the shim from seating flush against its mating surface.",
+      "recommendedFix": "Confirm '731' is debossed into the flat face (e.g., 0.3–0.5 mm deep) and add a local note specifying recessed marking with zero protrusion above the datum surface.",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 306,
+        "xmin": 236,
+        "ymax": 369,
+        "xmax": 258
+      }
+    }
+  ],
+  "markdown": "# Drawing: 1196064 - SHIM-IT-731 (Rev A)\n\n**Verdict:** REVISE (12 findings)\n\n**Executive Assessment:** This audit of drawing 1196064 - SHIM-IT-731 (Rev A) identified 12 actionable findings (2 P0, 4 P1, 4 P2, and 2 P3) that currently prevent the drawing from being released for production. The critical blockers stem from relying on an uncontrolled CAD model for all unmarked geometry without a general tolerance or Profile of a Surface control, as well as having zero datums or geometric tolerances to define the functional 5.7 mm to 6.9 mm tapered wedge surfaces. Major risks include an incomplete ASME Y14.5 year citation, contradictory 3D-printing versus injection-molding boilerplate notes, missing cross-sectional views for slot/step depths, and a 'PRINT FLAT ON BED' mandate that introduces high-cost Z-axis stair-stepping on the shim taper. Resolving the CAD/GD&T definition, aligning the additive manufacturing notes, and cleaning up the four minor title-block and clarity items will make the drawing inspection-ready and more economical to produce.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, General Note 1, Zone E2-F8:** Note 1 states 'UNMARKED DIMENSIONS TO BE TAKEN FROM SUPPLIED CAD MODEL OF SAME PART NUMBER', yet the drawing lacks a general tolerance block, a general Profile of a Surface tolerance, an 'UNTOLERANCED DIMENSIONS ARE BASIC' note, and an authoritative CAD revision/file specification. (ASME-Y14.5-2018 4.1(a)) -> All features other than the four overall dimensions—including the five vertical slots, corner radii, upper step geometry, taper ramp contour, and '731' marking—have no defined tolerance and cannot be legally fabricated or inspected for acceptance. -> Add an explicit CAD model authority note citing part number, revision, and file format, add 'UNTOLERANCED DIMENSIONS ARE BASIC' (or invoke ASME Y14.5-2018 1.4.8), and apply an All-Over Profile of a Surface tolerance (e.g., Profile 0.4 relative to A|B|C) to govern all CAD-queried geometry.\n- **Sheet 1, Center Orthographic View (Side Profile), Zone B13-E14:** No Datum Feature Symbols or geometric tolerances (Flatness, Angularity, or Profile) exist anywhere on the drawing, leaving the functional wedge thicknesses 5.7 ±0.2 and 6.9 ±0.2 and the tapered surface completely unreferenced to a Datum Reference Frame. (ASME-Y14.5-2018 4.1(d)) -> Because a shim's primary function depends on wedge angle, surface flatness, and controlled thickness between non-parallel faces, direct plus/minus dimensions without a datum plane create severe measurement ambiguity during inspection and risk assembly misalignment. -> Establish the flat mating face (with '731') as Primary Datum A with a Flatness control, establish Secondary and Tertiary datums on orthogonal edges, convert the wedge dimensions and upper step to Basic dimensions, and control the sloped shim surface with a Profile of a Surface or Angularity FCF.\n\n### P1 (Major)\n- **Sheet 1, Title Block (Top Cell), Zone Q19-Q21:** The title block cites 'TOLERANCE STANDARD ASME Y14.5' without the mandatory revision year designation '-2018'. (ASME-Y14.5-2018 1.3) -> Omitting the exact 'ASME Y14.5-2018' designation fails mandatory standard invocation and creates contractual ambiguity regarding which revision rules apply (or defaults to ASME PDS-1.1-2013 under 1.5). -> Update the title block standard callout to explicitly read 'ASME Y14.5-2018'.\n- **Sheet 1, General Notes 3, 6, and 7, Zone G1-R15:** General notes contain conflicting manufacturing process specifications: Note 3 specifies FFF 3D printing ('ASA-CF', 'PRINT FLAT ON BED', 'INFILL TYPE = GYROID', 'INFILL = 60%'), while Note 6 references '(Molded Plastics)' and 'MOLD RELEASE' and Note 7 references 'ANODIZING, TUMBLING, SHOTPEEN'. (ASME-Y14.5-2018 4.1(d)) -> Contradictory boilerplate notes create supplier confusion regarding intended fabrication method, surface finish expectations, and incoming quality inspection criteria. -> Remove inapplicable injection-molding and metal-finishing boilerplate from Notes 6 and 7, and tailor cleanliness and final-dimension notes specifically to polymer FFF additive manufacturing.\n- **Sheet 1, General Note 3.c, Zone H2-J4:** [High Cost Impact] Note 3.c.i mandates 'PRINT FLAT ON BED' without identifying which face rests on the build plate, while the part features a shallow 1.2 mm taper (5.7 ±0.2 to 6.9 ±0.2) on one large face and '731' marking on the opposing face. -> Printing flat on the '731' face places the shallow ~3 degree shim taper along the Z-axis, producing severe layer stair-stepping that jeopardizes the ±0.2 mm thickness tolerance and forces ultra-fine layer heights or secondary machining, driving up print time and unit cost. -> Remove the restrictive 'PRINT FLAT ON BED' mandate or explicitly specify an optimal build orientation (such as standing vertically on a flat edge) along with required layer height and perimeter count to achieve the taper accuracy economically.\n- **Sheet 1, Right Orthographic View, Zone B15-E22:** No section view, detail view, hidden lines, or depth dimensions are provided to clarify the cross-sectional geometry of the five vertical slots, the upper vertical step on the tapered face, or whether the '731' marking is raised or recessed. (ASME-Y14.5-2018 4.1(b)) -> Shop-floor machinists, print operators, and inspectors cannot visually verify slot depth, step height, or marking relief direction without opening the native CAD file, increasing the risk of support-material or interference errors. -> Add a cross-sectional view through the five slots and '731' marking (with Basic or toleranced depth and step-height callouts) so all internal and recessed geometry is clearly depicted.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, General Note 5, Zone N1-P14:** Note 5 instructs 'PLACE LABEL WHERE SHOWN', while sub-note 5.a specifies 'Bulk part label on bag or container' and no label symbol or location leader is shown anywhere on the drawing views. (ASME-Y14.5-2018 4.1(d)) -> Creates minor drafting ambiguity for shipping and receiving personnel regarding whether a physical label must also be applied directly to the part. -> Delete 'PLACE LABEL WHERE SHOWN' from Note 5 so it aligns unambiguously with bulk bag/container labeling in Note 5.a.\n- **Sheet 1, Right Orthographic View, Zone C22:** The overall height dimension '25 ±0.2' is oriented vertically to read from the right side of the sheet rather than horizontally (unidirectional) from the bottom. (ASME-Y14.5-2018 4.4.5) -> Violates ASME Y14.5-2018 unidirectional reading conventions and reduces readability on a landscape drawing sheet. -> Rotate the '25 ±0.2' dimension text to read horizontally from the bottom of the drawing.\n- **Sheet 1, Title Block (Units Cell), Zone Q19-Q21:** The title block uses the abbreviated note 'ALL DIMENSIONS IN MM, UNLESS OTHERWISE SPECIFIED' instead of the full unit name wording required by ASME Y14.5-2018 4.2.3. (ASME-Y14.5-2018 4.2.3) -> Minor standards compliance gap in unit identification formatting. -> Update the units note to 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Sheet 1, Title Block (DRAWN Cell), Zone Q19:** The 'DRAWN:' field in the title block is completely blank. -> Reduces document control traceability between the drafter and the responsible engineer listed in the revision block. -> Populate the 'DRAWN:' cell with the name or initials of the drafter prior to release.\n\n### P3 (Suggestion)\n- **Sheet 1, General Note 3.c, Zone H2-J4:** [High Cost Impact] Specifying 'INFILL TYPE = GYROID' and 'INFILL = 60%' for a thin 5.7–6.9 mm structural shim is suboptimal for compressive stiffness and print speed compared to 100% solid perimeters or rectilinear fill. -> Gyroid toolpaths increase nozzle acceleration changes and print cycle time without providing higher compressive rigidity than solid/rectilinear infill, unnecessarily increasing part cost. -> Specify 100% solid infill (or full perimeters) with vertical edge orientation if maximum shim stiffness and faster cycle time are desired, or relax infill constraints to allow supplier DFM optimization.\n- **Sheet 1, Left Orthographic View ('731' Marking), Zone C5-D6:** The '731' marking appears on the primary flat face without an explicit note confirming it is recessed (debossed) rather than proud (embossed). -> If embossed or subject to first-layer elephant-foot spread during printing, the marking could create high spots that prevent the shim from seating flush against its mating surface. -> Confirm '731' is debossed into the flat face (e.g., 0.3–0.5 mm deep) and add a local note specifying recessed marking with zero protrusion above the datum surface.",
+  "analyzedAt": "2026-12-16T01:29:54.321Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}

@@ -1,0 +1,249 @@
+{
+  "drawingName": "1248196_-_LATCH_LEVER_A.pdf (1248196 - LATCH LEVER, WINDOW)",
+  "executive_summary": "Drawing 1248196 (LATCH LEVER, WINDOW) is not ready for manufacturing release and contains 13 total findings: 3 P0 blockers, 5 P1 major issues, 4 P2 minor clarity/DFM issues, and 1 P3 suggestion. The critical blockers stem from severe under-dimensioning—omitting all pivot hole/counterbore diameters, internal chamfer angles, hole center location, lever arm thickness, and blend/tip radii—combined with a complete absence of tolerances across all six visible dimensions. Major compliance and design-intent gaps include an incomplete 'ASME Y14.5' standard citation missing the '-2018' year, an incomplete '6061 Alloy' material callout lacking temper and coating, zero Datum Feature Symbols or GD&T controls, non-standard unit wording, and an ambiguous '2.99' dimension, alongside minor readability, title-block sign-off, and cost-driving sharp-corner and unrounded-nominal issues.",
+  "generalAssessment": "Drawing 1248196 (LATCH LEVER, WINDOW) is not ready for manufacturing release and contains 13 total findings: 3 P0 blockers, 5 P1 major issues, 4 P2 minor clarity/DFM issues, and 1 P3 suggestion. The critical blockers stem from severe under-dimensioning—omitting all pivot hole/counterbore diameters, internal chamfer angles, hole center location, lever arm thickness, and blend/tip radii—combined with a complete absence of tolerances across all six visible dimensions. Major compliance and design-intent gaps include an incomplete 'ASME Y14.5' standard citation missing the '-2018' year, an incomplete '6061 Alloy' material callout lacking temper and coating, zero Datum Feature Symbols or GD&T controls, non-standard unit wording, and an ambiguous '2.99' dimension, alongside minor readability, title-block sign-off, and cost-driving sharp-corner and unrounded-nominal issues.",
+  "findings": [
+    {
+      "id": "finding-p1-p0-1",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A & Right View, Zones A5-B6 & C9-C10",
+      "description": "Critical internal and locating dimensions for the pivot hole feature are completely omitted: the through-hole diameter, the stepped counterbore/recess diameter, the internal conical/chamfer angle visible in Section A-A, and the vertical/horizontal center location of the Ø21.55 boss/hole relative to the lever edges are all missing.",
+      "impact": "The part cannot be machined or inspected without guessing or scaling the CAD/PDF geometry, which is strictly prohibited and creates a high risk of mating fastener or pivot pin interference.",
+      "recommendedFix": "Add explicit toleranced diameters for the through-hole and stepped counterbore/recess, specify the internal chamfer/countersink angle, and locate the Ø21.55 boss and hole center with Basic dimensions from defined datum edges.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 89,
+        "xmin": 412,
+        "ymax": 220,
+        "xmax": 507
+      }
+    },
+    {
+      "id": "finding-p1-p0-2",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View & Center View, Zones C3-F3 & C5-F7",
+      "description": "Essential external profile dimensions are missing, including the main lever arm thickness, the offset/step geometry between the lever blade and the Ø21.55 head, the neck blend fillet radius, and the bottom-end corner radii/chamfers.",
+      "impact": "Fabrication of the lever blade thickness, contoured neck transition, and latch tip is impossible without assumptions, preventing quoting, CAM programming, and first-article inspection.",
+      "recommendedFix": "Dimension the lever arm thickness, head-to-arm offset, neck blend radii, and bottom tip corner radii/chamfers completely (or invoke an authoritative 3D MBD CAD dataset with a general Profile tolerance).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(b)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 341,
+        "xmin": 205,
+        "ymax": 732,
+        "xmax": 245
+      }
+    },
+    {
+      "id": "finding-p1-p0-3",
+      "priority": "P0",
+      "pageNumber": 1,
+      "location": "Sheet 1, Global (All Dimensions & Missing Tolerance Block)",
+      "description": "Every dimension on the drawing (162.43, 26, Ø21.55, 2.99, 2.43, 2.8) lacks a direct tolerance, and no general tolerance block or general profile tolerance note exists anywhere on the sheet.",
+      "impact": "Untoleranced features have no legal acceptance limits, making pass/fail inspection impossible and causing suppliers to either reject the RFQ or assume tight tolerances that inflate price.",
+      "recommendedFix": "Add a standard general tolerance block (or invoke a general Profile of a Surface tolerance with Basic dimensions per ASME Y14.5-2018 11.2.3) and apply explicit tolerances to all functional features such as the pivot hole and Ø21.55 head.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(a)",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt"
+    },
+    {
+      "id": "finding-p1-p1-4",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone G7-G8 (TOLERANCE STANDARD)",
+      "description": "The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory revision year '-2018'.",
+      "impact": "Omitting the revision year violates ASME Y14.5-2018 invocation rules and introduces ambiguity over whether 1994, 2009, 2018, or default ASME PDS-1.1-2013 interpretation applies.",
+      "recommendedFix": "Update the title block entry or add a general note stating 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018'.",
+      "asmeCitation": "ASME-Y14.5-2018 1.3",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 830,
+        "xmin": 404,
+        "ymax": 850,
+        "xmax": 551
+      }
+    },
+    {
+      "id": "finding-p1-p1-5",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone H8-H9 (MATERIAL)",
+      "description": "The material callout '6061 Alloy' omits the required heat-treat temper (e.g., T6, T651, O) and governing material specification (e.g., ASTM B209/B211), and no surface finish or protective coating (e.g., anodize) is specified.",
+      "impact": "6061-O vs. 6061-T6 differs by roughly 4x in yield strength and differs substantially in machinability; a window latch lever made in annealed 6061-O could permanently bend in service, and bare aluminum may corrode without finish callouts.",
+      "recommendedFix": "Specify the exact alloy temper and standard (e.g., 'ALUMINUM 6061-T6 PER ASTM B209 / B211') and add surface finish/coating requirements (plus a pre/post-finish dimensional applicability note per 5.4.1 if plated/anodized).",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(e)",
+      "costImpact": false,
+      "category": "Design Intent",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 921,
+        "xmin": 551,
+        "ymax": 939,
+        "xmax": 692
+      }
+    },
+    {
+      "id": "finding-p1-p1-6",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Right View & Center View, Zones C5-C10",
+      "description": "No Datum Feature Symbols (A, B, C) or Feature Control Frames are defined anywhere on the drawing to establish a Datum Reference Frame or control orientation/location of the pivot hole and Ø21.55 boss.",
+      "impact": "Size dimensions alone do not control perpendicularity, coaxiality, or location between features; without datums and geometric tolerances, the pivot bore could be tilted relative to the 26 mm lever faces and bind during actuation.",
+      "recommendedFix": "Establish functional datums (e.g., Datum A on a primary flat side face, Datum B on the pivot bore or back edge, Datum C to clock the lever) and apply Perpendicularity/Position/Profile Feature Control Frames.",
+      "asmeCitation": "ASME-Y14.5-2018 7.9",
+      "costImpact": false,
+      "category": "GD&T Compliance",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 307,
+        "xmin": 694,
+        "ymax": 410,
+        "xmax": 780
+      }
+    },
+    {
+      "id": "finding-p1-p1-7",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block, Zone G11-G12 (ALL DIMENSIONS IN MM)",
+      "description": "The unit note states 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 phrasing, and uses uppercase 'MM' instead of 'MILLIMETERS'.",
+      "impact": "Does not comply with ASME Y14.5-2018 4.2.3 mandatory single-unit drawing identification wording.",
+      "recommendedFix": "Replace 'ALL DIMENSIONS IN MM' with 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.",
+      "asmeCitation": "ASME-Y14.5-2018 4.2.3",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 830,
+        "xmin": 863,
+        "ymax": 850,
+        "xmax": 983
+      }
+    },
+    {
+      "id": "finding-p1-p1-8",
+      "priority": "P1",
+      "pageNumber": 1,
+      "location": "Sheet 1, Left View, Zone C3",
+      "description": "The dimension '2.99' at the top of the Left View has extension lines terminating ambiguously near the hole centerline and upper boss step without clearly identifying which physical edges or surfaces are being measured.",
+      "impact": "Multiple interpretations are possible during machining and inspection (wall thickness vs. step width vs. center offset), risking scrapped parts.",
+      "recommendedFix": "Re-route the extension lines cleanly to visible physical edges (or move the dimension to Section A-A / a dedicated Detail View at larger scale) so the referenced feature is unmistakable.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(d)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 276,
+        "xmin": 182,
+        "ymax": 368,
+        "xmax": 235
+      }
+    },
+    {
+      "id": "finding-p1-p2-9",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A, Zone B5-B6",
+      "description": "Several dimensions use oddly specific unrounded CAD-conversion values (162.43, Ø21.55, 2.99, 2.43) rather than clean metric nominals, and Section A-A depicts sharp 90-degree internal step corners on the right-side counterbore/recess without corner radii or relief.",
+      "impact": "Sharp internal step corners cannot be produced with standard endmills/drills without leaving a corner radius or requiring custom form tools/EDM, and non-standard nominals like Ø21.55 or 2.43 paired with missing tolerances force custom programming and increase CNC cycle and inspection cost.",
+      "recommendedFix": "Rationalize non-critical dimensions to clean metric values (e.g., 162.5, Ø21.5 or Ø22, 3, 2.5), specify an allowable internal corner radius (e.g., R0.3 MAX) or undercut in the counterbore, and apply generous general tolerances to non-mating features.",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 165,
+        "xmin": 413,
+        "ymax": 220,
+        "xmax": 461
+      }
+    },
+    {
+      "id": "finding-p1-p2-10",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Section A-A, Zone A5-A6",
+      "description": "The '2.43' and '2.8' dimensions above Section A-A are crowded together with cramped opposing arrowheads and a jogged leader, and the Left/Right orthographic views lack hidden lines or a Detail View to visually clarify the internal bore transition shown in Section A-A.",
+      "impact": "Poor readability increases the chance of shop-floor misreading of the counterbore/step depths (2.43 vs. 2.8) during setup and inspection.",
+      "recommendedFix": "Add a magnified Detail View (e.g., 4:1) of Section A-A and the upper head, stagger and space the 2.43 and 2.8 dimensions cleanly outside the view, and show hidden lines where helpful for hole orientation.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(g)",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 89,
+        "xmin": 412,
+        "ymax": 130,
+        "xmax": 507
+      }
+    },
+    {
+      "id": "finding-p1-p2-11",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Title Block & Revision Block, Zones A10-A12 & G4-H12",
+      "description": "The title block has blank sign-off cells (DRAWN, CHECKED, MFG. APPROVAL, QUALITY APPROVAL, Responsible), unresolved placeholder asterisks '[*]' for DECLARED WEIGHT, COMPUTED WEIGHT, and Revision, and lists 'SHEET: 1' without total sheet count.",
+      "impact": "Indicates an unreleased/unapproved engineering document that fails document control and quality sign-off requirements prior to manufacturing release.",
+      "recommendedFix": "Populate author/checker/approver names or initials, replace placeholder '[*]' entries with actual mass values and Revision 'A' matching MAJOR REVISION, and update sheet format to '1 OF 1'.",
+      "costImpact": false,
+      "category": "Clarity & Title Block",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 867,
+        "xmin": 404,
+        "ymax": 975,
+        "xmax": 984
+      }
+    },
+    {
+      "id": "finding-p1-p2-12",
+      "priority": "P2",
+      "pageNumber": 1,
+      "location": "Sheet 1, Center View, Zone E6-E7 (162.43)",
+      "description": "The vertical dimension text '162.43' is rotated 90 degrees to read from the right side of the sheet instead of horizontally from the bottom.",
+      "impact": "Minor deviation from ASME Y14.5-2018 unidirectional reading convention, slightly reducing drawing reading consistency.",
+      "recommendedFix": "Rotate the '162.43' dimension numeral horizontally to read from the bottom of the drawing.",
+      "asmeCitation": "ASME-Y14.5-2018 4.4.5",
+      "costImpact": false,
+      "category": "Dimensions & Tolerances",
+      "auditScope": "gdt",
+      "boundingBox": {
+        "ymin": 512,
+        "xmin": 530,
+        "ymax": 560,
+        "xmax": 545
+      }
+    },
+    {
+      "id": "finding-p1-p3-13",
+      "priority": "P3",
+      "pageNumber": 1,
+      "location": "Sheet 1, Global (General Notes Area)",
+      "description": "No general manufacturing notes are provided for sharp edge breaking/deburring, general surface roughness (e.g., Ra 3.2 µm), or near-net manufacturing flexibility (e.g., allowing extrusion plus secondary machining for production volumes).",
+      "impact": "Without edge-break and surface texture requirements, parts may arrive with hazardous sharp burrs or overly fine machined finishes that unnecessarily increase cycle time and part cost.",
+      "recommendedFix": "Add an ALL UPPERCASE general notes block specifying 'BREAK ALL SHARP EDGES 0.2-0.5', an economical general surface roughness (e.g., 'UNLESS OTHERWISE SPECIFIED, SURFACE ROUGHNESS 3.2 µm Ra MAX'), and optional near-net stock/extrusion allowance if production volume warrants.",
+      "asmeCitation": "ASME-Y14.5-2018 4.1(s)",
+      "costImpact": true,
+      "category": "Manufacturability & Cost",
+      "auditScope": "gdt"
+    }
+  ],
+  "markdown": "# Drawing: 1248196_-_LATCH_LEVER_A.pdf (1248196 - LATCH LEVER, WINDOW)\n\n**Verdict:** REVISE (13 findings)\n\n**Executive Assessment:** Drawing 1248196 (LATCH LEVER, WINDOW) is not ready for manufacturing release and contains 13 total findings: 3 P0 blockers, 5 P1 major issues, 4 P2 minor clarity/DFM issues, and 1 P3 suggestion. The critical blockers stem from severe under-dimensioning—omitting all pivot hole/counterbore diameters, internal chamfer angles, hole center location, lever arm thickness, and blend/tip radii—combined with a complete absence of tolerances across all six visible dimensions. Major compliance and design-intent gaps include an incomplete 'ASME Y14.5' standard citation missing the '-2018' year, an incomplete '6061 Alloy' material callout lacking temper and coating, zero Datum Feature Symbols or GD&T controls, non-standard unit wording, and an ambiguous '2.99' dimension, alongside minor readability, title-block sign-off, and cost-driving sharp-corner and unrounded-nominal issues.\n\n## Actionable Findings\n\n### P0 (Critical / Blocker)\n- **Sheet 1, Section A-A & Right View, Zones A5-B6 & C9-C10:** Critical internal and locating dimensions for the pivot hole feature are completely omitted: the through-hole diameter, the stepped counterbore/recess diameter, the internal conical/chamfer angle visible in Section A-A, and the vertical/horizontal center location of the Ø21.55 boss/hole relative to the lever edges are all missing. (ASME-Y14.5-2018 4.1(b)) -> The part cannot be machined or inspected without guessing or scaling the CAD/PDF geometry, which is strictly prohibited and creates a high risk of mating fastener or pivot pin interference. -> Add explicit toleranced diameters for the through-hole and stepped counterbore/recess, specify the internal chamfer/countersink angle, and locate the Ø21.55 boss and hole center with Basic dimensions from defined datum edges.\n- **Sheet 1, Left View & Center View, Zones C3-F3 & C5-F7:** Essential external profile dimensions are missing, including the main lever arm thickness, the offset/step geometry between the lever blade and the Ø21.55 head, the neck blend fillet radius, and the bottom-end corner radii/chamfers. (ASME-Y14.5-2018 4.1(b)) -> Fabrication of the lever blade thickness, contoured neck transition, and latch tip is impossible without assumptions, preventing quoting, CAM programming, and first-article inspection. -> Dimension the lever arm thickness, head-to-arm offset, neck blend radii, and bottom tip corner radii/chamfers completely (or invoke an authoritative 3D MBD CAD dataset with a general Profile tolerance).\n- **Sheet 1, Global (All Dimensions & Missing Tolerance Block):** Every dimension on the drawing (162.43, 26, Ø21.55, 2.99, 2.43, 2.8) lacks a direct tolerance, and no general tolerance block or general profile tolerance note exists anywhere on the sheet. (ASME-Y14.5-2018 4.1(a)) -> Untoleranced features have no legal acceptance limits, making pass/fail inspection impossible and causing suppliers to either reject the RFQ or assume tight tolerances that inflate price. -> Add a standard general tolerance block (or invoke a general Profile of a Surface tolerance with Basic dimensions per ASME Y14.5-2018 11.2.3) and apply explicit tolerances to all functional features such as the pivot hole and Ø21.55 head.\n\n### P1 (Major)\n- **Sheet 1, Title Block, Zone G7-G8 (TOLERANCE STANDARD):** The title block cites 'TOLERANCE STANDARD: ASME Y14.5' without specifying the mandatory revision year '-2018'. (ASME-Y14.5-2018 1.3) -> Omitting the revision year violates ASME Y14.5-2018 invocation rules and introduces ambiguity over whether 1994, 2009, 2018, or default ASME PDS-1.1-2013 interpretation applies. -> Update the title block entry or add a general note stating 'INTERPRET DRAWING IN ACCORDANCE WITH ASME Y14.5-2018'.\n- **Sheet 1, Title Block, Zone H8-H9 (MATERIAL):** The material callout '6061 Alloy' omits the required heat-treat temper (e.g., T6, T651, O) and governing material specification (e.g., ASTM B209/B211), and no surface finish or protective coating (e.g., anodize) is specified. (ASME-Y14.5-2018 4.1(e)) -> 6061-O vs. 6061-T6 differs by roughly 4x in yield strength and differs substantially in machinability; a window latch lever made in annealed 6061-O could permanently bend in service, and bare aluminum may corrode without finish callouts. -> Specify the exact alloy temper and standard (e.g., 'ALUMINUM 6061-T6 PER ASTM B209 / B211') and add surface finish/coating requirements (plus a pre/post-finish dimensional applicability note per 5.4.1 if plated/anodized).\n- **Sheet 1, Right View & Center View, Zones C5-C10:** No Datum Feature Symbols (A, B, C) or Feature Control Frames are defined anywhere on the drawing to establish a Datum Reference Frame or control orientation/location of the pivot hole and Ø21.55 boss. (ASME-Y14.5-2018 7.9) -> Size dimensions alone do not control perpendicularity, coaxiality, or location between features; without datums and geometric tolerances, the pivot bore could be tilted relative to the 26 mm lever faces and bind during actuation. -> Establish functional datums (e.g., Datum A on a primary flat side face, Datum B on the pivot bore or back edge, Datum C to clock the lever) and apply Perpendicularity/Position/Profile Feature Control Frames.\n- **Sheet 1, Title Block, Zone G11-G12 (ALL DIMENSIONS IN MM):** The unit note states 'ALL DIMENSIONS IN MM' rather than the mandatory ASME Y14.5-2018 phrasing, and uses uppercase 'MM' instead of 'MILLIMETERS'. (ASME-Y14.5-2018 4.2.3) -> Does not comply with ASME Y14.5-2018 4.2.3 mandatory single-unit drawing identification wording. -> Replace 'ALL DIMENSIONS IN MM' with 'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MILLIMETERS'.\n- **Sheet 1, Left View, Zone C3:** The dimension '2.99' at the top of the Left View has extension lines terminating ambiguously near the hole centerline and upper boss step without clearly identifying which physical edges or surfaces are being measured. (ASME-Y14.5-2018 4.1(d)) -> Multiple interpretations are possible during machining and inspection (wall thickness vs. step width vs. center offset), risking scrapped parts. -> Re-route the extension lines cleanly to visible physical edges (or move the dimension to Section A-A / a dedicated Detail View at larger scale) so the referenced feature is unmistakable.\n\n### P2 (Minor / Clarity)\n- **Sheet 1, Section A-A, Zone B5-B6:** [High Cost Impact] Several dimensions use oddly specific unrounded CAD-conversion values (162.43, Ø21.55, 2.99, 2.43) rather than clean metric nominals, and Section A-A depicts sharp 90-degree internal step corners on the right-side counterbore/recess without corner radii or relief. -> Sharp internal step corners cannot be produced with standard endmills/drills without leaving a corner radius or requiring custom form tools/EDM, and non-standard nominals like Ø21.55 or 2.43 paired with missing tolerances force custom programming and increase CNC cycle and inspection cost. -> Rationalize non-critical dimensions to clean metric values (e.g., 162.5, Ø21.5 or Ø22, 3, 2.5), specify an allowable internal corner radius (e.g., R0.3 MAX) or undercut in the counterbore, and apply generous general tolerances to non-mating features.\n- **Sheet 1, Section A-A, Zone A5-A6:** The '2.43' and '2.8' dimensions above Section A-A are crowded together with cramped opposing arrowheads and a jogged leader, and the Left/Right orthographic views lack hidden lines or a Detail View to visually clarify the internal bore transition shown in Section A-A. (ASME-Y14.5-2018 4.1(g)) -> Poor readability increases the chance of shop-floor misreading of the counterbore/step depths (2.43 vs. 2.8) during setup and inspection. -> Add a magnified Detail View (e.g., 4:1) of Section A-A and the upper head, stagger and space the 2.43 and 2.8 dimensions cleanly outside the view, and show hidden lines where helpful for hole orientation.\n- **Sheet 1, Title Block & Revision Block, Zones A10-A12 & G4-H12:** The title block has blank sign-off cells (DRAWN, CHECKED, MFG. APPROVAL, QUALITY APPROVAL, Responsible), unresolved placeholder asterisks '[*]' for DECLARED WEIGHT, COMPUTED WEIGHT, and Revision, and lists 'SHEET: 1' without total sheet count. -> Indicates an unreleased/unapproved engineering document that fails document control and quality sign-off requirements prior to manufacturing release. -> Populate author/checker/approver names or initials, replace placeholder '[*]' entries with actual mass values and Revision 'A' matching MAJOR REVISION, and update sheet format to '1 OF 1'.\n- **Sheet 1, Center View, Zone E6-E7 (162.43):** The vertical dimension text '162.43' is rotated 90 degrees to read from the right side of the sheet instead of horizontally from the bottom. (ASME-Y14.5-2018 4.4.5) -> Minor deviation from ASME Y14.5-2018 unidirectional reading convention, slightly reducing drawing reading consistency. -> Rotate the '162.43' dimension numeral horizontally to read from the bottom of the drawing.\n\n### P3 (Suggestion)\n- **Sheet 1, Global (General Notes Area):** [High Cost Impact] No general manufacturing notes are provided for sharp edge breaking/deburring, general surface roughness (e.g., Ra 3.2 µm), or near-net manufacturing flexibility (e.g., allowing extrusion plus secondary machining for production volumes). (ASME-Y14.5-2018 4.1(s)) -> Without edge-break and surface texture requirements, parts may arrive with hazardous sharp burrs or overly fine machined finishes that unnecessarily increase cycle time and part cost. -> Add an ALL UPPERCASE general notes block specifying 'BREAK ALL SHARP EDGES 0.2-0.5', an economical general surface roughness (e.g., 'UNLESS OTHERWISE SPECIFIED, SURFACE ROUGHNESS 3.2 µm Ra MAX'), and optional near-net stock/extrusion allowance if production volume warrants.",
+  "analyzedAt": "2026-12-16T04:43:07.830Z",
+  "rulebookVersion": "ASME Y14.5-2018",
+  "ruleCount": 191,
+  "pageCount": 1,
+  "modelUsed": "gemini-4-hydrogen",
+  "isAssembly": false,
+  "isWelded": false,
+  "weldingStandard": null
+}
