@@ -8,8 +8,10 @@ import {
   type AuditProgress,
   type AuditStandard,
   type DrawingAuditReport,
+  type SuppressedAuditFinding,
   type WeldingStandard,
 } from '../types/audit';
+import type { SheetFacts, SheetTextInput } from '../lib/sheetFacts';
 import { pdfjsLib } from '../utils/pdfHelpers';
 
 const DIRECT_PDF_MAX_BYTES = 14 * 1024 * 1024; // 14 MB direct PDF threshold
@@ -26,6 +28,7 @@ interface AuditRequestPayload {
   pdfBase64?: string;
   pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
   reasoningDepth: 'standard' | 'deep';
+  pageTexts?: SheetTextInput[];
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
@@ -46,8 +49,49 @@ async function fileToBase64(file: File): Promise<string> {
   return btoa(binary);
 }
 
+type LoadedPdf = Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>;
+
+/**
+ * PDF text layer of every page. The server reads notes and title block fields from it
+ * instead of relying on the model to read small text off the image. Failures are not
+ * fatal: the audit then runs on the image alone, as before.
+ */
+async function extractPageTexts(pdf: LoadedPdf): Promise<SheetTextInput[]> {
+  const pages: SheetTextInput[] = [];
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    try {
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const items: string[] = [];
+      for (const item of content.items) {
+        if ('str' in item && typeof item.str === 'string') {
+          items.push(item.str);
+        }
+      }
+      pages.push({ pageNumber, widthPt: viewport.width, heightPt: viewport.height, items });
+    } catch {
+      // Skip pages whose text cannot be read
+    }
+  }
+  return pages;
+}
+
+async function extractPageTextsFromFile(file: File): Promise<SheetTextInput[]> {
+  try {
+    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+    try {
+      return await extractPageTexts(await loadingTask.promise);
+    } finally {
+      await loadingTask.destroy();
+    }
+  } catch {
+    return [];
+  }
+}
+
 async function renderLoadedPdfPageAsImage(
-  pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
+  pdf: LoadedPdf,
   pageNumber: number,
 ): Promise<{ pageNumber: number; mimeType: string; data: string }> {
   const page = await pdf.getPage(pageNumber);
@@ -192,6 +236,7 @@ export async function analyzeDrawingPdf(
     });
 
     const pdfBase64 = await fileToBase64(file);
+    const pageTexts = await extractPageTextsFromFile(file);
     throwIfAborted(signal);
 
     emitProgress({
@@ -213,6 +258,7 @@ export async function analyzeDrawingPdf(
         weldingStandard,
         pdfBase64,
         reasoningDepth,
+        pageTexts,
       },
       signal,
     );
@@ -238,6 +284,8 @@ export async function analyzeDrawingPdf(
 
   try {
     const totalPages = Math.max(1, pdf.numPages);
+    const pageTexts = await extractPageTexts(pdf);
+    throwIfAborted(signal);
 
     // If pageCount wasn't pre-supplied and turns out to be a small 1-page PDF, send directly
     if (totalPages === 1 && file.size <= DIRECT_PDF_MAX_BYTES) {
@@ -272,6 +320,7 @@ export async function analyzeDrawingPdf(
           weldingStandard,
           pdfBase64,
           reasoningDepth,
+          pageTexts,
         },
         signal,
       );
@@ -291,6 +340,8 @@ export async function analyzeDrawingPdf(
     // Single-page large PDF (> 14 MB) or Multi-page engineering drawing:
     // Process sheet-by-sheet so the progress bar tracks real per-sheet completion
     const allFindings: AuditFinding[] = [];
+    const allSuppressed: SuppressedAuditFinding[] = [];
+    const allSheetFacts: SheetFacts[] = [];
     const sheetAssessments: string[] = [];
     let resolvedDrawingName = file.name;
     let modelUsed = 'gemini-4-hydrogen';
@@ -345,6 +396,7 @@ export async function analyzeDrawingPdf(
           weldingStandard,
           pageImages: [renderedPage],
           reasoningDepth,
+          pageTexts,
         },
         signal,
       );
@@ -363,6 +415,9 @@ export async function analyzeDrawingPdf(
       modelUsed = sheetReport.modelUsed || modelUsed;
       ruleCount = sheetReport.ruleCount || ruleCount;
       rulebookVersion = sheetReport.rulebookVersion || rulebookVersion;
+
+      allSuppressed.push(...(sheetReport.suppressedFindings ?? []));
+      allSheetFacts.push(...(sheetReport.sheetFacts ?? []));
 
       sheetReport.findings.forEach((finding, idx) => {
         allFindings.push({
@@ -401,7 +456,7 @@ export async function analyzeDrawingPdf(
       resolvedDrawingName,
       executiveSummary,
       sortedFindings,
-      { isWelded, weldingStandard },
+      { isWelded, weldingStandard, suppressedFindings: allSuppressed },
     );
 
     return {
@@ -409,6 +464,8 @@ export async function analyzeDrawingPdf(
       executive_summary: executiveSummary,
       generalAssessment: executiveSummary,
       findings: sortedFindings,
+      suppressedFindings: allSuppressed,
+      sheetFacts: allSheetFacts,
       markdown,
       analyzedAt: new Date().toISOString(),
       rulebookVersion,
