@@ -371,17 +371,9 @@ export function exportAuditReportToPdf(report: DrawingAuditReport, originalFileN
     }
     const headerLine = headerParts.join('  |  ');
 
-    // Short tag only: this line is drawn without wrapping.
-    const priorityTag = finding.policyNote?.startsWith('P')
-      ? `Priority ${finding.policyNote.split(':')[0].replace('→', '->')} (rulebook pass condition)`
+    const citationLine = finding.asmeCitation?.trim()
+      ? sanitizePdfText(`Standard Citation: ${finding.asmeCitation.trim()}`)
       : '';
-    const citationParts = [
-      finding.asmeCitation?.trim()
-        ? `Standard Citation: ${finding.asmeCitation.trim()}${finding.citationStatus === 'unknown' ? ' (not in rulebook)' : ''}`
-        : '',
-      priorityTag,
-    ].filter(Boolean);
-    const citationLine = citationParts.length ? sanitizePdfText(citationParts.join('  |  ')) : '';
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);

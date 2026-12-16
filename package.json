@@ -9,9 +9,7 @@
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
-    "rescore": "tsx scripts/rescore-reports.ts"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

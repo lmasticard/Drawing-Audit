@@ -4,23 +4,6 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import {
-  applyDocumentLevelFacts,
-  extractSheetFacts,
-  formatSheetFactsForPrompt,
-  type SheetFacts,
-  type SheetTextInput,
-} from './src/lib/sheetFacts.ts';
-import {
-  CitationIndex,
-  applyFindingPolicy,
-  textLayerFindings,
-} from './src/lib/findingPolicy.ts';
-import {
-  formatAuditReportToMarkdown,
-  type AuditFinding,
-  type SuppressedAuditFinding,
-} from './src/types/audit.ts';
 
 type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -38,7 +21,6 @@ interface RulebookRule {
   is_forbidden_or_deprecated?: boolean;
   visual_syntax_triggers?: string[];
   audit_check: string;
-  pass_condition?: string;
   fail_condition?: string;
   remediation?: string;
 }
@@ -57,7 +39,6 @@ interface RulebookDigest {
   ruleCount: number;
   digestText: string;
   systemInstruction: string;
-  citationIds: string[];
 }
 
 interface AuditBoundingBox {
@@ -97,8 +78,6 @@ interface AuditRequestBody {
     data: string;
   }>;
   reasoningDepth?: 'standard' | 'deep';
-  /** PDF text layer of every page in the file (not only the sheet being audited). */
-  pageTexts?: SheetTextInput[];
 }
 
 const MODEL_NAME = 'gemini-4-hydrogen';
@@ -112,6 +91,13 @@ const RULEBOOK_FILES: Record<AuditStandard, string> = {
 const WELDING_RULEBOOK_FILES: Record<WeldingStandard, string> = {
   'AWS A2.4:2007': 'src/data/aws-a2.4-2007-audit-rulebook.json',
   'ISO 2553:2019': 'src/data/iso-2553-2019-audit-rulebook.json',
+};
+
+const PRIORITY_HEADINGS: Record<AuditPriority, string> = {
+  P0: 'P0 (Critical / Blocker)',
+  P1: 'P1 (Major)',
+  P2: 'P2 (Minor / Clarity)',
+  P3: 'P3 (Suggestion)',
 };
 
 function resolveAuditStandard(value: unknown): AuditStandard {
@@ -176,43 +162,11 @@ Finding Structure Requirements:
   - category: One of "GD&T Compliance", "Manufacturability & Cost", "Dimensions & Tolerances", "Clarity & Title Block", "Design Intent", "BOM & Assembly", "Welding Compliance".
   - auditScope: Set to "gdt" for all GD&T/ISO GPS, dimensional, tolerance, DFM, title block, and BOM/assembly findings. Set to "welding" ONLY when the Welding Standard Audit rulebook is active and the finding pertains to a welding, brazing, or NDE symbol/specification.
   - box_2d: Tight normalized bounding box [ymin, xmin, ymax, xmax] as integers on a 0 to 1000 scale relative to the unrotated referenced page (0,0 = top-left; 1000,1000 = bottom-right) pinpointing the exact dimension, feature control frame, datum symbol, view feature, note, or title block cell where this issue occurs. If an expected element is missing (e.g., missing title block entry or missing datum on a view), tightly box the title block cell or view area where it belongs. Return [] ONLY if the finding truly applies globally to the entire sheet with no localized region.
-Accuracy Rules (these take precedence over being exhaustive):
-- Each rulebook line lists "PASS if" and "FAIL only if" conditions. Report a rule violation only when its FAIL condition is met. If the PASS condition is met, do not report it.
-- Severity anchor: start from the rule's default severity (major -> P1, minor -> P2, question -> P2). Use P0 only when the part cannot be made, assembled, or inspected as drawn, or there is a safety risk, and say why in impact.
-- Before reporting that something is MISSING (basic dimension box, datum feature symbol, hole, note, title block entry, view), look again at the area where it would be. A thin rectangle around a dimension value is a basic dimension box. A letter in a square attached by a leader or triangle to a surface, extension line, dimension line, or feature control frame is a datum feature symbol; letters labelling views, sections, details, or line extremities are not datums. If you are not certain, leave it out or report it at P2 as "verify".
-- Count repeated features (holes, slots, studs) in every view before reporting a count mismatch with an nX callout.
-- Never report a missing dimension as P0 when the drawing states that a 3D model defines the nominal geometry (ASME-Y14.5-2018 4.1(b) pass condition).
-- One issue per finding. Do not bundle unrelated issues (e.g. a revision mismatch inside a units finding).
-- Do not report spacing between characters (e.g. after Ø, R, or X): it is a PDF font rendering artifact.
-- Views arranged by the third-angle convention (top view above, right view to the right, rear view beyond the side view) are correct. Report a projection error only if the arrangement contradicts the projection symbol.
-- Purchased or vendor parts (supplier name or catalog number in the title or notes): do not audit the vendor's geometry. Audit only what this drawing adds (identification, interface, notes).
-- Before recommending a change to how a value is written (e.g. removing trailing zeros), check the drawing's general tolerance table: the number of decimal places may select the tolerance.
-- asmeCitation must be an exact citation ID copied from the rulebook below, or "". Never invent clause numbers.
-- Text-layer facts supplied with the drawing come from the PDF text and are authoritative. Do not contradict them.
-
 - After completing the findings array, write executive_summary as a single, clean, readable paragraph (2-4 sentences, plain prose with NO bullet points or line breaks) summarizing the exact findings you just detected—its claims, severity breakdown, and total count must strictly match the itemized findings array.
 
 === ${standard} AUDIT RULEBOOK (${ruleCount} RULES) ===
 ${digestText}
 === END RULEBOOK ===`;
-}
-
-/**
- * One rulebook rule as one prompt line. Pass/fail conditions and the default severity are
- * included because the model otherwise reports rules whose pass condition is met (e.g. a
- * units note that already says "ALL DIMENSIONS IN MM") and drifts on severity.
- */
-function formatRuleLine(r: RulebookRule, includeTriggers: boolean): string {
-  const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
-  const severity = r.default_audit_severity ? `, default severity: ${r.default_audit_severity}` : '';
-  const triggers =
-    includeTriggers && Array.isArray(r.visual_syntax_triggers) && r.visual_syntax_triggers.length > 0
-      ? ` | Triggers: ${r.visual_syntax_triggers.join(', ')}`
-      : '';
-  const pass = r.pass_condition ? ` | PASS if: ${r.pass_condition}` : '';
-  const fail = r.fail_condition ? ` | FAIL only if: ${r.fail_condition}` : '';
-  const remediation = r.remediation ? ` | Fix: ${r.remediation}` : '';
-  return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}${severity}) ${r.title}: ${r.audit_check}${triggers}${pass}${fail}${remediation}`;
 }
 
 // Load and compact both audit rulebooks once at server startup
@@ -223,7 +177,17 @@ function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
   const parsed = JSON.parse(raw) as RulebookDocument;
   const rules = Array.isArray(parsed.rules) ? parsed.rules : [];
 
-  const digestText = rules.map((r) => formatRuleLine(r, true)).join('\n');
+  const compactLines = rules.map((r) => {
+    const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
+    const triggers =
+      Array.isArray(r.visual_syntax_triggers) && r.visual_syntax_triggers.length > 0
+        ? ` | Triggers: ${r.visual_syntax_triggers.join(', ')}`
+        : '';
+    const remediation = r.remediation ? ` | Fix: ${r.remediation}` : '';
+    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${triggers}${remediation}`;
+  });
+
+  const digestText = compactLines.join('\n');
 
   return {
     standard,
@@ -231,7 +195,6 @@ function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
     ruleCount: rules.length,
     digestText,
     systemInstruction: buildSystemInstruction(standard, rules.length, digestText),
-    citationIds: rules.map((r) => r.citation_id),
   };
 }
 
@@ -245,7 +208,6 @@ interface WeldingRulebookDigest {
   rulebookFile: string;
   ruleCount: number;
   digestText: string;
-  citationIds: string[];
 }
 
 function loadWeldingRulebookDigest(standard: WeldingStandard): WeldingRulebookDigest {
@@ -255,12 +217,17 @@ function loadWeldingRulebookDigest(standard: WeldingStandard): WeldingRulebookDi
   const parsed = JSON.parse(raw) as RulebookDocument;
   const rules = Array.isArray(parsed.rules) ? parsed.rules : [];
 
+  const compactLines = rules.map((r) => {
+    const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
+    const remediation = r.remediation ? ` | Fix: ${r.remediation}` : '';
+    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${remediation}`;
+  });
+
   return {
     standard,
     rulebookFile: file,
     ruleCount: rules.length,
-    digestText: rules.map((r) => formatRuleLine(r, false)).join('\n'),
-    citationIds: rules.map((r) => r.citation_id),
+    digestText: compactLines.join('\n'),
   };
 }
 
@@ -456,6 +423,24 @@ function normalizeBoundingBox(raw: unknown): AuditBoundingBox | undefined {
   return { ymin, xmin, ymax, xmax };
 }
 
+function appendMarkdownPrioritySections(lines: string[], findings: AuditFindingPayload[]): void {
+  for (const priority of PRIORITY_ORDER) {
+    const items = findings.filter((item) => item.priority === priority);
+    lines.push('', `### ${PRIORITY_HEADINGS[priority]}`);
+    if (items.length === 0) {
+      lines.push('- None identified.');
+    } else {
+      for (const item of items) {
+        const citationSuffix = item.asmeCitation?.trim() ? ` (${item.asmeCitation.trim()})` : '';
+        const costPrefix = item.costImpact ? '[High Cost Impact] ' : '';
+        lines.push(
+          `- **${item.location}:** ${costPrefix}${item.description}${citationSuffix} -> ${item.impact} -> ${item.recommendedFix}`,
+        );
+      }
+    }
+  }
+}
+
 function normalizeSingleParagraph(text: string): string {
   return text
     .split(/\r?\n+/)
@@ -466,38 +451,44 @@ function normalizeSingleParagraph(text: string): string {
     .trim();
 }
 
-const MAX_TEXT_PAGES = 60;
-const MAX_TEXT_ITEMS_PER_PAGE = 8000;
+function formatMarkdownReport(
+  drawingName: string,
+  executiveSummary: string,
+  findings: AuditFindingPayload[],
+  weldingStandard?: WeldingStandard | null,
+): string {
+  const verdictLabel =
+    findings.length > 0
+      ? `REVISE (${findings.length} ${findings.length === 1 ? 'finding' : 'findings'})`
+      : 'PASS (only p2 and p3 findings)';
+  const weldingFindings = findings.filter((item) => item.auditScope === 'welding');
+  const includeWeldingSection = Boolean(weldingStandard) || weldingFindings.length > 0;
 
-/** Text-layer facts for every page of the uploaded file. Bad or missing input yields []. */
-function computeDocumentFacts(raw: unknown): SheetFacts[] {
-  if (!Array.isArray(raw)) return [];
-  const pages: SheetFacts[] = [];
-  for (const entry of raw.slice(0, MAX_TEXT_PAGES)) {
-    const page = entry as Partial<SheetTextInput> | null;
-    if (
-      !page ||
-      typeof page.pageNumber !== 'number' ||
-      typeof page.widthPt !== 'number' ||
-      typeof page.heightPt !== 'number' ||
-      !Array.isArray(page.items)
-    ) {
-      continue;
-    }
-    const items = page.items
-      .slice(0, MAX_TEXT_ITEMS_PER_PAGE)
-      .filter((item): item is string => typeof item === 'string')
-      .map((item) => item.slice(0, 500));
-    pages.push(
-      extractSheetFacts({
-        pageNumber: Math.floor(page.pageNumber),
-        widthPt: page.widthPt,
-        heightPt: page.heightPt,
-        items,
-      }),
-    );
+  const lines: string[] = [
+    `# Drawing: ${drawingName}`,
+    '',
+    `**Verdict:** ${verdictLabel}`,
+    '',
+    `**Executive Assessment:** ${normalizeSingleParagraph(executiveSummary)}`,
+    '',
+    '## Actionable Findings',
+  ];
+
+  if (!includeWeldingSection) {
+    appendMarkdownPrioritySections(lines, findings);
+    return lines.join('\n');
   }
-  return applyDocumentLevelFacts(pages.sort((a, b) => a.pageNumber - b.pageNumber));
+
+  const gdtFindings = findings.filter((item) => item.auditScope !== 'welding');
+  appendMarkdownPrioritySections(lines, gdtFindings);
+
+  lines.push('', '## Welding standard Audit');
+  if (weldingStandard) {
+    lines.push('', `**Welding Standard:** ${weldingStandard}`);
+  }
+  appendMarkdownPrioritySections(lines, weldingFindings);
+
+  return lines.join('\n');
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -685,12 +676,6 @@ async function startServer() {
           : 1,
       );
 
-      const documentFacts = computeDocumentFacts(body.pageTexts);
-      const auditedPages = sheetNumber ? [sheetNumber] : Array.from({ length: totalPages }, (_, i) => i + 1);
-      const auditedFacts = auditedPages
-        .map((pageNumber) => documentFacts.find((f) => f.pageNumber === pageNumber))
-        .filter((f): f is SheetFacts => Boolean(f));
-
       const parts: Array<
         | { inlineData: { mimeType: string; data: string } }
         | { text: string }
@@ -743,8 +728,6 @@ async function startServer() {
 
 Evaluate all visible views, sections, dimensions, tolerance indicators / feature control frames, datum references, general notes, tolerances, material/finish callouts, and title block information against the ${effectiveRulebookVersion} rulebook and practical manufacturing / cost-driver best practices.
 ${assemblyScopeLine}
-
-${auditedFacts.map((facts) => formatSheetFactsForPrompt(facts, totalPages)).join('\n\n')}
 
 Return structured JSON in exact schema order: first drawingName, then exhaustive prioritized actionable findings (P0, P1, P2, P3) with tight normalized [ymin, xmin, ymax, xmax] (0-1000) box_2d coordinates for every localized finding, and finally executive_summary (a single clean prose paragraph with no bullet points summarizing the exact findings you just detected so the count and details match).`,
       });
@@ -853,45 +836,20 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
             boundingBox: normalizeBoundingBox(f.box_2d),
           };
         })
-        ;
+        .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
 
-      const citationIndex = new CitationIndex([
-        ...activeRulebook.citationIds,
-        ...(activeWelding ? activeWelding.citationIds : []),
-      ]);
-      const findings: AuditFinding[] = [];
-      const suppressedFindings: SuppressedAuditFinding[] = [];
-      for (const pageNumber of new Set([...auditedPages, ...normalizedFindings.map((f) => f.pageNumber)])) {
-        const facts = documentFacts.find((f) => f.pageNumber === pageNumber) ?? null;
-        const pageFindings = normalizedFindings.filter((f) => f.pageNumber === pageNumber);
-        const result = applyFindingPolicy(pageFindings, facts, citationIndex);
-        findings.push(...result.findings);
-        suppressedFindings.push(...result.suppressed);
-        if (facts && auditedPages.includes(pageNumber)) {
-          findings.push(
-            ...textLayerFindings({
-              facts,
-              totalPagesInFile: totalPages,
-              includeDocumentLevel: pageNumber === 1,
-            }),
-          );
-        }
-      }
-      findings.sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
-
-      const markdown = formatAuditReportToMarkdown(drawingName, executiveSummary, findings, {
-        isWelded: Boolean(activeWelding),
-        weldingStandard: activeWelding?.standard ?? null,
-        suppressedFindings,
-      });
+      const markdown = formatMarkdownReport(
+        drawingName,
+        executiveSummary,
+        normalizedFindings,
+        activeWelding?.standard ?? null,
+      );
 
       res.json({
         drawingName,
         executive_summary: executiveSummary,
         generalAssessment: executiveSummary,
-        findings,
-        suppressedFindings,
-        sheetFacts: auditedFacts,
+        findings: normalizedFindings,
         markdown,
         analyzedAt: new Date().toISOString(),
         rulebookVersion: effectiveRulebookVersion,

@@ -6,20 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [Unreleased] - 2026-12-16
-
-### Fixed
-
-- **Verdict:** a drawing is now `REVISE` only when a P0 or P1 finding remains; P2/P3-only drawings `PASS` with a count (`getExecutiveVerdict` in `src/types/audit.ts`, now shared by the server).
-- **Rulebook pass/fail conditions in the prompt:** every rule line now carries its `PASS if`, `FAIL only if` and default severity, plus accuracy rules (look again before claiming "missing", one issue per finding, no kerning findings, third-angle arrangements, vendor parts, tolerance-table check before trailing-zero fixes).
-
-### Added
-
-- **Text-layer facts** (`src/lib/sheetFacts.ts`): the browser sends each page's PDF text layer; the server reads the title block (P/N, revision, SIZE, SHEET, scale) and notes (units, 3D-model authority, opposite-hand) and gives them to the model as authoritative facts.
-- **Deterministic finding policy** (`src/lib/findingPolicy.ts`): validates citations against the active rulebooks (unknown IDs are marked), removes single-issue ASME 4.2.3 unit-note findings when a units note is present, caps ASME 4.1(b) P0s at P1 when a 3D-model note is present (4.1(a)/4.1(b) on opposite-hand drawings), and adds text-layer findings (SIZE field vs sheet size, missing earlier sheets, model number ≠ part number). Every change is recorded on the finding or listed under "Removed by rulebook pass conditions".
-- **Cross-drawing checks** (`src/lib/batchChecks.ts`) in the batch panel and batch Markdown export: duplicate P/N + revision, one title used by several P/Ns, incomplete sheet sets.
-- `npm test` (24 unit tests) and `npm run rescore -- <reports-dir> <drawings-dir>` to re-score saved reports with the current rules without calling the model.
-
 ## [Unreleased] - 2026-11-26
 
 ### Added
