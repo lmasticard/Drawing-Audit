@@ -4,31 +4,19 @@
  */
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { LogOut } from 'lucide-react';
+import { type BenchmarkSaveState } from './components/AuditExportControls';
 import {
-  AlertCircle,
-  CheckCircle2,
-  ClipboardCheck,
-  CloudUpload,
-  ExternalLink,
-  FileText,
-  Folder,
-  LogOut,
-  Moon,
-  Plus,
-  RefreshCw,
-  Sun,
-  Trash2,
-  Upload,
-  X,
-} from 'lucide-react';
-import {
-  BatchQueuePanel,
   type BatchAuditConfig,
   type BatchAuditItem,
 } from './components/BatchQueuePanel';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
+import {
+  DrawingUploadWorkspace,
+  type InterfaceTheme,
+  type UploadState,
+} from './components/DrawingUploadWorkspace';
 import { DriveFolderModal } from './components/DriveFolderModal';
-import { GoogleSignInButton } from './components/GoogleSignInButton';
 import { PdfPreviewWorkspace } from './components/PdfPreviewWorkspace';
 import { WorkspaceAccessGate } from './components/WorkspaceAccessGate';
 import { analyzeDrawingPdf, AuditAuthRequiredError } from './services/drawingAudit';
@@ -50,27 +38,26 @@ import {
   type DrivePdfFile,
 } from './services/googleDrive';
 import {
-  AUDIT_STANDARDS,
-  AUDIT_STANDARD_OPTIONS,
-  WELDING_STANDARDS,
-  WELDING_STANDARD_OPTIONS,
+  applyFindingDecisionsToReport,
+  extractFindingDecisionsMap,
+  loadFirestoreFindingDecisions,
+  loadLocalFindingDecisions,
+  saveFirestoreFindingDecisions,
+  saveLocalFindingDecisions,
+  saveReviewedDrawingToBenchmark,
+  updateFindingDecisionInReport,
+} from './services/reviewPersistence';
+import {
   type AuditRunState,
   type AuditStandard,
+  type FindingReviewDecision,
   type WeldingStandard,
 } from './types/audit';
 import {
   createSamplePdfFile,
-  formatFileSize,
-  formatModifiedDate,
   inspectPdfFile,
   isPdfFile,
 } from './utils/pdfHelpers';
-
-type UploadState =
-  | { status: 'idle' }
-  | { status: 'uploading'; fileName: string }
-  | { status: 'uploaded'; driveFile: DrivePdfFile; folderName: string }
-  | { status: 'error'; message: string };
 
 const LINKED_FOLDER_STORAGE_KEY = 'folio_linked_drive_folder_v2';
 const AUDIT_STANDARD_STORAGE_KEY = 'drawing_audit_standard_v1';
@@ -78,8 +65,6 @@ const ASSEMBLY_MODE_STORAGE_KEY = 'drawing_audit_is_assembly_v1';
 const WELDED_ASSEMBLY_STORAGE_KEY = 'drawing_audit_is_welded_v1';
 const WELDING_STANDARD_STORAGE_KEY = 'drawing_audit_welding_standard_v1';
 const THEME_STORAGE_KEY = 'drawing_audit_theme_v1';
-
-type InterfaceTheme = 'light' | 'dark';
 
 function loadSavedTheme(): InterfaceTheme {
   try {
@@ -274,8 +259,13 @@ export default function App() {
     folder: DriveFolder;
   } | null>(null);
   const [confirmBusy, setConfirmBusy] = useState<boolean>(false);
+  const [benchmarkSaveStates, setBenchmarkSaveStates] = useState<
+    Record<string, BenchmarkSaveState>
+  >({});
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const revisionFileInputRef = useRef<HTMLInputElement | null>(null);
+  const revisionTargetItemIdRef = useRef<string | null>(null);
   const driveSectionRef = useRef<HTMLDivElement | null>(null);
   const dragDepthRef = useRef<number>(0);
   const blobUrlsRef = useRef<Set<string>>(new Set());
@@ -641,8 +631,9 @@ export default function App() {
                       currentPage: 1,
                       percent: totalPages > 1 ? 3 : 10,
                       stage: 'preparing',
-                      statusText:
-                        totalPages > 1
+                      statusText: item.previousRevision
+                        ? 'Comparing sheets against previous revision...'
+                        : totalPages > 1
                           ? `Preparing ${totalPages}-sheet drawing for audit...`
                           : 'Preparing drawing sheet for audit...',
                     },
@@ -662,6 +653,7 @@ export default function App() {
             reasoningDepth: 'deep',
             mockReplay: import.meta.env.DEV ? devMockReplayRef.current : false,
             authToken: workspaceAuthTokenRef.current,
+            previousRevision: currentTarget.previousRevision ?? null,
             signal: controller.signal,
             onProgress: (progress) => {
               if (controller.signal.aborted || isUnmountedRef.current) return;
@@ -676,17 +668,55 @@ export default function App() {
           });
 
           if (!controller.signal.aborted && !isUnmountedRef.current) {
+            const localSavedDecisions = loadLocalFindingDecisions(
+              currentTarget.file.name,
+              report.rulebookVersion,
+            );
+            const hydratedReport = applyFindingDecisionsToReport(report, localSavedDecisions);
             updateBatchItems((prev) =>
               prev.map((item) =>
                 item.id === itemId
                   ? {
                       ...item,
+                      previousRevision: null,
                       status: 'complete',
-                      auditState: { status: 'complete', report },
+                      auditState: { status: 'complete', report: hydratedReport },
                     }
                   : item,
               ),
             );
+            setBenchmarkSaveStates((prev) => ({ ...prev, [itemId]: { status: 'idle' } }));
+
+            // Merge cloud-saved decisions if the user is signed into Firebase Auth
+            void loadFirestoreFindingDecisions(
+              currentTarget.file.name,
+              report.rulebookVersion,
+            )
+              .then((cloudDecisions) => {
+                if (!cloudDecisions || isUnmountedRef.current) return;
+                const merged = { ...cloudDecisions, ...localSavedDecisions };
+                saveLocalFindingDecisions(
+                  currentTarget.file.name,
+                  report.rulebookVersion,
+                  merged,
+                );
+                updateBatchItems((prev) =>
+                  prev.map((item) =>
+                    item.id === itemId && item.auditState.status === 'complete'
+                      ? {
+                          ...item,
+                          auditState: {
+                            status: 'complete',
+                            report: applyFindingDecisionsToReport(item.auditState.report, merged),
+                          },
+                        }
+                      : item,
+                  ),
+                );
+              })
+              .catch(() => {
+                // Local decisions already loaded; Firestore read error is logged
+              });
           }
         } catch (err) {
           if (err instanceof AuditAuthRequiredError) {
@@ -858,6 +888,11 @@ export default function App() {
         activeAbortRef.current = null;
       }
       const next = updateBatchItems((prev) => prev.filter((item) => item.id !== itemId));
+      setBenchmarkSaveStates((prev) => {
+        if (!(itemId in prev)) return prev;
+        const { [itemId]: _removed, ...rest } = prev;
+        return rest;
+      });
       if (next.length === 0) {
         setActiveItemId(null);
         setIsPreviewOpen(false);
@@ -868,6 +903,82 @@ export default function App() {
     },
     [activeItemId, updateBatchItems],
   );
+
+  const handleSetFindingDecision = useCallback(
+    (itemId: string, findingId: string, decision: FindingReviewDecision | undefined) => {
+      let updatedFileName = '';
+      let updatedRulebook = '';
+      let nextDecisionsMap: Record<string, FindingReviewDecision> | null = null;
+
+      updateBatchItems((prev) =>
+        prev.map((item) => {
+          if (item.id !== itemId || item.auditState.status !== 'complete') {
+            return item;
+          }
+          const nextReport = updateFindingDecisionInReport(
+            item.auditState.report,
+            findingId,
+            decision,
+          );
+          updatedFileName = item.file.name;
+          updatedRulebook = nextReport.rulebookVersion;
+          nextDecisionsMap = extractFindingDecisionsMap(nextReport.findings);
+          return {
+            ...item,
+            auditState: { status: 'complete', report: nextReport },
+          };
+        }),
+      );
+
+      if (updatedFileName && updatedRulebook && nextDecisionsMap) {
+        saveLocalFindingDecisions(updatedFileName, updatedRulebook, nextDecisionsMap);
+        void saveFirestoreFindingDecisions(
+          updatedFileName,
+          updatedRulebook,
+          nextDecisionsMap,
+        ).catch(() => {
+          // Local choice is already saved; Firestore sync errors are logged
+        });
+        setBenchmarkSaveStates((prev) =>
+          prev[itemId]?.status === 'saved' ? { ...prev, [itemId]: { status: 'idle' } } : prev,
+        );
+      }
+    },
+    [updateBatchItems],
+  );
+
+  const handleSaveToBenchmark = useCallback(async (itemId: string) => {
+    const target = batchItemsRef.current.find((item) => item.id === itemId);
+    if (!target || target.auditState.status !== 'complete') return;
+
+    setBenchmarkSaveStates((prev) => ({ ...prev, [itemId]: { status: 'saving' } }));
+    try {
+      const result = await saveReviewedDrawingToBenchmark({
+        fileName: target.file.name,
+        report: target.auditState.report,
+        authToken: workspaceAuthTokenRef.current,
+      });
+      if (!isUnmountedRef.current) {
+        setBenchmarkSaveStates((prev) => ({
+          ...prev,
+          [itemId]: {
+            status: 'saved',
+            savedId: result.id,
+            totalBenchmarks: result.totalBenchmarks,
+          },
+        }));
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to save drawing to benchmark set.';
+      if (!isUnmountedRef.current) {
+        setBenchmarkSaveStates((prev) => ({
+          ...prev,
+          [itemId]: { status: 'error', message },
+        }));
+      }
+    }
+  }, []);
 
   const enqueuePdfFiles = useCallback(
     (
@@ -1089,6 +1200,104 @@ export default function App() {
     }
   };
 
+  const triggerRevisionUpload = useCallback((itemId: string) => {
+    const target = batchItemsRef.current.find((item) => item.id === itemId);
+    if (!target || target.auditState.status !== 'complete') return;
+    revisionTargetItemIdRef.current = itemId;
+    if (revisionFileInputRef.current) {
+      revisionFileInputRef.current.value = '';
+      revisionFileInputRef.current.click();
+    }
+  }, []);
+
+  const handleRevisionFileInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    const targetId = revisionTargetItemIdRef.current;
+    revisionTargetItemIdRef.current = null;
+    event.target.value = '';
+    if (!file || !targetId) return;
+
+    if (!isPdfFile(file)) {
+      setErrorMessage(
+        `"${file.name}" is not a PDF document. Please select a file ending in .pdf.`,
+      );
+      setNoticeMessage(null);
+      return;
+    }
+
+    const target = batchItemsRef.current.find((item) => item.id === targetId);
+    if (!target || target.auditState.status !== 'complete') return;
+
+    setErrorMessage(null);
+    setNoticeMessage(null);
+
+    if (activeAbortRef.current?.itemId === targetId) {
+      activeAbortRef.current.controller.abort();
+      activeAbortRef.current = null;
+    }
+
+    const blobUrl = URL.createObjectURL(file);
+    blobUrlsRef.current.add(blobUrl);
+
+    const previousRevision = {
+      file: target.file,
+      fileName: target.file.name,
+      report: target.auditState.report,
+    };
+    const configSnapshot = target.config;
+
+    updateBatchItems((prev) =>
+      prev.map((item, idx) =>
+        item.id === targetId
+          ? {
+              ...item,
+              file,
+              blobUrl,
+              inspection: null,
+              isInspecting: true,
+              previousRevision,
+              status: 'queued',
+              auditState: {
+                status: 'queued',
+                fileName: file.name,
+                standard: configSnapshot.standard,
+                isAssembly: configSnapshot.isAssembly,
+                isWelded: configSnapshot.isWelded,
+                weldingStandard: configSnapshot.weldingStandard,
+                queuePosition: idx + 1,
+                totalInBatch: prev.length,
+              },
+            }
+          : item,
+      ),
+    );
+
+    setBenchmarkSaveStates((prev) => ({ ...prev, [targetId]: { status: 'idle' } }));
+    setActiveItemId(targetId);
+
+    inspectPdfFile(file)
+      .then((result) => {
+        if (isUnmountedRef.current) return;
+        updateBatchItems((prev) =>
+          prev.map((item) =>
+            item.id === targetId && item.file === file
+              ? { ...item, inspection: result, isInspecting: false }
+              : item,
+          ),
+        );
+      })
+      .catch(() => {
+        if (isUnmountedRef.current) return;
+        updateBatchItems((prev) =>
+          prev.map((item) =>
+            item.id === targetId && item.file === file ? { ...item, isInspecting: false } : item,
+          ),
+        );
+      });
+
+    void drainBatchQueue();
+  };
+
   const handleClearFile = () => {
     activeAbortRef.current?.controller.abort();
     activeAbortRef.current = null;
@@ -1220,6 +1429,16 @@ export default function App() {
         />
       )}
 
+      {/* Hidden file input for uploading a new revision of an already-audited drawing */}
+      <input
+        ref={revisionFileInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={handleRevisionFileInputChange}
+        className="sr-only"
+        aria-label="Upload new revision PDF"
+      />
+
       {/* Top Bar — 3-Zone Contract */}
       <header className="h-16 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-8 flex items-center justify-between gap-8 transition-colors duration-200">
         {/* Zone 1: Single text element wordmark */}
@@ -1318,833 +1537,75 @@ export default function App() {
           batchItems={batchItems}
           activeBatchItemId={activeItem.id}
           onSelectBatchItem={(itemId) => setActiveItemId(itemId)}
+          onSetFindingDecision={(findingId, decision) =>
+            handleSetFindingDecision(activeItem.id, findingId, decision)
+          }
+          benchmarkSaveState={benchmarkSaveStates[activeItem.id] ?? { status: 'idle' }}
+          onSaveToBenchmark={() => void handleSaveToBenchmark(activeItem.id)}
           onRunAudit={() => handleRetryItem(activeItem.id)}
+          onUploadRevision={() => triggerRevisionUpload(activeItem.id)}
           onCancelAudit={() => handleCancelItem(activeItem.id)}
           onBack={() => setIsPreviewOpen(false)}
           onReplaceClick={() => triggerFilePicker()}
         />
       ) : (
-        <main className="flex-1 w-full max-w-[920px] mx-auto px-8 py-10">
-          <div className="flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-8 shadow-xl transition-colors duration-200">
-              <div>
-                {/* Clean Editorial Header + Light/Dark Interface Switch */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-                  <div className="max-w-2xl">
-                    <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-tight [text-wrap:balance]">
-                      Upload and audit engineering drawings
-                    </h1>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
-                      Upload one or more manufacturing drawing PDFs to run an automated{' '}
-                      {selectedStandard} design review sequentially in the background
-                      {DRIVE_ENABLED
-                        ? ', inspect prioritized P0–P3 findings alongside the drawing preview, and sync files to your linked Google Drive folder.'
-                        : ' and inspect prioritized P0–P3 findings alongside the interactive drawing preview.'}
-                    </p>
-                  </div>
-
-                  {/* Light / Dark Interface Switch */}
-                  <div
-                    role="radiogroup"
-                    aria-label="Interface theme"
-                    className="relative grid grid-cols-2 w-[164px] shrink-0 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg select-none self-start"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-slate-900 dark:bg-sky-500 shadow-xs transition-transform duration-200 ease-out ${
-                        theme === 'dark' ? 'translate-x-full' : 'translate-x-0'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={theme === 'light'}
-                      onClick={() => setTheme('light')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                        theme === 'light'
-                          ? 'text-white'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                      }`}
-                    >
-                      <Sun className="w-3.5 h-3.5" />
-                      <span>Light</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={theme === 'dark'}
-                      onClick={() => setTheme('dark')}
-                      className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                        theme === 'dark'
-                          ? 'text-slate-950'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                      }`}
-                    >
-                      <Moon className="w-3.5 h-3.5" />
-                      <span>Dark</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Google Drive Folder Destination Bar (shown when Drive sync is enabled) */}
-                {DRIVE_ENABLED && (
-                <div
-                  ref={driveSectionRef}
-                  className="mb-6 py-4 border-y border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  {!isDriveConnected ? (
-                    <>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            Google Drive destination
-                          </span>
-                          {linkedFolder?.webViewLink && (
-                            <a
-                              href={linkedFolder.webViewLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-sky-400 hover:underline whitespace-nowrap"
-                            >
-                              <span>Open linked folder</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          {linkedFolder
-                            ? `Sign in with Google to upload engineering drawings directly to "${linkedFolder.name}".`
-                            : 'Sign in with Google to choose a Drive folder for uploaded engineering drawings.'}
-                        </p>
-                      </div>
-                      <GoogleSignInButton onClick={handleGoogleSignIn} loading={isSigningIn} />
-                    </>
-                  ) : (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                          <span>Google Drive</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate">{googleUser?.email}</span>
-                        </div>
-                        {linkedFolder ? (
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100 min-w-0">
-                              <Folder className="w-4 h-4 text-blue-700 dark:text-sky-400 shrink-0" />
-                              <span className="truncate max-w-[260px]" title={linkedFolder.name}>
-                                {linkedFolder.name}
-                              </span>
-                            </div>
-                            {linkedFolder.webViewLink && (
-                              <a
-                                href={linkedFolder.webViewLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-sky-400 hover:underline whitespace-nowrap"
-                              >
-                                <span>Open in Drive</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                            <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                              <input
-                                type="checkbox"
-                                checked={autoUploadToDrive}
-                                onChange={(e) => setAutoUploadToDrive(e.target.checked)}
-                                className="rounded border-slate-300 dark:border-slate-600 text-blue-700 focus:ring-blue-600"
-                              />
-                              <span>Auto-upload on select</span>
-                            </label>
-                          </div>
-                        ) : (
-                          <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                            No destination folder linked yet.
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setIsFolderModalOpen(true)}
-                          className="px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                        >
-                          {linkedFolder ? 'Change Folder' : 'Choose Folder'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleGoogleLogout}
-                          title="Sign out of Google Drive"
-                          aria-label="Sign out of Google Drive"
-                          className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors shrink-0"
-                        >
-                          <LogOut className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-                )}
-
-                {/* Audit Standard Horizontal Slider Selector */}
-                <div className="mb-6 pb-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <span
-                      id="audit-standard-label"
-                      className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-                    >
-                      Audit standard
-                    </span>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
-                      {AUDIT_STANDARDS[selectedStandard].ruleCount} rules ·{' '}
-                      {AUDIT_STANDARDS[selectedStandard].rulebookFile}
-                    </p>
-                  </div>
-
-                  <div
-                    role="radiogroup"
-                    aria-labelledby="audit-standard-label"
-                    className="relative grid grid-cols-2 w-full sm:w-[340px] shrink-0 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg select-none"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-slate-900 dark:bg-sky-500 shadow-xs transition-transform duration-200 ease-out ${
-                        selectedStandard === 'ISO 1101:2017'
-                          ? 'translate-x-full'
-                          : 'translate-x-0'
-                      }`}
-                    />
-                    {AUDIT_STANDARD_OPTIONS.map((standard) => {
-                      const isSelected = selectedStandard === standard;
-                      return (
-                        <button
-                          key={standard}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => setSelectedStandard(standard)}
-                          className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                            isSelected
-                              ? 'text-white dark:text-slate-950'
-                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                          }`}
-                        >
-                          {standard}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Cascading Assembly & Welding Audit Configuration */}
-                <div className="mb-6 pb-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
-                  {/* Step 1 — Assembly Check (Always Visible) */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                          Step 1
-                        </span>
-                        <span
-                          id="assembly-drawing-label"
-                          className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-                        >
-                          Assembly Check
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Does the uploaded drawing represent an assembly?
-                      </p>
-                    </div>
-
-                    <div
-                      role="radiogroup"
-                      aria-labelledby="assembly-drawing-label"
-                      className="relative grid grid-cols-2 w-full sm:w-[164px] shrink-0 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg select-none"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-slate-900 dark:bg-sky-500 shadow-xs transition-transform duration-200 ease-out ${
-                          isAssembly ? 'translate-x-0' : 'translate-x-full'
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={isAssembly}
-                        onClick={() => handleSetIsAssembly(true)}
-                        className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                          isAssembly
-                            ? 'text-white dark:text-slate-950'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                        }`}
-                      >
-                        Yes
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={!isAssembly}
-                        onClick={() => handleSetIsAssembly(false)}
-                        className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                          !isAssembly
-                            ? 'text-white dark:text-slate-950'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                        }`}
-                      >
-                        No
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Step 2 — Welded Assembly Check (Visible ONLY IF Assembly == Yes) */}
-                  {isAssembly && (
-                    <div className="pl-4 border-l-2 border-slate-200 dark:border-slate-700 space-y-4 pt-1">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                              Step 2
-                            </span>
-                            <span
-                              id="welded-assembly-label"
-                              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-                            >
-                              Welded Assembly Check
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Is the assembly welded?
-                          </p>
-                          {!isWelded && (
-                            <p className="text-xs text-blue-700 dark:text-sky-400 mt-1 font-mono">
-                              Active: {selectedStandard} + BOM check
-                            </p>
-                          )}
-                        </div>
-
-                        <div
-                          role="radiogroup"
-                          aria-labelledby="welded-assembly-label"
-                          className="relative grid grid-cols-2 w-full sm:w-[164px] shrink-0 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg select-none"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-slate-900 dark:bg-sky-500 shadow-xs transition-transform duration-200 ease-out ${
-                              isWelded ? 'translate-x-0' : 'translate-x-full'
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={isWelded}
-                            onClick={() => handleSetIsWelded(true)}
-                            className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                              isWelded
-                                ? 'text-white dark:text-slate-950'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                            }`}
-                          >
-                            Yes
-                          </button>
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={!isWelded}
-                            onClick={() => handleSetIsWelded(false)}
-                            className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                              !isWelded
-                                ? 'text-white dark:text-slate-950'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                            }`}
-                          >
-                            No
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Step 3 — Welding Standard Check (Visible ONLY IF Assembly == Yes AND Welded == Yes) */}
-                      {isWelded && weldingStandard && (
-                        <div className="pl-4 border-l-2 border-blue-200 dark:border-sky-800/80 pt-1">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-blue-700 dark:text-sky-400">
-                                  Step 3
-                                </span>
-                                <span
-                                  id="welding-standard-label"
-                                  className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-                                >
-                                  Welding Standard Check
-                                </span>
-                              </div>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Does the drawing use AWS or ISO welding representation?
-                              </p>
-                              <p className="text-xs text-blue-700 dark:text-sky-400 mt-1 font-mono tabular-nums">
-                                + {WELDING_STANDARDS[weldingStandard].ruleCount} rules ·{' '}
-                                {WELDING_STANDARDS[weldingStandard].rulebookFile}
-                              </p>
-                            </div>
-
-                            <div
-                              role="radiogroup"
-                              aria-labelledby="welding-standard-label"
-                              className="relative grid grid-cols-2 w-full sm:w-[300px] shrink-0 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg select-none"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-slate-900 dark:bg-sky-500 shadow-xs transition-transform duration-200 ease-out ${
-                                  weldingStandard === 'ISO 2553:2019'
-                                    ? 'translate-x-full'
-                                    : 'translate-x-0'
-                                }`}
-                              />
-                              {WELDING_STANDARD_OPTIONS.map((std) => {
-                                const isSelected = weldingStandard === std;
-                                return (
-                                  <button
-                                    key={std}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={isSelected}
-                                    onClick={() => setWeldingStandard(std)}
-                                    className={`relative z-10 px-3 py-2 text-xs font-semibold rounded-md transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-                                      isSelected
-                                        ? 'text-white dark:text-slate-950'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                                    }`}
-                                  >
-                                    {std}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Inline Error Message (Non-Hue-Only State Signaling) */}
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    className="mb-6 flex items-start justify-between gap-4 px-4 py-3.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 rounded-lg text-sm text-red-800 dark:text-red-300"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-red-700 dark:text-red-400 mt-0.5 shrink-0" />
-                      <span>{errorMessage}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setErrorMessage(null)}
-                      aria-label="Dismiss error"
-                      className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-200 p-0.5 rounded shrink-0"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Gentle Inline Notice */}
-                {noticeMessage && !errorMessage && (
-                  <div
-                    role="status"
-                    className="mb-6 flex items-center justify-between gap-4 px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200"
-                  >
-                    <span>{noticeMessage}</span>
-                    <button
-                      type="button"
-                      onClick={() => setNoticeMessage(null)}
-                      aria-label="Dismiss notice"
-                      className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 p-0.5 rounded shrink-0"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Primary File Upload Area (Dominant Focal Anchor) */}
-                <div
-                  onDragEnter={handleDragEnter}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  className={`rounded-lg border-2 border-dashed transition-colors duration-150 px-8 py-12 flex flex-col items-center justify-center text-center min-h-[280px] ${
-                    isDragging
-                      ? 'border-blue-600 dark:border-sky-400 bg-blue-50/50 dark:bg-sky-950/30'
-                      : 'border-slate-300 dark:border-slate-700 bg-[#FAFBFD] dark:bg-slate-950/50 hover:border-slate-400 dark:hover:border-slate-500'
-                  }`}
-                >
-                  <div
-                    className={`w-12 h-12 rounded-lg flex items-center justify-center mb-5 transition-colors duration-150 ${
-                      isDragging
-                        ? 'bg-blue-700 dark:bg-sky-500 text-white dark:text-slate-950'
-                        : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
-                    <Upload className="w-5 h-5" />
-                  </div>
-
-                  <label
-                    htmlFor="pdf-file-input"
-                    className="text-base font-semibold text-slate-900 dark:text-slate-100 cursor-pointer"
-                  >
-                    {isDragging
-                      ? 'Release to queue PDF drawings'
-                      : 'Drop one or more Engineering Drawings here, or choose from your computer'}
-                  </label>
-
-                  <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-                    Accepts single or multiple .pdf documents (audited sequentially) <span aria-hidden="true">·</span>{' '}
-                    {isDriveConnected && linkedFolder
-                      ? autoUploadToDrive
-                        ? `Uploads directly to "${linkedFolder.name}"`
-                        : `Linked to "${linkedFolder.name}"`
-                      : 'Rendered locally on your machine'}
-                  </p>
-
-                  {/* Standard HTML File Input for Single or Multiple PDF Files */}
-                  <div className="mt-7 w-full max-w-md">
-                    <input
-                      ref={fileInputRef}
-                      id="pdf-file-input"
-                      name="pdfFile"
-                      type="file"
-                      accept=".pdf,application/pdf"
-                      multiple
-                      onChange={handleFileInputChange}
-                      aria-describedby="pdf-upload-hint"
-                      className="block w-full text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5 cursor-pointer
-                        file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0
-                        file:text-sm file:font-medium file:bg-slate-900 file:text-white
-                        dark:file:bg-sky-500 dark:file:text-slate-950
-                        hover:file:bg-slate-800 dark:hover:file:bg-sky-400 file:transition-colors file:cursor-pointer
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                    />
-                    <p id="pdf-upload-hint" className="sr-only">
-                      Select one or more PDF files from your computer to audit sequentially in the
-                      background and preview findings.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Batch Queue Panel (when 2+ drawings are loaded) OR Single Selected File Summary */}
-                {batchItems.length > 1 ? (
-                  <BatchQueuePanel
-                    items={batchItems}
-                    currentConfig={currentAuditConfig}
-                    isDriveConnected={isDriveConnected}
-                    hasLinkedFolder={Boolean(linkedFolder)}
-                    onOpenReview={(itemId) => {
-                      setActiveItemId(itemId);
-                      setIsPreviewOpen(true);
-                    }}
-                    onRetryItem={handleRetryItem}
-                    onRemoveItem={handleRemoveItem}
-                    onAddMorePdfs={() => triggerFilePicker()}
-                    onStopBatch={handleStopBatch}
-                    onRerunAll={handleRerunAll}
-                    onClearAll={handleClearFile}
-                    onUploadItemToDrive={(item) => {
-                      if (linkedFolder) {
-                        void initiateDriveUpload(item.file, linkedFolder);
-                      }
-                    }}
-                  />
-                ) : selectedFile && activeItem ? (
-                  <div aria-live="polite" className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 mt-0.5">
-                          <FileText className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">
-                            Selected PDF File
-                          </div>
-                          <p
-                            data-testid="selected-filename"
-                            className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate"
-                            title={selectedFile.name}
-                          >
-                            {selectedFile.name}
-                          </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                            <span>{formatFileSize(selectedFile.size)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              {isInspecting
-                                ? 'Reading pages...'
-                                : inspection
-                                  ? `${inspection.pageCount} ${inspection.pageCount === 1 ? 'page' : 'pages'}`
-                                  : 'PDF Document'}
-                            </span>
-                            {inspection && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>{inspection.paperFormat}</span>
-                              </>
-                            )}
-                            <span aria-hidden="true">·</span>
-                            <span>Modified {formatModifiedDate(selectedFile.lastModified)}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Actions: Open Review button appears once a file is chosen */}
-                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={() => setIsPreviewOpen(true)}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
-                        >
-                          <ClipboardCheck className="w-4 h-4" />
-                          <span>
-                            {auditState.status === 'analyzing'
-                              ? 'View Analysis'
-                              : auditState.status === 'complete'
-                                ? 'Open Review'
-                                : 'Review Drawing'}
-                          </span>
-                        </button>
-
-                        {isDriveConnected && linkedFolder && uploadState.status !== 'uploaded' && (
-                          <button
-                            type="button"
-                            disabled={uploadState.status === 'uploading'}
-                            onClick={() => void initiateDriveUpload(selectedFile, linkedFolder)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                          >
-                            <CloudUpload className="w-4 h-4" />
-                            <span>
-                              {uploadState.status === 'uploading' ? 'Uploading...' : 'Save to Drive'}
-                            </span>
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => triggerFilePicker()}
-                          title="Add more PDFs to start a batch audit"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add PDFs</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => triggerFilePicker({ replace: true })}
-                          title="Choose a different PDF"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          <span>Replace</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleClearFile}
-                          aria-label="Remove selected file"
-                          title="Remove selected file"
-                          className="p-2.5 text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Google Drive Upload Status Feedback */}
-                    {uploadState.status === 'uploading' && (
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <div className="w-3.5 h-3.5 border-2 border-slate-300 dark:border-slate-700 border-t-blue-700 dark:border-t-sky-400 rounded-full animate-spin shrink-0" />
-                        <span>
-                          Uploading{' '}
-                          <span className="font-medium text-slate-900 dark:text-slate-100">
-                            {uploadState.fileName}
-                          </span>{' '}
-                          to{' '}
-                          <span className="font-medium text-slate-900 dark:text-slate-100">
-                            {linkedFolder?.name}
-                          </span>
-                          ...
-                        </span>
-                      </div>
-                    )}
-
-                    {uploadState.status === 'uploaded' && (
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4 text-xs">
-                        <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>
-                            Saved in Google Drive folder{' '}
-                            <span className="font-semibold text-slate-900 dark:text-slate-100">
-                              {uploadState.folderName}
-                            </span>
-                          </span>
-                        </div>
-                        {uploadState.driveFile.webViewLink && (
-                          <a
-                            href={uploadState.driveFile.webViewLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-blue-700 dark:text-sky-400 hover:underline whitespace-nowrap shrink-0"
-                          >
-                            <span>View in Drive</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-
-                    {uploadState.status === 'error' && (
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-red-700 dark:text-red-400">
-                        <div className="flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 shrink-0" />
-                          <span>{uploadState.message}</span>
-                        </div>
-                        {linkedFolder && (
-                          <button
-                            type="button"
-                            onClick={() => void initiateDriveUpload(selectedFile, linkedFolder)}
-                            className="font-medium text-red-800 dark:text-red-300 hover:underline whitespace-nowrap shrink-0"
-                          >
-                            Retry upload
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {/* Design Review Progress Row (when returning to Upload page mid-audit) */}
-                    {auditState.status === 'analyzing' && (
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-3.5 h-3.5 border-2 border-slate-300 dark:border-slate-700 border-t-blue-700 dark:border-t-sky-400 rounded-full animate-spin shrink-0" />
-                            <span className="font-medium text-slate-800 dark:text-slate-100 truncate">
-                              {auditState.progress.statusText}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 font-mono tabular-nums shrink-0">
-                            <span className="text-slate-500 dark:text-slate-400">
-                              {auditState.progress.processedPages} / {auditState.progress.totalPages}{' '}
-                              {auditState.progress.totalPages === 1 ? 'sheet' : 'sheets'}
-                            </span>
-                            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-semibold text-blue-700 dark:text-sky-400">
-                              {auditState.progress.percent}%
-                            </span>
-                          </div>
-                        </div>
-                        <div
-                          role="progressbar"
-                          aria-label="Drawing analysis progress"
-                          aria-valuenow={auditState.progress.percent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-                        >
-                          <div
-                            className="h-full rounded-full bg-blue-700 dark:bg-sky-400 transition-[width] duration-300 ease-out"
-                            style={{ width: `${Math.max(2, Math.min(100, auditState.progress.percent))}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Design Review Summary Status Row (when returning to Upload page) */}
-                    {auditState.status === 'complete' && (
-                      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-600 dark:text-slate-400 font-mono tabular-nums">
-                          <span className="font-sans font-medium text-slate-900 dark:text-slate-100">
-                            {auditState.report.rulebookVersion} review ready
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-red-700 dark:text-red-400 font-semibold">
-                            P0 {auditState.report.findings.filter((f) => f.priority === 'P0').length}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-orange-700 dark:text-orange-400 font-semibold">
-                            P1 {auditState.report.findings.filter((f) => f.priority === 'P1').length}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-amber-700 dark:text-amber-400 font-semibold">
-                            P2 {auditState.report.findings.filter((f) => f.priority === 'P2').length}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-slate-600 dark:text-slate-300 font-semibold">
-                            P3 {auditState.report.findings.filter((f) => f.priority === 'P3').length}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 shrink-0">
-                          {(() => {
-                            const expectedVersion =
-                              isAssembly && isWelded && weldingStandard
-                                ? `${selectedStandard} + ${weldingStandard}`
-                                : isAssembly
-                                  ? `${selectedStandard} (Assembly)`
-                                  : selectedStandard;
-                            if (auditState.report.rulebookVersion === expectedVersion) {
-                              return null;
-                            }
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (activeItem) {
-                                    setIsPreviewOpen(true);
-                                    handleRetryItem(activeItem.id);
-                                  }
-                                }}
-                                className="font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-2 whitespace-nowrap"
-                              >
-                                Re-run with {expectedVersion}
-                              </button>
-                            );
-                          })()}
-                          <button
-                            type="button"
-                            onClick={() => setIsPreviewOpen(true)}
-                            className="font-medium text-blue-700 dark:text-sky-400 hover:underline whitespace-nowrap"
-                          >
-                            View P0–P3 findings
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
-                    <span>No file selected yet.</span>
-                    <button
-                      type="button"
-                      onClick={handleLoadSample}
-                      className="font-medium text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-sky-400 underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
-                    >
-                      Load a sample engineering drawing to test review
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Quiet Desktop Footnote Strip */}
-              <div className="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <span>
-                  {isDriveConnected && linkedFolder
-                    ? `Connected to Google Drive · Destination: ${linkedFolder.name}`
-                    : 'Local PDF preview · Optional Google Drive folder sync'}
-                </span>
-                <span>
-                  Press <kbd className="font-mono text-slate-700 dark:text-slate-300">Esc</kbd> inside
-                  preview to return here
-                </span>
-              </div>
-          </div>
-        </main>
+        <DrawingUploadWorkspace
+          theme={theme}
+          onSetTheme={setTheme}
+          driveEnabled={DRIVE_ENABLED}
+          driveSectionRef={driveSectionRef}
+          isDriveConnected={isDriveConnected}
+          isSigningIn={isSigningIn}
+          googleUser={googleUser}
+          linkedFolder={linkedFolder}
+          autoUploadToDrive={autoUploadToDrive}
+          onSetAutoUploadToDrive={setAutoUploadToDrive}
+          onGoogleSignIn={handleGoogleSignIn}
+          onGoogleLogout={handleGoogleLogout}
+          onOpenFolderModal={() => setIsFolderModalOpen(true)}
+          selectedStandard={selectedStandard}
+          onSetSelectedStandard={setSelectedStandard}
+          isAssembly={isAssembly}
+          onSetIsAssembly={handleSetIsAssembly}
+          isWelded={isWelded}
+          onSetIsWelded={handleSetIsWelded}
+          weldingStandard={weldingStandard}
+          onSetWeldingStandard={setWeldingStandard}
+          errorMessage={errorMessage}
+          onDismissError={() => setErrorMessage(null)}
+          noticeMessage={noticeMessage}
+          onDismissNotice={() => setNoticeMessage(null)}
+          isDragging={isDragging}
+          onDragEnter={handleDragEnter}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          fileInputRef={fileInputRef}
+          onFileInputChange={handleFileInputChange}
+          batchItems={batchItems}
+          currentAuditConfig={currentAuditConfig}
+          activeItem={activeItem}
+          selectedFile={selectedFile}
+          inspection={inspection}
+          isInspecting={isInspecting}
+          auditState={auditState}
+          uploadState={uploadState}
+          onOpenReview={(itemId) => {
+            if (itemId) {
+              setActiveItemId(itemId);
+            }
+            setIsPreviewOpen(true);
+          }}
+          onRetryItem={handleRetryItem}
+          onUploadRevision={triggerRevisionUpload}
+          onRemoveItem={handleRemoveItem}
+          onTriggerFilePicker={triggerFilePicker}
+          onStopBatch={handleStopBatch}
+          onRerunAll={handleRerunAll}
+          onClearFile={handleClearFile}
+          onInitiateDriveUpload={(file, folder) => void initiateDriveUpload(file, folder)}
+          onLoadSample={handleLoadSample}
+        />
       )}
 
       {/* Google Drive Folder Browser Modal */}

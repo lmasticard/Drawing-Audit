@@ -8,11 +8,13 @@ import {
   Download,
   FileDown,
   FileText,
+  FileUp,
   Plus,
   RefreshCw,
   Square,
   Trash2,
 } from 'lucide-react';
+import type { PreviousRevisionContext } from '../services/drawingAudit';
 import type { AuditRunState, AuditStandard, WeldingStandard } from '../types/audit';
 import { exportAuditReportToPdf } from '../utils/exportAuditPdf';
 import {
@@ -39,6 +41,7 @@ export interface BatchAuditItem {
   auditState: AuditRunState;
   status: BatchItemStatus;
   queuedAt: number;
+  previousRevision?: PreviousRevisionContext | null;
 }
 
 export function formatBatchConfigLabel(config: BatchAuditConfig): string {
@@ -58,6 +61,7 @@ interface BatchQueuePanelProps {
   hasLinkedFolder: boolean;
   onOpenReview: (itemId: string) => void;
   onRetryItem: (itemId: string) => void;
+  onUploadRevision?: (itemId: string) => void;
   onRemoveItem: (itemId: string) => void;
   onAddMorePdfs: () => void;
   onStopBatch: () => void;
@@ -73,6 +77,7 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
   hasLinkedFolder,
   onOpenReview,
   onRetryItem,
+  onUploadRevision,
   onRemoveItem,
   onAddMorePdfs,
   onStopBatch,
@@ -440,6 +445,18 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     <span>{item.status === 'complete' ? 'Open Review' : 'Inspect'}</span>
                   </button>
+
+                  {report && onUploadRevision && (
+                    <button
+                      type="button"
+                      onClick={() => onUploadRevision(item.id)}
+                      title="Upload a new revision of this drawing and re-check only changed sheets"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <FileUp className="w-3.5 h-3.5" />
+                      <span>New Rev</span>
+                    </button>
+                  )}
 
                   {report && (
                     <button

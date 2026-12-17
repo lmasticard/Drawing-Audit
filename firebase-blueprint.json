@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "FindingReview": {
+      "title": "FindingReview",
+      "description": "Persisted per-drawing finding triage choices (Accept, Reject, False positive) owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the reviewer who owns these decisions.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewKey": {
+          "type": "string",
+          "description": "Normalized composite key of drawing filename and rulebook version.",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original PDF drawing filename.",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rulebookVersion": {
+          "type": "string",
+          "description": "Audit rulebook standard applied to the drawing.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "decisions": {
+          "type": "object",
+          "description": "Map of finding fingerprint keys to review decisions (accepted, rejected, false_positive)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review decisions were last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "reviewKey",
+        "fileName",
+        "rulebookVersion",
+        "decisions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BenchmarkDrawing": {
+      "title": "BenchmarkDrawing",
+      "description": "Immutable reviewed drawing snapshot saved to the benchmark set with per-finding triage decisions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the reviewer who saved the benchmark.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original PDF drawing filename.",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "drawingName": {
+          "type": "string",
+          "description": "Drawing title or part number.",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rulebookVersion": {
+          "type": "string",
+          "description": "Audit rulebook version used during review.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ruleCount": {
+          "type": "number",
+          "description": "Number of rules evaluated."
+        },
+        "pageCount": {
+          "type": "number",
+          "description": "Number of PDF sheets in the drawing."
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Model identifier used for the audit.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "analyzedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the drawing audit completed.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "verdictStatus": {
+          "type": "string",
+          "enum": ["revise", "pass"],
+          "description": "Overall verdict status derived from findings."
+        },
+        "verdictLabel": {
+          "type": "string",
+          "description": "Formatted verdict display label.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "executiveSummary": {
+          "type": "string",
+          "description": "Single-paragraph executive engineering assessment.",
+          "maxLength": 4000
+        },
+        "acceptedCount": {
+          "type": "number",
+          "description": "Count of findings marked Accepted."
+        },
+        "rejectedCount": {
+          "type": "number",
+          "description": "Count of findings marked Rejected."
+        },
+        "falsePositiveCount": {
+          "type": "number",
+          "description": "Count of findings marked False positive."
+        },
+        "unreviewedCount": {
+          "type": "number",
+          "description": "Count of findings without a review decision."
+        },
+        "findings": {
+          "type": "array",
+          "description": "Reviewed audit findings with their triage decisions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the benchmark snapshot was saved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "fileName",
+        "drawingName",
+        "rulebookVersion",
+        "ruleCount",
+        "pageCount",
+        "modelUsed",
+        "analyzedAt",
+        "verdictStatus",
+        "verdictLabel",
+        "executiveSummary",
+        "acceptedCount",
+        "rejectedCount",
+        "falsePositiveCount",
+        "unreviewedCount",
+        "findings",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/finding_reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/FindingReview"
+      },
+      "description": "Per-user saved finding triage decisions keyed by user and drawing."
+    },
+    "/benchmarks/{benchmarkId}": {
+      "schema": {
+        "$ref": "#/entities/BenchmarkDrawing"
+      },
+      "description": "Immutable reviewed drawing snapshots saved to the benchmark set."
+    }
+  }
+}

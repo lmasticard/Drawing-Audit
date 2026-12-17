@@ -37,8 +37,9 @@ Once a PDF is uploaded, the application opens a side-by-side workspace pairing a
           ▼
 2. Client-Side Inspection & Transport (src/services/drawingAudit.ts)
    ├── pdfjs-dist reads page count & paper format locally in the browser
-   ├── PDFs <= 14 MB: sent directly as base64 PDF to POST /api/audit
-   └── PDFs > 14 MB: rasterized via pdfjs-dist into PNG pages (up to 10 pages)
+   ├── Only single-page PDFs under 14 MB are sent as-is (base64 PDF + pdf.js text layer) to POST /api/audit
+   ├── Single-page PDFs >= 14 MB: rasterized via pdfjs-dist into a high-resolution image before upload
+   └── Multi-page PDFs: processed sheet-by-sheet (per-sheet PDF extraction or rasterization) with Sheet 1 context and cross-sheet reconciliation
           │
           ▼
 3. Rulebook-Grounded Server Audit (server.ts)
@@ -196,7 +197,7 @@ docker compose up -d --build
 ## Scope & Limitations
 
 - **Engineering Sign-Off Required:** Drawing Audit is a pre-release review assistant, not a substitute for formal sign-off by a qualified mechanical or quality engineer. Always verify every finding directly against the drawing and applicable standards before manufacturing release.
-- **Large Multi-Sheet PDFs:** Files larger than 14 MB are automatically rasterized in the browser up to 10 pages (`FALLBACK_MAX_PAGES` in `src/services/drawingAudit.ts`) to stay within request payload limits.
+- **Large & Multi-Sheet PDFs:** Only single-page PDFs under 14 MB are sent as-is to `/api/audit`. Single-page PDFs at or above 14 MB are rasterized in the browser, and multi-page PDFs are split and processed sheet-by-sheet (with rasterization fallback for oversized sheets) to stay within request payload limits.
 - **Standard PDFs Excluded:** Copyrighted ASME and ISO standard PDFs are not distributed in this repository (`public/assets/aistudio/*.pdf` is gitignored). The application runs entirely off the structured JSON rulebooks in `src/data/`.
 
 ---

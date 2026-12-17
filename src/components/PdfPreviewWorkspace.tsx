@@ -14,8 +14,14 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { AuditFinding, AuditRunState, AuditStandard } from '../types/audit';
+import type {
+  AuditFinding,
+  AuditRunState,
+  AuditStandard,
+  FindingReviewDecision,
+} from '../types/audit';
 import { pdfjsLib } from '../utils/pdfHelpers';
+import type { BenchmarkSaveState } from './AuditExportControls';
 import { AuditReviewPanel } from './AuditReviewPanel';
 import type { BatchAuditItem } from './BatchQueuePanel';
 import {
@@ -32,6 +38,10 @@ interface PdfPreviewWorkspaceProps {
   batchItems?: BatchAuditItem[];
   activeBatchItemId?: string | null;
   onSelectBatchItem?: (itemId: string) => void;
+  onSetFindingDecision?: (findingId: string, decision: FindingReviewDecision | undefined) => void;
+  benchmarkSaveState?: BenchmarkSaveState;
+  onSaveToBenchmark?: () => void;
+  onUploadRevision?: () => void;
   onRunAudit: () => void;
   onCancelAudit: () => void;
   onBack: () => void;
@@ -234,6 +244,10 @@ export const PdfPreviewWorkspace: React.FC<PdfPreviewWorkspaceProps> = ({
   batchItems,
   activeBatchItemId = null,
   onSelectBatchItem,
+  onSetFindingDecision,
+  benchmarkSaveState,
+  onSaveToBenchmark,
+  onUploadRevision,
   onRunAudit,
   onCancelAudit,
   onBack,
@@ -1230,6 +1244,10 @@ export const PdfPreviewWorkspace: React.FC<PdfPreviewWorkspaceProps> = ({
             canvasFocusSignal={canvasFocusSignal}
             onHoverFinding={setHoveredFindingId}
             onSelectFinding={handleSelectFindingFromPanel}
+            onSetFindingDecision={onSetFindingDecision}
+            benchmarkSaveState={benchmarkSaveState}
+            onSaveToBenchmark={onSaveToBenchmark}
+            onUploadRevision={onUploadRevision}
             onRunAudit={onRunAudit}
             onCancelAudit={onCancelAudit}
           />

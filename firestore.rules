@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidFindingReview(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'reviewKey',
+          'fileName',
+          'rulebookVersion',
+          'decisions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'reviewKey',
+          'fileName',
+          'rulebookVersion',
+          'decisions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.reviewKey is string && data.reviewKey.size() >= 1 && data.reviewKey.size() <= 256
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 256
+        && data.rulebookVersion is string && data.rulebookVersion.size() >= 1 && data.rulebookVersion.size() <= 128
+        && data.decisions is map && data.decisions.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBenchmarkDrawing(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'fileName',
+          'drawingName',
+          'rulebookVersion',
+          'ruleCount',
+          'pageCount',
+          'modelUsed',
+          'analyzedAt',
+          'verdictStatus',
+          'verdictLabel',
+          'executiveSummary',
+          'acceptedCount',
+          'rejectedCount',
+          'falsePositiveCount',
+          'unreviewedCount',
+          'findings',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'fileName',
+          'drawingName',
+          'rulebookVersion',
+          'ruleCount',
+          'pageCount',
+          'modelUsed',
+          'analyzedAt',
+          'verdictStatus',
+          'verdictLabel',
+          'executiveSummary',
+          'acceptedCount',
+          'rejectedCount',
+          'falsePositiveCount',
+          'unreviewedCount',
+          'findings',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 256
+        && data.drawingName is string && data.drawingName.size() >= 1 && data.drawingName.size() <= 256
+        && data.rulebookVersion is string && data.rulebookVersion.size() >= 1 && data.rulebookVersion.size() <= 128
+        && data.ruleCount is int && data.ruleCount >= 0 && data.ruleCount <= 5000
+        && data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 500
+        && data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 128
+        && data.analyzedAt is string && data.analyzedAt.size() >= 1 && data.analyzedAt.size() <= 64
+        && data.verdictStatus is string && data.verdictStatus.size() >= 4 && data.verdictStatus.size() <= 16
+        && data.verdictStatus in ['revise', 'pass']
+        && data.verdictLabel is string && data.verdictLabel.size() >= 1 && data.verdictLabel.size() <= 128
+        && data.executiveSummary is string && data.executiveSummary.size() <= 4000
+        && data.acceptedCount is int && data.acceptedCount >= 0 && data.acceptedCount <= 500
+        && data.rejectedCount is int && data.rejectedCount >= 0 && data.rejectedCount <= 500
+        && data.falsePositiveCount is int && data.falsePositiveCount >= 0 && data.falsePositiveCount <= 500
+        && data.unreviewedCount is int && data.unreviewedCount >= 0 && data.unreviewedCount <= 500
+        && data.findings is list && data.findings.size() <= 200
+        && (data.findings.size() == 0 || data.findings[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    match /finding_reviews/{reviewId} {
+      allow get: if isSignedIn() && isValidId(reviewId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidFindingReview(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidFindingReview(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewKey == existing().reviewKey
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['decisions', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(reviewId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /benchmarks/{benchmarkId} {
+      allow get: if isSignedIn() && isValidId(benchmarkId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(benchmarkId)
+        && isValidBenchmarkDrawing(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(benchmarkId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

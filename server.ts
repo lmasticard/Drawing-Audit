@@ -5,6 +5,18 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
+import { DEFAULT_GEMINI_MODEL } from './src/constants/model';
+import {
+  buildValidRuleIdSet,
+  isCitationInRulebookSets,
+  normalizeDefinedDatumLabel,
+  normalizeDefinedDatums,
+  normalizeFeatureControlFrames,
+  normalizeModelFindings,
+  normalizeSingleParagraph,
+  parseDatumLettersFromReference,
+  parseModelJsonResponse,
+} from './src/utils/auditResponseCleanup';
 
 type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -91,6 +103,7 @@ interface Sheet1SummaryRequestBody {
   fileName?: string;
   totalPages?: number;
   pageText?: string;
+  cachedSummaryText?: string;
   pdfBase64?: string;
   pageImages?: Array<{
     pageNumber: number;
@@ -209,7 +222,7 @@ interface ReconcileFindingsRequestBody {
   mockReplay?: boolean;
 }
 
-const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
+const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 const PRIORITY_ORDER: AuditPriority[] = ['P0', 'P1', 'P2', 'P3'];
 
 function parsePositiveIntEnv(name: string, fallback: number, allowZero = false): number {
@@ -653,47 +666,12 @@ ${digestText}
 === END RULEBOOK ===`;
 }
 
-function normalizeRuleIdKey(value: string): string {
-  return value.trim().replace(/\s+/g, ' ').toLowerCase();
-}
-
-function buildValidRuleIdSet(rules: RulebookRule[]): Set<string> {
-  const validIds = new Set<string>();
-  for (const r of rules) {
-    if (typeof r.rule_id === 'string' && r.rule_id.trim()) {
-      validIds.add(normalizeRuleIdKey(r.rule_id));
-    }
-    if (typeof r.citation_id === 'string' && r.citation_id.trim()) {
-      validIds.add(normalizeRuleIdKey(r.citation_id));
-    }
-  }
-  return validIds;
-}
-
 function isCitationInRulebooks(
   citation: string,
   base: RulebookDigest,
   welding: WeldingRulebookDigest | null,
 ): boolean {
-  const hasId = (candidate: string): boolean => {
-    const key = normalizeRuleIdKey(candidate);
-    if (!key) return false;
-    return base.validRuleIds.has(key) || Boolean(welding?.validRuleIds.has(key));
-  };
-
-  if (hasId(citation)) {
-    return true;
-  }
-
-  const parts = citation
-    .split(/[,;]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (parts.length > 1) {
-    return parts.every((part) => hasId(part));
-  }
-
-  return false;
+  return isCitationInRulebookSets(citation, base.validRuleIds, welding?.validRuleIds ?? null);
 }
 
 function loadSupplementaryRules(): RulebookRule[] {
@@ -1160,50 +1138,6 @@ const RECONCILE_FINDINGS_SCHEMA: Schema = {
   required: ['keepIds', 'updates', 'executive_summary'],
 };
 
-function normalizeBoundingBox(raw: unknown): AuditBoundingBox | undefined {
-  if (!Array.isArray(raw) || raw.length !== 4) {
-    return undefined;
-  }
-  const nums = raw.map((v) => Number(v));
-  if (nums.some((n) => !Number.isFinite(n))) {
-    return undefined;
-  }
-
-  let [ymin, xmin, ymax, xmax] = nums.map((n) => Math.max(0, Math.min(1000, Math.round(n))));
-
-  if (ymin > ymax) {
-    [ymin, ymax] = [ymax, ymin];
-  }
-  if (xmin > xmax) {
-    [xmin, xmax] = [xmax, xmin];
-  }
-
-  const width = xmax - xmin;
-  const height = ymax - ymin;
-
-  // Ignore degenerate zero-area boxes or full-sheet catch-all boxes (>96% of both axes)
-  if (width < 2 || height < 2) {
-    return undefined;
-  }
-  if (width > 960 && height > 960) {
-    return undefined;
-  }
-
-  // Ensure very tiny callout points remain visibly selectable (min 14 units ~1.4%)
-  if (width < 14) {
-    const cx = Math.round((xmin + xmax) / 2);
-    xmin = Math.max(0, cx - 7);
-    xmax = Math.min(1000, cx + 7);
-  }
-  if (height < 14) {
-    const cy = Math.round((ymin + ymax) / 2);
-    ymin = Math.max(0, cy - 7);
-    ymax = Math.min(1000, cy + 7);
-  }
-
-  return { ymin, xmin, ymax, xmax };
-}
-
 function appendMarkdownPrioritySections(lines: string[], findings: AuditFindingPayload[]): void {
   for (const priority of PRIORITY_ORDER) {
     const items = findings.filter((item) => item.priority === priority);
@@ -1224,16 +1158,6 @@ function appendMarkdownPrioritySections(lines: string[], findings: AuditFindingP
       }
     }
   }
-}
-
-function normalizeSingleParagraph(text: string): string {
-  return text
-    .split(/\r?\n+/)
-    .map((line) => line.trim().replace(/^([-*•+]|\d+[.)])\s+/, ''))
-    .filter(Boolean)
-    .join(' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
 }
 
 function formatMarkdownReport(
@@ -1740,100 +1664,6 @@ function appendMissingTitleBlockFindings(
   );
 }
 
-const VALID_DATUM_GEOMETRIES = new Set<DatumGeometryType>([
-  'plane',
-  'cylinder_or_axis',
-  'width_or_center_plane',
-  'cone',
-  'sphere',
-  'point',
-  'complex_surface',
-  'unknown',
-]);
-
-const VALID_FCF_CHARACTERISTICS = new Set<FcfCharacteristicType>([
-  'position',
-  'profile_of_a_surface',
-  'profile_of_a_line',
-  'perpendicularity',
-  'parallelism',
-  'angularity',
-  'flatness',
-  'straightness',
-  'circularity',
-  'cylindricity',
-  'circular_runout',
-  'total_runout',
-  'concentricity',
-  'symmetry',
-  'other',
-]);
-
-const VALID_FCF_FEATURE_GEOMETRIES = new Set<FcfFeatureGeometry>([
-  'single_hole_or_pin',
-  'hole_or_feature_pattern',
-  'planar_surface',
-  'cylindrical_surface',
-  'slot_or_width',
-  'contoured_or_3d_surface',
-  'all_over_or_general',
-  'coaxial_feature',
-  'other',
-]);
-
-const VALID_FCF_INTENTS = new Set<FcfIntent>([
-  'location',
-  'orientation_only',
-  'form_only',
-  'pattern_self_relationship',
-  'lower_composite_segment',
-]);
-
-function normalizeDefinedDatumLabel(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const cleaned = raw
-    .trim()
-    .toUpperCase()
-    .replace(/^DATUM\s+/i, '')
-    .replace(/\[[^\]]*\]/g, '')
-    .replace(/\([^)]*\)/g, '')
-    .replace(/[ⓂⓁⓈⒻⓅⓉⓊ]/g, '')
-    .trim();
-  if (!cleaned) return null;
-  // Datum target notation such as "A1", "A2", "A1-A3" establishes datum "A"
-  const targetMatch = cleaned.match(/^([A-Z]{1,2})\d+(?:\s*[-–]\s*[A-Z]{1,2}\d+)?$/);
-  if (targetMatch?.[1]) {
-    return targetMatch[1];
-  }
-  const simpleMatch = cleaned.match(/^([A-Z]{1,2})$/);
-  return simpleMatch?.[1] ?? null;
-}
-
-function parseDatumLettersFromReference(raw: unknown): string[] {
-  if (typeof raw !== 'string') return [];
-  const stripped = raw
-    .trim()
-    .toUpperCase()
-    .replace(/^DATUM\s+/i, '')
-    .replace(/\[[^\]]*\]/g, '')
-    .replace(/\([^)]*\)/g, '')
-    .replace(/[ⓂⓁⓈⒻⓅⓉⓊ]/g, '')
-    .replace(/\b(?:MMB|LMB|RMB|MMC|LMC|RFS|BSC|CF|CZ|SZ)\b/g, '')
-    .trim();
-  if (!stripped) return [];
-
-  const letters: string[] = [];
-  for (const part of stripped.split(/[-–/,\s]+/)) {
-    const token = part.trim();
-    if (!token) continue;
-    const normalized = normalizeDefinedDatumLabel(token);
-    if (normalized && !letters.includes(normalized)) {
-      letters.push(normalized);
-    }
-  }
-  return letters;
-}
-
 function extractDefinedDatumsFromSheet1Summary(summaryText?: string): Set<string> {
   const result = new Set<string>();
   if (!summaryText || !summaryText.trim()) return result;
@@ -1869,118 +1699,6 @@ function extractDefinedDatumsFromSheet1Summary(summaryText?: string): Set<string
   }
 
   return result;
-}
-
-function normalizeDefinedDatums(
-  raw: unknown,
-  defaultPage: number,
-  totalPages: number,
-): DefinedDatumInfo[] {
-  if (!Array.isArray(raw)) return [];
-  const normalized: DefinedDatumInfo[] = [];
-  const seen = new Set<string>();
-
-  for (const item of raw) {
-    if (!item || typeof item !== 'object') continue;
-    const rec = item as Partial<DefinedDatumInfo>;
-    const rawLabel = typeof rec.label === 'string' ? rec.label : '';
-    const labels = rawLabel.includes('-')
-      ? parseDatumLettersFromReference(rawLabel)
-      : (() => {
-          const single = normalizeDefinedDatumLabel(rawLabel);
-          return single ? [single] : [];
-        })();
-    if (labels.length === 0) continue;
-
-    const geometryType: DatumGeometryType =
-      typeof rec.geometryType === 'string' &&
-      VALID_DATUM_GEOMETRIES.has(rec.geometryType as DatumGeometryType)
-        ? (rec.geometryType as DatumGeometryType)
-        : 'unknown';
-    const pageNumber =
-      typeof rec.pageNumber === 'number' && Number.isFinite(rec.pageNumber)
-        ? Math.max(1, Math.min(totalPages, Math.floor(rec.pageNumber)))
-        : defaultPage;
-    const location =
-      typeof rec.location === 'string' && rec.location.trim()
-        ? rec.location.trim()
-        : `Sheet ${pageNumber}`;
-
-    for (const label of labels) {
-      const key = `${label}::${pageNumber}::${geometryType}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      normalized.push({ label, geometryType, pageNumber, location });
-    }
-  }
-
-  return normalized;
-}
-
-function normalizeFeatureControlFrames(
-  raw: unknown,
-  defaultPage: number,
-  totalPages: number,
-): FeatureControlFrameInfo[] {
-  if (!Array.isArray(raw)) return [];
-  const normalized: FeatureControlFrameInfo[] = [];
-
-  for (const item of raw) {
-    if (!item || typeof item !== 'object') continue;
-    const rec = item as Partial<FeatureControlFramePayload>;
-    const characteristic: FcfCharacteristicType =
-      typeof rec.characteristic === 'string' &&
-      VALID_FCF_CHARACTERISTICS.has(rec.characteristic as FcfCharacteristicType)
-        ? (rec.characteristic as FcfCharacteristicType)
-        : 'other';
-    const pageNumber =
-      typeof rec.pageNumber === 'number' && Number.isFinite(rec.pageNumber)
-        ? Math.max(1, Math.min(totalPages, Math.floor(rec.pageNumber)))
-        : defaultPage;
-    const location =
-      typeof rec.location === 'string' && rec.location.trim()
-        ? rec.location.trim()
-        : `Sheet ${pageNumber}`;
-    const datums = Array.isArray(rec.datums)
-      ? rec.datums
-          .filter((d): d is string => typeof d === 'string' && d.trim().length > 0)
-          .map((d) => d.trim())
-      : [];
-    const featureGeometry: FcfFeatureGeometry =
-      typeof rec.featureGeometry === 'string' &&
-      VALID_FCF_FEATURE_GEOMETRIES.has(rec.featureGeometry as FcfFeatureGeometry)
-        ? (rec.featureGeometry as FcfFeatureGeometry)
-        : 'other';
-    const intent: FcfIntent =
-      typeof rec.intent === 'string' && VALID_FCF_INTENTS.has(rec.intent as FcfIntent)
-        ? (rec.intent as FcfIntent)
-        : 'location';
-    const constraintStatus =
-      rec.constraintStatus === 'sufficient' ||
-      rec.constraintStatus === 'under_constrained' ||
-      rec.constraintStatus === 'not_applicable'
-        ? rec.constraintStatus
-        : undefined;
-    const missingConstraintDetail =
-      typeof rec.missingConstraintDetail === 'string' && rec.missingConstraintDetail.trim()
-        ? rec.missingConstraintDetail.trim()
-        : undefined;
-    const boundingBox = rec.boundingBox ?? normalizeBoundingBox(rec.box_2d);
-
-    normalized.push({
-      characteristic,
-      pageNumber,
-      location,
-      datums,
-      featureGeometry,
-      intent,
-      ...(constraintStatus ? { constraintStatus } : {}),
-      ...(missingConstraintDetail ? { missingConstraintDetail } : {}),
-      ...(boundingBox ? { boundingBox } : {}),
-    });
-  }
-
-  return normalized;
 }
 
 function formatCharacteristicLabel(characteristic: FcfCharacteristicType): string {
@@ -2874,58 +2592,14 @@ async function startServer() {
             ? savedFindingsForRequest
             : buildDevMockFixtureFindings(targetSheet, activeRulebook, activeWelding, isAssembly);
 
-        const normalizedReplayFindings = rawSourceFindings
-          .map((f, idx) => {
-            const priority: AuditPriority = PRIORITY_ORDER.includes(f.priority) ? f.priority : 'P2';
-            const clampedPage = sheetNumber
-              ? sheetNumber
-              : typeof f.pageNumber === 'number' && Number.isFinite(f.pageNumber)
-                ? Math.max(1, Math.min(totalPages, Math.floor(f.pageNumber)))
-                : 1;
-            const rawCitationStr =
-              typeof f.asmeCitation === 'string' && f.asmeCitation.trim()
-                ? f.asmeCitation.trim()
-                : undefined;
-            const isWeldingCitation = Boolean(
-              rawCitationStr && /^(AWS-A2\.4|ISO-2553)/i.test(rawCitationStr),
-            );
-            const citationVerified = rawCitationStr
-              ? isCitationInRulebooks(rawCitationStr, activeRulebook, activeWelding)
-              : false;
-            const citationStr = citationVerified ? rawCitationStr : undefined;
-            const unverifiedCitation = Boolean(rawCitationStr && !citationVerified);
-            const categoryStr =
-              typeof f.category === 'string' && f.category.trim()
-                ? f.category.trim()
-                : 'GD&T Compliance';
-            const auditScope: AuditFindingScope =
-              activeWelding &&
-              (f.auditScope === 'welding' ||
-                isWeldingCitation ||
-                categoryStr === 'Welding Compliance')
-                ? 'welding'
-                : 'gdt';
-
-            return {
-              id: `finding-p${clampedPage}-${priority.toLowerCase()}-${idx + 1}`,
-              priority,
-              pageNumber: clampedPage,
-              location:
-                typeof f.location === 'string' && f.location.trim()
-                  ? f.location.trim()
-                  : `Sheet ${clampedPage}`,
-              description: f.description.trim(),
-              impact: f.impact.trim(),
-              recommendedFix: f.recommendedFix.trim(),
-              asmeCitation: citationStr,
-              ...(unverifiedCitation ? { unverifiedCitation: true } : {}),
-              costImpact: Boolean(f.costImpact),
-              category: categoryStr,
-              auditScope,
-              boundingBox: f.boundingBox ?? normalizeBoundingBox(f.box_2d),
-            };
-          })
-          .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
+        const normalizedReplayFindings = normalizeModelFindings(rawSourceFindings, {
+          totalPages,
+          sheetNumber,
+          baseStandard: activeRulebook.standard,
+          baseValidRuleIds: activeRulebook.validRuleIds,
+          weldingStandard: activeWelding?.standard ?? null,
+          weldingValidRuleIds: activeWelding?.validRuleIds ?? null,
+        });
 
         const extractedPageText = sanitizeExtractedPageText(body.pageText);
         const extractedTitleBlockText = sanitizeExtractedPageText(body.titleBlockText);
@@ -3021,21 +2695,14 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         return;
       }
 
-      let parsed: {
+      const parsed = parseModelJsonResponse<{
         drawingName?: string;
         definedDatums?: DefinedDatumInfo[];
         featureControlFrames?: FeatureControlFramePayload[];
         findings?: AuditFindingPayload[];
         executive_summary?: string;
         generalAssessment?: string;
-      };
-
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-        parsed = JSON.parse(cleaned);
-      }
+      }>(rawText);
 
       const drawingName =
         typeof parsed.drawingName === 'string' && parsed.drawingName.trim()
@@ -3051,70 +2718,14 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         normalizeSingleParagraph(rawSummary) ||
         `Engineering design review completed against ${activeRulebook.standard} and manufacturing readiness criteria.`;
 
-      const rawFindings = Array.isArray(parsed.findings) ? parsed.findings : [];
-      const normalizedFindings = rawFindings
-        .filter((f) => f && typeof f.description === 'string' && f.description.trim().length > 0)
-        .map((f, idx) => {
-          const priority: AuditPriority = PRIORITY_ORDER.includes(f.priority) ? f.priority : 'P2';
-          const clampedPage = sheetNumber
-            ? sheetNumber
-            : typeof f.pageNumber === 'number' && Number.isFinite(f.pageNumber)
-              ? Math.max(1, Math.min(totalPages, Math.floor(f.pageNumber)))
-              : 1;
-          const rawCitationStr =
-            typeof f.asmeCitation === 'string' && f.asmeCitation.trim()
-              ? f.asmeCitation.trim()
-              : undefined;
-          const isWeldingCitation = Boolean(
-            rawCitationStr && /^(AWS-A2\.4|ISO-2553)/i.test(rawCitationStr),
-          );
-          const citationVerified = rawCitationStr
-            ? isCitationInRulebooks(rawCitationStr, activeRulebook, activeWelding)
-            : false;
-          const citationStr = citationVerified ? rawCitationStr : undefined;
-          const unverifiedCitation = Boolean(rawCitationStr && !citationVerified);
-          const categoryStr =
-            typeof f.category === 'string' && f.category.trim()
-              ? f.category.trim()
-              : 'GD&T Compliance';
-          const auditScope: AuditFindingScope =
-            activeWelding &&
-            (f.auditScope === 'welding' ||
-              isWeldingCitation ||
-              categoryStr === 'Welding Compliance')
-              ? 'welding'
-              : 'gdt';
-
-          return {
-            id: `finding-p${clampedPage}-${priority.toLowerCase()}-${idx + 1}`,
-            priority,
-            pageNumber: clampedPage,
-            location:
-              typeof f.location === 'string' && f.location.trim()
-                ? f.location.trim()
-                : `Sheet ${clampedPage}`,
-            description: f.description.trim(),
-            impact:
-              typeof f.impact === 'string' && f.impact.trim()
-                ? f.impact.trim()
-                : 'May cause manufacturing ambiguity or inspection non-conformance.',
-            recommendedFix:
-              typeof f.recommendedFix === 'string' && f.recommendedFix.trim()
-                ? f.recommendedFix.trim()
-                : `Clarify the callout in accordance with ${
-                    auditScope === 'welding' && activeWelding
-                      ? activeWelding.standard
-                      : activeRulebook.standard
-                  }.`,
-            asmeCitation: citationStr,
-            ...(unverifiedCitation ? { unverifiedCitation: true } : {}),
-            costImpact: Boolean(f.costImpact),
-            category: categoryStr,
-            auditScope,
-            boundingBox: normalizeBoundingBox(f.box_2d),
-          };
-        })
-        .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
+      const normalizedFindings = normalizeModelFindings(parsed.findings, {
+        totalPages,
+        sheetNumber,
+        baseStandard: activeRulebook.standard,
+        baseValidRuleIds: activeRulebook.validRuleIds,
+        weldingStandard: activeWelding?.standard ?? null,
+        weldingValidRuleIds: activeWelding?.validRuleIds ?? null,
+      });
 
       const normalizedDefinedDatums = normalizeDefinedDatums(
         parsed.definedDatums,
@@ -3238,6 +2849,33 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         }
       }
 
+      const cachedSummaryText =
+        typeof body.cachedSummaryText === 'string'
+          ? body.cachedSummaryText.trim().slice(0, 8000)
+          : '';
+
+      if (cachedSummaryText) {
+        if (isDevMockReplayEnabled(body.mockReplay)) {
+          res.json({ summaryText: cachedSummaryText });
+          return;
+        }
+        const userKey = getClientIp(req);
+        const rate = auditRateLimiter.check(userKey);
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', String(rate.retryAfterSec));
+          res.status(429).json({
+            error: buildAuditRateLimitError(rate.retryAfterSec),
+          });
+          return;
+        }
+        const auditSessionToken = createAuditSessionToken(userKey, totalPages);
+        res.json({
+          summaryText: cachedSummaryText,
+          auditSessionToken,
+        });
+        return;
+      }
+
       if (parts.length === 0) {
         res.status(400).json({
           error: 'Sheet 1 PDF or image is required to extract drawing context.',
@@ -3309,18 +2947,12 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
         return;
       }
 
-      let parsed: {
+      const parsed = parseModelJsonResponse<{
         titleBlock?: string;
         definedDatums?: string;
         generalNotes?: string;
         defaultTolerances?: string;
-      };
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-        parsed = JSON.parse(cleaned);
-      }
+      }>(rawText);
 
       const titleBlock = (parsed.titleBlock ?? '').trim() || 'None defined on Sheet 1';
       const definedDatums = (parsed.definedDatums ?? '').trim() || 'None defined on Sheet 1';
@@ -3574,7 +3206,7 @@ Tasks:
         return;
       }
 
-      let parsed: {
+      const parsed = parseModelJsonResponse<{
         keepIds?: string[];
         updates?: Array<{
           id?: string;
@@ -3585,13 +3217,7 @@ Tasks:
           recommendedFix?: string;
         }>;
         executive_summary?: string;
-      };
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-        parsed = JSON.parse(cleaned);
-      }
+      }>(rawText);
 
       if (!Array.isArray(parsed.keepIds)) {
         res.status(502).json({ error: 'Invalid reconciliation response structure.' });
@@ -3709,6 +3335,217 @@ Tasks:
     }
   });
 
+  const benchmarksDir = path.resolve(process.cwd(), 'audit-reports', 'benchmarks');
+  const VALID_DECISIONS = new Set(['accepted', 'rejected', 'false_positive']);
+
+  app.get('/api/benchmarks', (req: Request, res: Response) => {
+    if (!requireAuditAuth(req, res)) {
+      return;
+    }
+    try {
+      if (!fs.existsSync(benchmarksDir)) {
+        res.json({ benchmarks: [] });
+        return;
+      }
+      const files = fs
+        .readdirSync(benchmarksDir)
+        .filter((name) => name.endsWith('.json') && /^[a-zA-Z0-9_.-]+$/.test(name));
+      const benchmarks: Array<Record<string, unknown>> = [];
+      for (const name of files) {
+        const fullPath = path.resolve(benchmarksDir, name);
+        if (!fullPath.startsWith(benchmarksDir + path.sep)) continue;
+        try {
+          const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as Record<string, unknown>;
+          benchmarks.push({
+            id: parsed.id ?? name.replace(/\.json$/i, ''),
+            savedAt: parsed.savedAt ?? null,
+            fileName: parsed.fileName ?? '',
+            drawingName: parsed.drawingName ?? '',
+            rulebookVersion: parsed.rulebookVersion ?? '',
+            verdict: parsed.verdict ?? null,
+            decisionCounts: parsed.decisionCounts ?? null,
+            findingsCount: Array.isArray(parsed.findings) ? parsed.findings.length : 0,
+          });
+        } catch {
+          // Skip malformed benchmark file
+        }
+      }
+      benchmarks.sort((a, b) => String(b.savedAt ?? '').localeCompare(String(a.savedAt ?? '')));
+      res.json({ benchmarks });
+    } catch (err) {
+      console.error('[Drawing Audit API] GET /api/benchmarks failed:', err);
+      res.status(500).json({ error: 'Unable to read benchmark set.' });
+    }
+  });
+
+  app.post('/api/benchmarks', (req: Request, res: Response) => {
+    if (!requireAuditAuth(req, res)) {
+      return;
+    }
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const fileName =
+        typeof body.fileName === 'string' ? body.fileName.trim().slice(0, 256) : '';
+      const drawingName =
+        typeof body.drawingName === 'string' && body.drawingName.trim()
+          ? body.drawingName.trim().slice(0, 256)
+          : fileName;
+      const rulebookVersion =
+        typeof body.rulebookVersion === 'string' ? body.rulebookVersion.trim().slice(0, 128) : '';
+
+      if (!fileName || !rulebookVersion || !Array.isArray(body.findings)) {
+        res.status(400).json({
+          error: 'fileName, rulebookVersion, and findings array are required to save a benchmark.',
+        });
+        return;
+      }
+
+      if (body.findings.length > 500) {
+        res.status(400).json({ error: 'Benchmark payload exceeds maximum of 500 findings.' });
+        return;
+      }
+
+      const sanitizedFindings = body.findings.map((raw, idx) => {
+        const f = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+        const priority: AuditPriority =
+          typeof f.priority === 'string' && PRIORITY_ORDER.includes(f.priority as AuditPriority)
+            ? (f.priority as AuditPriority)
+            : 'P2';
+        const reviewDecision =
+          typeof f.reviewDecision === 'string' && VALID_DECISIONS.has(f.reviewDecision)
+            ? f.reviewDecision
+            : undefined;
+        return {
+          id:
+            typeof f.id === 'string' && f.id.trim()
+              ? f.id.trim().slice(0, 128)
+              : `finding-${idx + 1}`,
+          priority,
+          pageNumber:
+            typeof f.pageNumber === 'number' && Number.isFinite(f.pageNumber) && f.pageNumber >= 1
+              ? Math.floor(f.pageNumber)
+              : 1,
+          location: typeof f.location === 'string' ? f.location.trim().slice(0, 256) : 'General',
+          description:
+            typeof f.description === 'string' ? f.description.trim().slice(0, 2000) : '',
+          impact: typeof f.impact === 'string' ? f.impact.trim().slice(0, 1000) : '',
+          recommendedFix:
+            typeof f.recommendedFix === 'string' ? f.recommendedFix.trim().slice(0, 1000) : '',
+          ...(typeof f.asmeCitation === 'string' && f.asmeCitation.trim()
+            ? { asmeCitation: f.asmeCitation.trim().slice(0, 128) }
+            : {}),
+          ...(f.unverifiedCitation === true ? { unverifiedCitation: true } : {}),
+          costImpact: Boolean(f.costImpact),
+          category:
+            typeof f.category === 'string' && f.category.trim()
+              ? f.category.trim().slice(0, 128)
+              : 'General',
+          ...(f.auditScope === 'gdt' || f.auditScope === 'welding'
+            ? { auditScope: f.auditScope }
+            : {}),
+          ...(reviewDecision ? { reviewDecision } : {}),
+        };
+      });
+
+      const decisionCounts = {
+        accepted: sanitizedFindings.filter((f) => f.reviewDecision === 'accepted').length,
+        rejected: sanitizedFindings.filter((f) => f.reviewDecision === 'rejected').length,
+        falsePositive: sanitizedFindings.filter((f) => f.reviewDecision === 'false_positive').length,
+        unreviewed: sanitizedFindings.filter((f) => !f.reviewDecision).length,
+      };
+
+      const hasCriticalOrMajor = sanitizedFindings.some(
+        (f) => f.priority === 'P0' || f.priority === 'P1',
+      );
+      const hasCritical = sanitizedFindings.some((f) => f.priority === 'P0');
+      const verdict = hasCriticalOrMajor
+        ? {
+            status: 'revise' as const,
+            severityTone: hasCritical ? ('red' as const) : ('amber' as const),
+            label: `REVISE (${sanitizedFindings.length} ${sanitizedFindings.length === 1 ? 'finding' : 'findings'})`,
+            findingsCount: sanitizedFindings.length,
+          }
+        : {
+            status: 'pass' as const,
+            severityTone: 'green' as const,
+            label: 'PASS (only p2 and p3 findings)',
+            findingsCount: sanitizedFindings.length,
+          };
+
+      const savedAt = new Date().toISOString();
+      const baseSlug =
+        fileName
+          .replace(/\.pdf$/i, '')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || 'drawing';
+      const uniqueSuffix = `${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+      const benchmarkId = `bm_${baseSlug}_${uniqueSuffix}`;
+      const outputFileName = `${benchmarkId}.json`;
+
+      fs.mkdirSync(benchmarksDir, { recursive: true });
+      const outputPath = path.resolve(benchmarksDir, outputFileName);
+      if (!outputPath.startsWith(benchmarksDir + path.sep)) {
+        res.status(400).json({ error: 'Invalid benchmark file path.' });
+        return;
+      }
+
+      const record = {
+        id: benchmarkId,
+        savedAt,
+        fileName,
+        drawingName,
+        rulebookVersion,
+        ruleCount:
+          typeof body.ruleCount === 'number' && Number.isFinite(body.ruleCount)
+            ? Math.max(0, Math.min(5000, Math.floor(body.ruleCount)))
+            : 0,
+        pageCount:
+          typeof body.pageCount === 'number' && Number.isFinite(body.pageCount)
+            ? Math.max(1, Math.min(500, Math.floor(body.pageCount)))
+            : 1,
+        modelUsed:
+          typeof body.modelUsed === 'string' && body.modelUsed.trim()
+            ? body.modelUsed.trim().slice(0, 128)
+            : MODEL_NAME,
+        analyzedAt:
+          typeof body.analyzedAt === 'string' && body.analyzedAt.trim()
+            ? body.analyzedAt.trim().slice(0, 64)
+            : savedAt,
+        isAssembly: Boolean(body.isAssembly),
+        isWelded: Boolean(body.isWelded),
+        weldingStandard:
+          body.weldingStandard === 'AWS A2.4:2007' || body.weldingStandard === 'ISO 2553:2019'
+            ? body.weldingStandard
+            : null,
+        verdict,
+        executive_summary:
+          typeof body.executive_summary === 'string'
+            ? normalizeSingleParagraph(body.executive_summary).slice(0, 4000)
+            : '',
+        decisionCounts,
+        findings: sanitizedFindings,
+      };
+
+      fs.writeFileSync(outputPath, `${JSON.stringify(record, null, 2)}\n`, 'utf-8');
+
+      const totalBenchmarks = fs
+        .readdirSync(benchmarksDir)
+        .filter((name) => name.endsWith('.json')).length;
+
+      res.status(201).json({
+        id: benchmarkId,
+        savedAt,
+        fileName: outputFileName,
+        decisionCounts,
+        totalBenchmarks,
+      });
+    } catch (err) {
+      console.error('[Drawing Audit API] POST /api/benchmarks failed:', err);
+      res.status(500).json({ error: 'Failed to save drawing to benchmark set.' });
+    }
+  });
+
   const httpServer = http.createServer(app);
 
   if (process.env.NODE_ENV !== 'production') {
@@ -3717,8 +3554,9 @@ Tasks:
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
+        allowedHosts: true,
         hmr: isHmrDisabled ? false : { server: httpServer },
-        ws: { server: httpServer },
+        ws: isHmrDisabled ? false : { server: httpServer },
       },
       appType: 'spa',
     });

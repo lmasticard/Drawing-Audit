@@ -1,13 +1,16 @@
 import { jsPDF } from 'jspdf';
 import {
+  FINDING_REVIEW_DECISION_LABELS,
   PRIORITY_META,
   PRIORITY_ORDER,
   getExecutiveVerdict,
+  getFindingDecisionCounts,
   isWeldingFinding,
   normalizeExecutiveSummary,
   type AuditFinding,
   type AuditPriority,
   type DrawingAuditReport,
+  type FindingReviewDecision,
 } from '../types/audit';
 
 type RgbColor = [number, number, number];
@@ -73,6 +76,12 @@ const PRIORITY_PALETTE: Record<
     tint: [248, 250, 252],
     border: [203, 213, 225],
   },
+};
+
+const DECISION_PALETTE: Record<FindingReviewDecision, RgbColor> = {
+  accepted: [21, 128, 61],
+  rejected: [185, 28, 28],
+  false_positive: [126, 34, 206],
 };
 
 /**
@@ -221,9 +230,13 @@ export function createAuditReportPdfDocument(
   // 2. METADATA SUMMARY BLOCK
   // =========================================================================
   const costCount = report.findings.filter((f) => f.costImpact).length;
+  const decisionCounts = getFindingDecisionCounts(report.findings);
+  const hasReviewDecisions =
+    decisionCounts.accepted + decisionCounts.rejected + decisionCounts.falsePositive > 0;
   const drawingTitleText = sanitizePdfText(report.drawingName || originalFileName);
   const drawingTitleLines = doc.splitTextToSize(drawingTitleText, contentWidth - 46) as string[];
-  const metaBoxHeight = Math.max(18, 11 + drawingTitleLines.length * 4.5);
+  const metaBoxHeight =
+    Math.max(18, 11 + drawingTitleLines.length * 4.5) + (hasReviewDecisions ? 4.8 : 0);
 
   doc.setFillColor(...COLORS.surface);
   doc.setDrawColor(...COLORS.border);
@@ -250,6 +263,19 @@ export function createAuditReportPdfDocument(
     marginX + 5,
     metaRow2Y,
   );
+
+  if (hasReviewDecisions) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    doc.setTextColor(...COLORS.body);
+    doc.text(
+      sanitizePdfText(
+        `Review decisions: ${decisionCounts.accepted} Accepted   |   ${decisionCounts.rejected} Rejected   |   ${decisionCounts.falsePositive} False positive   |   ${decisionCounts.unreviewed} Unreviewed`,
+      ),
+      marginX + 5,
+      metaRow2Y + 4.5,
+    );
+  }
 
   cursorY += metaBoxHeight + 5;
 
@@ -379,6 +405,9 @@ export function createAuditReportPdfDocument(
       : finding.asmeCitation?.trim()
         ? sanitizePdfText(`Standard Citation: ${finding.asmeCitation.trim()}`)
         : '';
+    const decisionLine = finding.reviewDecision
+      ? sanitizePdfText(`Review Decision: ${FINDING_REVIEW_DECISION_LABELS[finding.reviewDecision]}`)
+      : '';
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
@@ -404,6 +433,7 @@ export function createAuditReportPdfDocument(
       5 +
       headerLines.length * 4.2 +
       (citationLine ? 4.4 : 0) +
+      (decisionLine ? 4.4 : 0) +
       1.8 +
       descLines.length * lineStep +
       1.6 +
@@ -456,6 +486,15 @@ export function createAuditReportPdfDocument(
       doc.setFontSize(8);
       doc.setTextColor(...(finding.unverifiedCitation ? COLORS.costText : COLORS.blue));
       doc.text(citationLine, textLeft, innerY + 0.5);
+      innerY += 4.4;
+    }
+
+    // Review decision row
+    if (decisionLine && finding.reviewDecision) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(...DECISION_PALETTE[finding.reviewDecision]);
+      doc.text(decisionLine, textLeft, innerY + 0.5);
       innerY += 4.4;
     }
 

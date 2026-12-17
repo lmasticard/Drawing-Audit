@@ -59,6 +59,37 @@ export const WELDING_STANDARDS: Record<
 
 export type AuditFindingScope = 'gdt' | 'welding';
 
+export type FindingReviewDecision = 'accepted' | 'rejected' | 'false_positive';
+
+export const FINDING_REVIEW_DECISION_LABELS: Record<FindingReviewDecision, string> = {
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  false_positive: 'False positive',
+};
+
+export interface FindingDecisionCounts {
+  accepted: number;
+  rejected: number;
+  falsePositive: number;
+  unreviewed: number;
+}
+
+export function getFindingDecisionCounts(
+  findings: Pick<AuditFinding, 'reviewDecision'>[],
+): FindingDecisionCounts {
+  let accepted = 0;
+  let rejected = 0;
+  let falsePositive = 0;
+  let unreviewed = 0;
+  for (const finding of findings) {
+    if (finding.reviewDecision === 'accepted') accepted += 1;
+    else if (finding.reviewDecision === 'rejected') rejected += 1;
+    else if (finding.reviewDecision === 'false_positive') falsePositive += 1;
+    else unreviewed += 1;
+  }
+  return { accepted, rejected, falsePositive, unreviewed };
+}
+
 export interface AuditBoundingBox {
   ymin: number;
   xmin: number;
@@ -80,6 +111,7 @@ export interface AuditFinding {
   category: string;
   auditScope?: AuditFindingScope;
   boundingBox?: AuditBoundingBox;
+  reviewDecision?: FindingReviewDecision;
 }
 
 export type DatumGeometryType =
@@ -146,6 +178,22 @@ export interface FeatureControlFrameInfo {
   boundingBox?: AuditBoundingBox;
 }
 
+export type RevisionDiffStatus = 'new' | 'resolved' | 'unchanged';
+
+export interface RevisionDiffSummary {
+  previousFileName: string;
+  previousDrawingName: string;
+  previousAnalyzedAt: string;
+  previousPageCount: number;
+  currentPageCount: number;
+  changedSheets: number[];
+  unchangedSheets: number[];
+  removedSheets: number[];
+  newFindingIds: string[];
+  unchangedFindingIds: string[];
+  resolvedFindings: AuditFinding[];
+}
+
 export interface DrawingAuditReport {
   drawingName: string;
   executive_summary: string;
@@ -162,6 +210,9 @@ export interface DrawingAuditReport {
   weldingStandard?: WeldingStandard | null;
   definedDatums?: DefinedDatumInfo[];
   featureControlFrames?: FeatureControlFrameInfo[];
+  sheetFingerprints?: string[];
+  sheet1Summary?: string;
+  revisionDiff?: RevisionDiffSummary;
 }
 
 export interface ExecutiveVerdict {
@@ -169,6 +220,25 @@ export interface ExecutiveVerdict {
   severityTone: 'red' | 'amber' | 'green';
   label: string;
   findingsCount: number;
+}
+
+export interface BenchmarkDrawingRecord {
+  id: string;
+  savedAt: string;
+  fileName: string;
+  drawingName: string;
+  rulebookVersion: string;
+  ruleCount: number;
+  pageCount: number;
+  modelUsed: string;
+  analyzedAt: string;
+  isAssembly?: boolean;
+  isWelded?: boolean;
+  weldingStandard?: WeldingStandard | null;
+  verdict: ExecutiveVerdict;
+  executive_summary: string;
+  decisionCounts: FindingDecisionCounts;
+  findings: AuditFinding[];
 }
 
 export function getExecutiveVerdict(findings: Pick<AuditFinding, 'priority'>[]): ExecutiveVerdict {
@@ -294,8 +364,11 @@ export function formatFindingLine(finding: AuditFinding): string {
     : finding.asmeCitation?.trim()
       ? ` (${finding.asmeCitation.trim()})`
       : '';
+  const decisionPrefix = finding.reviewDecision
+    ? `[${FINDING_REVIEW_DECISION_LABELS[finding.reviewDecision]}] `
+    : '';
   const costPrefix = finding.costImpact ? '[High Cost Impact] ' : '';
-  return `**${finding.location}:** ${costPrefix}${finding.description}${citationSuffix} -> ${finding.impact} -> ${finding.recommendedFix}`;
+  return `${decisionPrefix}**${finding.location}:** ${costPrefix}${finding.description}${citationSuffix} -> ${finding.impact} -> ${finding.recommendedFix}`;
 }
 
 function appendPrioritySections(lines: string[], items: AuditFinding[]): void {
@@ -324,6 +397,9 @@ export function formatAuditReportToMarkdown(
 ): string {
   const verdict = getExecutiveVerdict(findings);
   const cleanSummary = normalizeExecutiveSummary(executiveSummary);
+  const decisionCounts = getFindingDecisionCounts(findings);
+  const hasReviewDecisions =
+    decisionCounts.accepted + decisionCounts.rejected + decisionCounts.falsePositive > 0;
   const weldingFindings = findings.filter((item) => isWeldingFinding(item));
   const includeWeldingSection =
     Boolean(options?.isWelded && options?.weldingStandard) || weldingFindings.length > 0;
@@ -332,11 +408,16 @@ export function formatAuditReportToMarkdown(
     `# Drawing: ${drawingName}`,
     '',
     `**Verdict:** ${verdict.label}`,
-    '',
-    `**Executive Assessment:** ${cleanSummary}`,
-    '',
-    '## Actionable Findings',
   ];
+
+  if (hasReviewDecisions) {
+    lines.push(
+      '',
+      `**Review Decisions:** Accepted: ${decisionCounts.accepted} | Rejected: ${decisionCounts.rejected} | False positive: ${decisionCounts.falsePositive} | Unreviewed: ${decisionCounts.unreviewed}`,
+    );
+  }
+
+  lines.push('', `**Executive Assessment:** ${cleanSummary}`, '', '## Actionable Findings');
 
   if (!includeWeldingSection) {
     appendPrioritySections(lines, findings);
