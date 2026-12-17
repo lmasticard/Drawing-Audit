@@ -374,9 +374,11 @@ export function createAuditReportPdfDocument(
     }
     const headerLine = headerParts.join('  |  ');
 
-    const citationLine = finding.asmeCitation?.trim()
-      ? sanitizePdfText(`Standard Citation: ${finding.asmeCitation.trim()}`)
-      : '';
+    const citationLine = finding.unverifiedCitation
+      ? sanitizePdfText('unverified citation')
+      : finding.asmeCitation?.trim()
+        ? sanitizePdfText(`Standard Citation: ${finding.asmeCitation.trim()}`)
+        : '';
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
@@ -452,7 +454,7 @@ export function createAuditReportPdfDocument(
     if (citationLine) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
-      doc.setTextColor(...COLORS.blue);
+      doc.setTextColor(...(finding.unverifiedCitation ? COLORS.costText : COLORS.blue));
       doc.text(citationLine, textLeft, innerY + 0.5);
       innerY += 4.4;
     }

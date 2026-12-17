@@ -180,6 +180,7 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
         f.impact.toLowerCase().includes(q) ||
         f.recommendedFix.toLowerCase().includes(q) ||
         (f.asmeCitation?.toLowerCase().includes(q) ?? false) ||
+        (f.unverifiedCitation && 'unverified citation'.includes(q)) ||
         f.category.toLowerCase().includes(q)
       );
     });
@@ -891,7 +892,19 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
                                                   </span>
                                                 </>
                                               )}
-                                              {finding.asmeCitation && (
+                                              {finding.unverifiedCitation ? (
+                                                <>
+                                                  <span
+                                                    className="text-slate-300 dark:text-slate-600"
+                                                    aria-hidden="true"
+                                                  >
+                                                    ·
+                                                  </span>
+                                                  <span className="font-mono text-amber-700 dark:text-amber-400">
+                                                    unverified citation
+                                                  </span>
+                                                </>
+                                              ) : finding.asmeCitation ? (
                                                 <>
                                                   <span
                                                     className="text-slate-300 dark:text-slate-600"
@@ -903,7 +916,7 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
                                                     {finding.asmeCitation}
                                                   </span>
                                                 </>
-                                              )}
+                                              ) : null}
                                               {finding.boundingBox && (
                                                 <>
                                                   <span

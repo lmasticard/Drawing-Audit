@@ -5,6 +5,7 @@ interface WorkspaceAccessGateProps {
   theme: 'light' | 'dark';
   onChangeTheme: (next: 'light' | 'dark') => void;
   onUnlock: (token: string) => void;
+  setupRequired?: boolean;
   initialError?: string | null;
 }
 
@@ -12,9 +13,12 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
   theme,
   onChangeTheme,
   onUnlock,
+  setupRequired = false,
   initialError = null,
 }) => {
   const [passcode, setPasscode] = useState('');
+  const [confirmPasscode, setConfirmPasscode] = useState('');
+  const [isSetupMode, setIsSetupMode] = useState(setupRequired);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
 
@@ -22,14 +26,30 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
     e.preventDefault();
     const trimmed = passcode.trim();
     if (!trimmed) {
-      setError('Enter the workspace access code provided by your host.');
+      setError(
+        isSetupMode
+          ? 'Choose an access key (at least 8 characters) to protect drawing audits.'
+          : 'Enter the workspace access key provided by your host.',
+      );
       return;
+    }
+
+    if (isSetupMode) {
+      if (trimmed.length < 8) {
+        setError('Access key must be at least 8 characters long.');
+        return;
+      }
+      if (trimmed !== confirmPasscode.trim()) {
+        setError('Access keys do not match. Please re-enter and confirm.');
+        return;
+      }
     }
 
     setSubmitting(true);
     setError(null);
     try {
-      const response = await fetch('/api/auth/verify', {
+      const endpoint = isSetupMode ? '/api/auth/setup' : '/api/auth/verify';
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: trimmed }),
@@ -37,16 +57,31 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
 
       const data = (await response.json().catch(() => ({}))) as {
         authenticated?: boolean;
+        setupRequired?: boolean;
         token?: string;
         error?: string;
       };
 
+      if (data.setupRequired && !isSetupMode) {
+        setIsSetupMode(true);
+        setError(data.error || 'No access key is configured yet. Create one below to continue.');
+        return;
+      }
+
+      if (response.status === 409 && isSetupMode) {
+        setIsSetupMode(false);
+        setConfirmPasscode('');
+        setError(data.error || 'An access key is already set. Enter it to unlock the workspace.');
+        return;
+      }
+
       if (!response.ok || !data.authenticated || !data.token) {
-        setError(data.error || 'Invalid workspace access code. Please try again.');
+        setError(data.error || 'Invalid workspace access key. Please try again.');
         return;
       }
 
       setPasscode('');
+      setConfirmPasscode('');
       onUnlock(data.token);
     } catch {
       setError('Could not reach the audit server. Please check your connection and try again.');
@@ -111,11 +146,12 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            Workspace access required
+            {isSetupMode ? 'Set up workspace access key' : 'Workspace access required'}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            This self-hosted Drawing Audit instance is protected by an access code. Enter the code
-            shared by your administrator to upload and audit engineering drawings.
+            {isSetupMode
+              ? 'Create a workspace access key to protect drawing audits and Gemini quota. You can also set APP_ACCESS_CODE in your server environment secrets.'
+              : 'This Drawing Audit instance is protected by an access key (limited to 1 audit per hour per user). Enter the access key to upload and audit drawings.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -124,23 +160,49 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
                 htmlFor="workspace-access-code"
                 className="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Access code
+                Access key
               </label>
               <input
                 id="workspace-access-code"
                 type="password"
-                autoComplete="current-password"
+                autoComplete={isSetupMode ? 'new-password' : 'current-password'}
                 value={passcode}
                 onChange={(e) => {
                   setPasscode(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="Enter workspace access code"
+                placeholder={
+                  isSetupMode ? 'Choose an access key (min 8 characters)' : 'Enter workspace access key'
+                }
                 disabled={submitting}
                 autoFocus
                 className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-sky-500 focus:border-transparent"
               />
             </div>
+
+            {isSetupMode && (
+              <div>
+                <label
+                  htmlFor="workspace-access-code-confirm"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 mb-1.5"
+                >
+                  Confirm access key
+                </label>
+                <input
+                  id="workspace-access-code-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirmPasscode}
+                  onChange={(e) => {
+                    setConfirmPasscode(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="Re-enter access key"
+                  disabled={submitting}
+                  className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-sky-500 focus:border-transparent"
+                />
+              </div>
+            )}
 
             {error && (
               <div
@@ -157,7 +219,15 @@ export const WorkspaceAccessGate: React.FC<WorkspaceAccessGateProps> = ({
               disabled={submitting}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
             >
-              <span>{submitting ? 'Verifying...' : 'Unlock workspace'}</span>
+              <span>
+                {submitting
+                  ? isSetupMode
+                    ? 'Saving access key...'
+                    : 'Verifying...'
+                  : isSetupMode
+                    ? 'Set access key & unlock'
+                    : 'Unlock workspace'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

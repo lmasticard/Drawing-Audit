@@ -4,7 +4,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
 
 type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -38,6 +38,7 @@ interface RulebookDigest {
   standard: AuditStandard;
   rulebookFile: string;
   ruleCount: number;
+  validRuleIds: Set<string>;
   digestText: string;
   systemInstruction: string;
 }
@@ -57,6 +58,7 @@ interface AuditFindingPayload {
   impact: string;
   recommendedFix: string;
   asmeCitation?: string;
+  unverifiedCitation?: boolean;
   costImpact: boolean;
   category: string;
   auditScope?: AuditFindingScope;
@@ -79,6 +81,132 @@ interface AuditRequestBody {
     data: string;
   }>;
   reasoningDepth?: 'standard' | 'deep';
+  sheet1Summary?: string;
+  pageText?: string;
+  titleBlockText?: string;
+  mockReplay?: boolean;
+}
+
+interface Sheet1SummaryRequestBody {
+  fileName?: string;
+  totalPages?: number;
+  pageText?: string;
+  pdfBase64?: string;
+  pageImages?: Array<{
+    pageNumber: number;
+    mimeType: string;
+    data: string;
+  }>;
+  mockReplay?: boolean;
+}
+
+type DatumGeometryType =
+  | 'plane'
+  | 'cylinder_or_axis'
+  | 'width_or_center_plane'
+  | 'cone'
+  | 'sphere'
+  | 'point'
+  | 'complex_surface'
+  | 'unknown';
+
+interface DefinedDatumInfo {
+  label: string;
+  geometryType: DatumGeometryType;
+  pageNumber: number;
+  location?: string;
+}
+
+type FcfCharacteristicType =
+  | 'position'
+  | 'profile_of_a_surface'
+  | 'profile_of_a_line'
+  | 'perpendicularity'
+  | 'parallelism'
+  | 'angularity'
+  | 'flatness'
+  | 'straightness'
+  | 'circularity'
+  | 'cylindricity'
+  | 'circular_runout'
+  | 'total_runout'
+  | 'concentricity'
+  | 'symmetry'
+  | 'other';
+
+type FcfFeatureGeometry =
+  | 'single_hole_or_pin'
+  | 'hole_or_feature_pattern'
+  | 'planar_surface'
+  | 'cylindrical_surface'
+  | 'slot_or_width'
+  | 'contoured_or_3d_surface'
+  | 'all_over_or_general'
+  | 'coaxial_feature'
+  | 'other';
+
+type FcfIntent =
+  | 'location'
+  | 'orientation_only'
+  | 'form_only'
+  | 'pattern_self_relationship'
+  | 'lower_composite_segment';
+
+interface FeatureControlFramePayload {
+  characteristic: FcfCharacteristicType;
+  pageNumber?: number;
+  location?: string;
+  datums?: string[];
+  featureGeometry?: FcfFeatureGeometry;
+  intent?: FcfIntent;
+  constraintStatus?: 'sufficient' | 'under_constrained' | 'not_applicable';
+  missingConstraintDetail?: string;
+  box_2d?: number[];
+  boundingBox?: AuditBoundingBox;
+}
+
+interface FeatureControlFrameInfo {
+  characteristic: FcfCharacteristicType;
+  pageNumber: number;
+  location: string;
+  datums: string[];
+  featureGeometry: FcfFeatureGeometry;
+  intent: FcfIntent;
+  constraintStatus?: 'sufficient' | 'under_constrained' | 'not_applicable';
+  missingConstraintDetail?: string;
+  boundingBox?: AuditBoundingBox;
+}
+
+interface ReconcileFindingInput {
+  id: string;
+  priority: AuditPriority;
+  pageNumber: number;
+  location: string;
+  description: string;
+  impact: string;
+  recommendedFix: string;
+  asmeCitation?: string;
+  unverifiedCitation?: boolean;
+  costImpact: boolean;
+  category: string;
+  auditScope?: AuditFindingScope;
+  boundingBox?: AuditBoundingBox;
+}
+
+interface ReconcileFindingsRequestBody {
+  drawingName?: string;
+  fileName?: string;
+  totalPages?: number;
+  standard?: string;
+  isAssembly?: boolean;
+  isWelded?: boolean;
+  weldingStandard?: string | null;
+  sheet1Summary?: string;
+  findings?: ReconcileFindingInput[];
+  definedDatums?: DefinedDatumInfo[];
+  featureControlFrames?: FeatureControlFrameInfo[];
+  reasoningDepth?: 'standard' | 'deep';
+  mockReplay?: boolean;
 }
 
 const MODEL_NAME = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
@@ -103,12 +231,15 @@ function parseTrustProxyEnv(raw: string | undefined): boolean | number | string 
   return trimmed;
 }
 
-const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 30, true);
-const AUDIT_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv('AUDIT_RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000);
+const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 1, true);
+const AUDIT_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv('AUDIT_RATE_LIMIT_WINDOW_MS', 60 * 60 * 1000);
+const AUDIT_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CONCURRENT_AUDITS = parsePositiveIntEnv('MAX_CONCURRENT_AUDITS', 4, true);
 const ACCESS_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 const AUTH_RATE_LIMIT_MAX = 10;
 const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const MIN_ACCESS_KEY_LENGTH = 8;
+const MAX_ACCESS_KEY_LENGTH = 128;
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS ?? '')
     .split(',')
@@ -166,22 +297,57 @@ function createSlidingWindowLimiter(maxRequests: number, windowMs: number) {
 const auditRateLimiter = createSlidingWindowLimiter(AUDIT_RATE_LIMIT_MAX, AUDIT_RATE_LIMIT_WINDOW_MS);
 const authVerifyRateLimiter = createSlidingWindowLimiter(AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS);
 
+interface ClaimedAccessCredential {
+  salt: Buffer;
+  hash: Buffer;
+  fingerprint: string;
+}
+
+// In-memory fallback hash when APP_ACCESS_CODE is unset in env (claimed once via /api/auth/setup)
+let claimedAccessCredential: ClaimedAccessCredential | null = null;
+
 function getConfiguredAccessCode(): string {
   return process.env.APP_ACCESS_CODE?.trim() ?? '';
+}
+
+function isFirstRunSetupRequired(): boolean {
+  return !getConfiguredAccessCode() && !claimedAccessCredential;
 }
 
 function sha256Buffer(value: string): Buffer {
   return crypto.createHash('sha256').update(value, 'utf8').digest();
 }
 
+function getActiveCredentialFingerprint(): string | null {
+  const envCode = getConfiguredAccessCode();
+  if (envCode) {
+    return crypto.createHash('sha256').update(envCode, 'utf8').digest('hex').slice(0, 16);
+  }
+  return claimedAccessCredential?.fingerprint ?? null;
+}
+
 function verifyPasscodeConstantTime(candidate: string, expected: string): boolean {
   return crypto.timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
 }
 
-function signAccessToken(accessCode: string): { token: string; expiresAt: number } {
+function verifyCandidateAccessKey(candidate: string): boolean {
+  const envCode = getConfiguredAccessCode();
+  if (envCode) {
+    return verifyPasscodeConstantTime(candidate, envCode);
+  }
+  if (!claimedAccessCredential) {
+    return false;
+  }
+  const derived = crypto.scryptSync(candidate, claimedAccessCredential.salt, 64);
+  if (derived.length !== claimedAccessCredential.hash.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(derived, claimedAccessCredential.hash);
+}
+
+function signAccessToken(fingerprint: string): { token: string; expiresAt: number } {
   const expiresAt = Date.now() + ACCESS_TOKEN_TTL_MS;
-  const codeFingerprint = crypto.createHash('sha256').update(accessCode, 'utf8').digest('hex').slice(0, 16);
-  const payload = `v1.${expiresAt}.${codeFingerprint}`;
+  const payload = `v1.${expiresAt}.${fingerprint}`;
   const signature = crypto
     .createHmac('sha256', SERVER_TOKEN_SECRET)
     .update(payload)
@@ -192,8 +358,9 @@ function signAccessToken(accessCode: string): { token: string; expiresAt: number
   };
 }
 
-function verifyAccessToken(token: string | undefined, accessCode: string): boolean {
-  if (!token || !accessCode) return false;
+function verifyAccessToken(token: string | undefined): boolean {
+  const expectedFingerprint = getActiveCredentialFingerprint();
+  if (!token || !expectedFingerprint) return false;
   const parts = token.split('.');
   if (parts.length !== 4 || parts[0] !== 'v1') return false;
 
@@ -202,11 +369,6 @@ function verifyAccessToken(token: string | undefined, accessCode: string): boole
     return false;
   }
 
-  const expectedFingerprint = crypto
-    .createHash('sha256')
-    .update(accessCode, 'utf8')
-    .digest('hex')
-    .slice(0, 16);
   if (parts[2] !== expectedFingerprint) {
     return false;
   }
@@ -232,14 +394,179 @@ function extractBearerToken(req: Request): string | undefined {
   return match?.[1]?.trim();
 }
 
+function extractHeaderAccessKey(req: Request): string | undefined {
+  const raw = req.headers['x-access-key'];
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function extractAuditSessionToken(req: Request): string | undefined {
+  const raw = req.headers['x-audit-session'];
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+function requireAuditAuth(req: Request, res: Response): boolean {
+  if (isFirstRunSetupRequired()) {
+    res.status(401).json({
+      error: 'Workspace access key has not been configured yet. Complete workspace setup before running audits.',
+      setupRequired: true,
+    });
+    return false;
+  }
+
+  const bearerToken = extractBearerToken(req);
+  if (bearerToken && verifyAccessToken(bearerToken)) {
+    return true;
+  }
+
+  const headerKey = extractHeaderAccessKey(req);
+  if (headerKey) {
+    if (verifyCandidateAccessKey(headerKey)) {
+      return true;
+    }
+    // Rate-limit failed X-Access-Key attempts to prevent brute-force guessing
+    const rate = authVerifyRateLimiter.check(getClientIp(req));
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({
+        error: `Too many invalid access key attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
+      });
+      return false;
+    }
+  }
+
+  res.status(401).json({
+    error: 'Workspace access required. Please enter the access key to run drawing audits.',
+  });
+  return false;
+}
+
+interface AuditSessionRecord {
+  userKey: string;
+  totalPages: number;
+  expiresAt: number;
+  auditedSheets: Set<number>;
+  reconciled: boolean;
+}
+
+const auditSessions = new Map<string, AuditSessionRecord>();
+
+function createAuditSessionToken(userKey: string, totalPages: number): string {
+  const now = Date.now();
+  if (auditSessions.size > 1000) {
+    for (const [id, session] of auditSessions.entries()) {
+      if (session.expiresAt <= now) {
+        auditSessions.delete(id);
+      }
+    }
+  }
+
+  const auditId = crypto.randomBytes(16).toString('hex');
+  const expiresAt = now + AUDIT_SESSION_TTL_MS;
+  auditSessions.set(auditId, {
+    userKey,
+    totalPages: Math.max(1, Math.min(50, Math.floor(totalPages))),
+    expiresAt,
+    auditedSheets: new Set<number>(),
+    reconciled: false,
+  });
+
+  const payload = `as1.${auditId}.${expiresAt}`;
+  const sig = crypto
+    .createHmac('sha256', SERVER_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function resolveValidAuditSession(
+  token: string | undefined,
+  userKey: string,
+): AuditSessionRecord | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 4 || parts[0] !== 'as1') return null;
+
+  const auditId = parts[1];
+  const expiresAt = Number.parseInt(parts[2], 10);
+  if (!auditId || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    if (auditId) auditSessions.delete(auditId);
+    return null;
+  }
+
+  const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
+  const expectedSig = crypto
+    .createHmac('sha256', SERVER_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
+  const providedBuf = Buffer.from(parts[3], 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
+    return null;
+  }
+
+  const session = auditSessions.get(auditId);
+  if (!session || session.expiresAt <= Date.now() || session.userKey !== userKey) {
+    return null;
+  }
+
+  return session;
+}
+
+function consumeAuditSessionSheet(
+  token: string | undefined,
+  userKey: string,
+  sheetNumber: number | undefined,
+): boolean {
+  if (!sheetNumber || sheetNumber < 1) return false;
+  const session = resolveValidAuditSession(token, userKey);
+  if (!session) return false;
+  if (sheetNumber > session.totalPages || session.auditedSheets.has(sheetNumber)) {
+    return false;
+  }
+  session.auditedSheets.add(sheetNumber);
+  return true;
+}
+
+function consumeAuditSessionReconcile(token: string | undefined, userKey: string): boolean {
+  const session = resolveValidAuditSession(token, userKey);
+  if (!session || session.reconciled) {
+    return false;
+  }
+  session.reconciled = true;
+  return true;
+}
+
+function formatRateLimitWait(retryAfterSec: number): string {
+  if (retryAfterSec >= 60) {
+    const mins = Math.ceil(retryAfterSec / 60);
+    return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  }
+  return `${retryAfterSec} ${retryAfterSec === 1 ? 'second' : 'seconds'}`;
+}
+
+function buildAuditRateLimitError(retryAfterSec: number): string {
+  const windowHours = AUDIT_RATE_LIMIT_WINDOW_MS / (60 * 60 * 1000);
+  const limitLabel =
+    windowHours === 1
+      ? `${AUDIT_RATE_LIMIT_MAX} ${AUDIT_RATE_LIMIT_MAX === 1 ? 'audit' : 'audits'} per hour`
+      : `${AUDIT_RATE_LIMIT_MAX} ${AUDIT_RATE_LIMIT_MAX === 1 ? 'audit' : 'audits'} per ${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 60000)} minutes`;
+  return `Rate limit reached: each user is limited to ${limitLabel}. Please wait ${formatRateLimitWait(retryAfterSec)} and try again.`;
 }
 
 const RULEBOOK_FILES: Record<AuditStandard, string> = {
   'ASME Y14.5-2018': 'src/data/asme-y14.5-2018-audit-rulebook.json',
   'ISO 1101:2017': 'src/data/iso-1101-2017-audit-rulebook.json',
 };
+
+const SUPPLEMENTARY_RULEBOOK_FILE = 'src/data/supplementary-drawing-audit-rulebook.json';
 
 const WELDING_RULEBOOK_FILES: Record<WeldingStandard, string> = {
   'AWS A2.4:2007': 'src/data/aws-a2.4-2007-audit-rulebook.json',
@@ -290,6 +617,10 @@ Evaluate the provided engineering drawing(s) against the complete ${standard} Dr
 Task:
 - Inspect the engineering drawing(s) thoroughly for content, clarity, accuracy, manufacturability (DFM), inspection feasibility, and design intent.
 - Judge every design and tolerancing choice against ${standardDomainLabel} fundamentals and the ${standard} rulebook.
+- Datum Definition & FCF Constraint Verification (MANDATORY):
+  * Inventory EVERY Datum Feature Symbol and Datum Target defined on the drawing in the definedDatums array (with its geometryType), and inventory EVERY visible Feature Control Frame / tolerance indicator in the featureControlFrames array.
+  * Verify that EVERY datum letter referenced in ANY feature control frame (including each letter in common datums such as A-B) is explicitly defined as a Datum Feature Symbol or Datum Target on the drawing (or in Sheet 1 Context on continuation sheets). Flag any undefined datum reference as P1 under category "GD&T Compliance".
+  * Verify that EVERY Position (⌖), Profile of a Surface (⌓), and Profile of a Line (⌒) callout references enough datums to constrain the feature's required degrees of freedom (translations and rotations) — excluding valid form-only profiles without datums, orientation-only refinements (such as >< or lower composite orientation segments), coaxial position referencing a cylindrical datum axis, single-plane parallel profiles, or datumless pattern-to-pattern self-relationships. Flag any under-constrained Position or Profile callout as P1 under category "GD&T Compliance".
 - Explicitly flag high-impact-on-price design choices (e.g. overly tight non-functional tolerances, deep small-radius internal pockets, tight surface finishes where unnecessary, over-constrained datum schemes, non-standard hole/thread callouts, unnecessary secondary setups, or exotic callouts) by setting costImpact=true and explaining the cost driver clearly in the impact field.
 
 Context:
@@ -322,15 +653,71 @@ ${digestText}
 === END RULEBOOK ===`;
 }
 
-// Load and compact both audit rulebooks once at server startup
+function normalizeRuleIdKey(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function buildValidRuleIdSet(rules: RulebookRule[]): Set<string> {
+  const validIds = new Set<string>();
+  for (const r of rules) {
+    if (typeof r.rule_id === 'string' && r.rule_id.trim()) {
+      validIds.add(normalizeRuleIdKey(r.rule_id));
+    }
+    if (typeof r.citation_id === 'string' && r.citation_id.trim()) {
+      validIds.add(normalizeRuleIdKey(r.citation_id));
+    }
+  }
+  return validIds;
+}
+
+function isCitationInRulebooks(
+  citation: string,
+  base: RulebookDigest,
+  welding: WeldingRulebookDigest | null,
+): boolean {
+  const hasId = (candidate: string): boolean => {
+    const key = normalizeRuleIdKey(candidate);
+    if (!key) return false;
+    return base.validRuleIds.has(key) || Boolean(welding?.validRuleIds.has(key));
+  };
+
+  if (hasId(citation)) {
+    return true;
+  }
+
+  const parts = citation
+    .split(/[,;]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length > 1) {
+    return parts.every((part) => hasId(part));
+  }
+
+  return false;
+}
+
+function loadSupplementaryRules(): RulebookRule[] {
+  const suppPath = path.resolve(process.cwd(), SUPPLEMENTARY_RULEBOOK_FILE);
+  if (!fs.existsSync(suppPath)) {
+    return [];
+  }
+  const raw = fs.readFileSync(suppPath, 'utf-8');
+  const parsed = JSON.parse(raw) as RulebookDocument;
+  return Array.isArray(parsed.rules) ? parsed.rules : [];
+}
+
+const SUPPLEMENTARY_RULES: RulebookRule[] = loadSupplementaryRules();
+
+// Load and compact both audit rulebooks (plus supplementary surface texture, general tolerance, and thread rules) once at server startup
 function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
   const rulebookFile = RULEBOOK_FILES[standard];
   const rulebookPath = path.resolve(process.cwd(), rulebookFile);
   const raw = fs.readFileSync(rulebookPath, 'utf-8');
   const parsed = JSON.parse(raw) as RulebookDocument;
-  const rules = Array.isArray(parsed.rules) ? parsed.rules : [];
+  const baseRules = Array.isArray(parsed.rules) ? parsed.rules : [];
+  const allRules = [...baseRules, ...SUPPLEMENTARY_RULES];
 
-  const compactLines = rules.map((r) => {
+  const compactLines = allRules.map((r) => {
     const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
     const triggers =
       Array.isArray(r.visual_syntax_triggers) && r.visual_syntax_triggers.length > 0
@@ -345,9 +732,10 @@ function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
   return {
     standard,
     rulebookFile,
-    ruleCount: rules.length,
+    ruleCount: allRules.length,
+    validRuleIds: buildValidRuleIdSet(allRules),
     digestText,
-    systemInstruction: buildSystemInstruction(standard, rules.length, digestText),
+    systemInstruction: buildSystemInstruction(standard, allRules.length, digestText),
   };
 }
 
@@ -360,6 +748,7 @@ interface WeldingRulebookDigest {
   standard: WeldingStandard;
   rulebookFile: string;
   ruleCount: number;
+  validRuleIds: Set<string>;
   digestText: string;
 }
 
@@ -380,6 +769,7 @@ function loadWeldingRulebookDigest(standard: WeldingStandard): WeldingRulebookDi
     standard,
     rulebookFile: file,
     ruleCount: rules.length,
+    validRuleIds: buildValidRuleIdSet(rules),
     digestText: compactLines.join('\n'),
   };
 }
@@ -439,6 +829,147 @@ const AUDIT_RESPONSE_SCHEMA = {
       type: Type.STRING,
       description: 'Drawing title, part number, or file name observed on the drawing.',
     },
+    definedDatums: {
+      type: Type.ARRAY,
+      description:
+        'Inventory of every Datum Feature Symbol and Datum Target set explicitly defined on this sheet (empty array if none defined on this sheet).',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          label: {
+            type: Type.STRING,
+            description: 'Uppercase datum letter (e.g., "A", "B", "C", "AA"). For datum targets like A1/A2/A3, record the datum letter "A".',
+          },
+          geometryType: {
+            type: Type.STRING,
+            enum: [
+              'plane',
+              'cylinder_or_axis',
+              'width_or_center_plane',
+              'cone',
+              'sphere',
+              'point',
+              'complex_surface',
+              'unknown',
+            ],
+            description: 'Geometric type of the datum feature (e.g., plane, cylinder_or_axis, width_or_center_plane).',
+          },
+          pageNumber: {
+            type: Type.INTEGER,
+            description: '1-indexed sheet number where the datum symbol or target is defined.',
+          },
+          location: {
+            type: Type.STRING,
+            description: 'View or zone where the datum symbol is attached.',
+          },
+        },
+        required: ['label', 'geometryType', 'pageNumber', 'location'],
+      },
+    },
+    featureControlFrames: {
+      type: Type.ARRAY,
+      description:
+        'Inventory of every Feature Control Frame / geometric tolerance indicator visible on this sheet (empty array if none).',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          characteristic: {
+            type: Type.STRING,
+            enum: [
+              'position',
+              'profile_of_a_surface',
+              'profile_of_a_line',
+              'perpendicularity',
+              'parallelism',
+              'angularity',
+              'flatness',
+              'straightness',
+              'circularity',
+              'cylindricity',
+              'circular_runout',
+              'total_runout',
+              'concentricity',
+              'symmetry',
+              'other',
+            ],
+            description: 'Geometric characteristic symbol in the first compartment of the FCF.',
+          },
+          pageNumber: {
+            type: Type.INTEGER,
+            description: '1-indexed sheet number where the FCF appears.',
+          },
+          location: {
+            type: Type.STRING,
+            description: 'View, note, or drawing zone where the FCF appears.',
+          },
+          datums: {
+            type: Type.ARRAY,
+            description:
+              'Ordered list of datum references in the FCF datum compartments from primary to tertiary (e.g., ["A", "B", "C"] or ["A-B", "C"]), or [] if no datums are referenced.',
+            items: {
+              type: Type.STRING,
+            },
+          },
+          featureGeometry: {
+            type: Type.STRING,
+            enum: [
+              'single_hole_or_pin',
+              'hole_or_feature_pattern',
+              'planar_surface',
+              'cylindrical_surface',
+              'slot_or_width',
+              'contoured_or_3d_surface',
+              'all_over_or_general',
+              'coaxial_feature',
+              'other',
+            ],
+            description: 'Type of feature controlled by this FCF.',
+          },
+          intent: {
+            type: Type.STRING,
+            enum: [
+              'location',
+              'orientation_only',
+              'form_only',
+              'pattern_self_relationship',
+              'lower_composite_segment',
+            ],
+            description:
+              'Control intent of this FCF segment: "location" for locating position/profile, "orientation_only" for orientation tolerances or >< refinements, "form_only" for datumless form/profile, "pattern_self_relationship" for datumless pattern-to-pattern/coaxial position, or "lower_composite_segment" for lower composite FCF rows.',
+          },
+          constraintStatus: {
+            type: Type.STRING,
+            enum: ['sufficient', 'under_constrained', 'not_applicable'],
+            description:
+              'For Position and Profile callouts: "sufficient" if the referenced datums constrain all required DOFs for the feature, "under_constrained" if required translations or rotations remain unconstrained, or "not_applicable" for non-Position/Profile or valid form-only/pattern-only controls.',
+          },
+          missingConstraintDetail: {
+            type: Type.STRING,
+            description:
+              'If constraintStatus is "under_constrained", briefly state which degrees of freedom or datums are missing (e.g., "missing secondary/tertiary datums to constrain X/Y translation and rotation"), else empty string "".',
+          },
+          box_2d: {
+            type: Type.ARRAY,
+            description:
+              'Tight normalized 0-1000 bounding box [ymin, xmin, ymax, xmax] locating this FCF on the page, or [].',
+            items: {
+              type: Type.INTEGER,
+            },
+          },
+        },
+        required: [
+          'characteristic',
+          'pageNumber',
+          'location',
+          'datums',
+          'featureGeometry',
+          'intent',
+          'constraintStatus',
+          'missingConstraintDetail',
+          'box_2d',
+        ],
+      },
+    },
     findings: {
       type: Type.ARRAY,
       description: 'Exhaustive list of actionable design review findings sorted from P0 to P3.',
@@ -473,7 +1004,7 @@ const AUDIT_RESPONSE_SCHEMA = {
           asmeCitation: {
             type: Type.STRING,
             description:
-              'Exact clause citation from the active standard rulebook(s) (ASME-Y14.5-2018, ISO-1101-2017, AWS-A2.4-2007, or ISO-2553-2019) if applicable, otherwise empty string.',
+              'Exact clause citation from the active standard rulebook(s) (ASME-Y14.5-2018, ISO-1101-2017, ASME-Y14.36-2018, ISO-21920-1-2021, ISO-2768-1-1989, ISO-2768-2-1989, ISO-22081-2021, ASME-Y14.6-2001, ASME-B1.1-2019, ISO-6410-1-1993, ISO-965-1-2013, AWS-A2.4-2007, or ISO-2553-2019) if applicable, otherwise empty string.',
           },
           costImpact: {
             type: Type.BOOLEAN,
@@ -528,8 +1059,105 @@ const AUDIT_RESPONSE_SCHEMA = {
         'A single, clean, readable prose paragraph (2-4 sentences, no bullet points or newlines) generated AFTER the findings array, accurately summarizing the exact findings just detected, their manufacturing/compliance impact, and overall drawing readiness so every claim matches the itemized findings count and details.',
     },
   },
-  propertyOrdering: ['drawingName', 'findings', 'executive_summary'],
-  required: ['drawingName', 'findings', 'executive_summary'],
+  propertyOrdering: [
+    'drawingName',
+    'definedDatums',
+    'featureControlFrames',
+    'findings',
+    'executive_summary',
+  ],
+  required: [
+    'drawingName',
+    'definedDatums',
+    'featureControlFrames',
+    'findings',
+    'executive_summary',
+  ],
+};
+
+const SHEET1_SUMMARY_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    titleBlock: {
+      type: Type.STRING,
+      description:
+        'Concise summary of all title block fields present on Sheet 1 (drawing title, part number, revision, drawing number, standard, units, projection, material, weight, scale, sheet count, dates, approvals).',
+    },
+    definedDatums: {
+      type: Type.STRING,
+      description:
+        'List of every datum feature symbol and datum target explicitly defined on Sheet 1 (e.g., Datum A, B, C and what features they attach to), or "None defined on Sheet 1".',
+    },
+    generalNotes: {
+      type: Type.STRING,
+      description:
+        'Concise summary of all general/numbered notes, material/finish/process specs, and CAD model references on Sheet 1, or "None on Sheet 1".',
+    },
+    defaultTolerances: {
+      type: Type.STRING,
+      description:
+        'All default/unspecified tolerances defined on Sheet 1 (title block tolerance table, general linear/angular/radius tolerances, ISO 2768, or general profile callout), or "None defined on Sheet 1".',
+    },
+  },
+  propertyOrdering: ['titleBlock', 'definedDatums', 'generalNotes', 'defaultTolerances'],
+  required: ['titleBlock', 'definedDatums', 'generalNotes', 'defaultTolerances'],
+};
+
+const RECONCILE_FINDINGS_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    keepIds: {
+      type: Type.ARRAY,
+      description:
+        'Ordered list of original finding IDs to keep after removing duplicate issues and dropping any finding that contradicts Sheet 1 context or another more accurate finding.',
+      items: {
+        type: Type.STRING,
+      },
+    },
+    updates: {
+      type: Type.ARRAY,
+      description:
+        'Optional refinements ONLY for kept findings whose location, description, impact, recommendedFix, or priority should be clarified when merging cross-sheet duplicates.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          id: {
+            type: Type.STRING,
+            description: 'Exact original finding ID being updated (must appear in keepIds).',
+          },
+          priority: {
+            type: Type.STRING,
+            enum: ['P0', 'P1', 'P2', 'P3'],
+            description: 'Optional updated severity level if reconciliation resolves a severity mismatch.',
+          },
+          location: {
+            type: Type.STRING,
+            description: 'Optional updated location referencing all affected sheets/views.',
+          },
+          description: {
+            type: Type.STRING,
+            description: 'Optional clarified description.',
+          },
+          impact: {
+            type: Type.STRING,
+            description: 'Optional clarified impact.',
+          },
+          recommendedFix: {
+            type: Type.STRING,
+            description: 'Optional clarified recommended fix.',
+          },
+        },
+        required: ['id'],
+      },
+    },
+    executive_summary: {
+      type: Type.STRING,
+      description:
+        'A single clean prose paragraph (2-4 sentences, no bullet points or newlines) generated AFTER keepIds and updates, accurately summarizing the final deduplicated, contradiction-free findings across all drawing sheets.',
+    },
+  },
+  propertyOrdering: ['keepIds', 'updates', 'executive_summary'],
+  required: ['keepIds', 'updates', 'executive_summary'],
 };
 
 function normalizeBoundingBox(raw: unknown): AuditBoundingBox | undefined {
@@ -584,7 +1212,11 @@ function appendMarkdownPrioritySections(lines: string[], findings: AuditFindingP
       lines.push('- None identified.');
     } else {
       for (const item of items) {
-        const citationSuffix = item.asmeCitation?.trim() ? ` (${item.asmeCitation.trim()})` : '';
+        const citationSuffix = item.unverifiedCitation
+          ? ' (unverified citation)'
+          : item.asmeCitation?.trim()
+            ? ` (${item.asmeCitation.trim()})`
+            : '';
         const costPrefix = item.costImpact ? '[High Cost Impact] ' : '';
         lines.push(
           `- **${item.location}:** ${costPrefix}${item.description}${citationSuffix} -> ${item.impact} -> ${item.recommendedFix}`,
@@ -610,10 +1242,12 @@ function formatMarkdownReport(
   findings: AuditFindingPayload[],
   weldingStandard?: WeldingStandard | null,
 ): string {
-  const verdictLabel =
-    findings.length > 0
-      ? `REVISE (${findings.length} ${findings.length === 1 ? 'finding' : 'findings'})`
-      : 'PASS (only p2 and p3 findings)';
+  const hasBlockingFinding = findings.some(
+    (item) => item.priority === 'P0' || item.priority === 'P1',
+  );
+  const verdictLabel = hasBlockingFinding
+    ? `REVISE (${findings.length} ${findings.length === 1 ? 'finding' : 'findings'})`
+    : 'PASS (only p2 and p3 findings)';
   const weldingFindings = findings.filter((item) => item.auditScope === 'welding');
   const includeWeldingSection = Boolean(weldingStandard) || weldingFindings.length > 0;
 
@@ -709,6 +1343,46 @@ async function generateAuditWithRetry(
   throw lastError;
 }
 
+async function generateStructuredJsonWithRetry(
+  ai: GoogleGenAI,
+  parts: Array<
+    | { inlineData: { mimeType: string; data: string } }
+    | { text: string }
+  >,
+  thinkingLevel: ThinkingLevel,
+  systemInstruction: string,
+  responseSchema: Schema,
+) {
+  const maxAttempts = 3;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: { parts },
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          responseSchema,
+          seed: 42,
+          thinkingConfig: { thinkingLevel },
+        },
+      });
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts && isTransientError(err)) {
+        const delayMs = 800 * Math.pow(2, attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError;
+}
+
 function extractApiError(err: unknown): { status: number; message: string } {
   const rawStatus = (err as { status?: number })?.status;
   const rawMessage = err instanceof Error ? err.message : 'Drawing analysis failed unexpectedly.';
@@ -719,6 +1393,13 @@ function extractApiError(err: unknown): { status: number; message: string } {
       status: 403,
       message:
         'The server Gemini API key was rejected or lacks permission. Please verify GEMINI_API_KEY in your server configuration.',
+    };
+  }
+  if (rawStatus === 402 || upper.includes('PREPAYMENT CREDITS ARE DEPLETED')) {
+    return {
+      status: 402,
+      message:
+        'Gemini API prepayment credits are depleted. Add funds in AI Studio Billing (https://aistudio.google.com/billing) or update GEMINI_API_KEY to a funded project.',
     };
   }
   if (rawStatus === 429 || upper.includes('RESOURCE_EXHAUSTED')) {
@@ -744,14 +1425,1145 @@ function extractApiError(err: unknown): { status: number; message: string } {
   };
 }
 
+const MAX_EXTRACTED_PAGE_TEXT_CHARS = 40_000;
+
+function sanitizeExtractedPageText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return trimmed.length > MAX_EXTRACTED_PAGE_TEXT_CHARS
+    ? `${trimmed.slice(0, MAX_EXTRACTED_PAGE_TEXT_CHARS)}\n[Truncated]`
+    : trimmed;
+}
+
+const TITLE_BLOCK_PLACEHOLDER_RE =
+  /^(?:\[\*\]|\[[^\]]+\]|-+|_+|\.+|tbd|n\/?a|none|not\s+specified|x{3,}|see\s+(?:notes?|bom|ca|sheet)|unknown)$/i;
+
+const TITLE_BLOCK_LABEL_WORDS_RE =
+  /^(?:title|part|number|no|dwg|drawing|document|size|scale|sheet|date|revision|major|rev|material|weight|drawn|checked|approved|approval|description|responsible|projection|tolerance|standard|units|mass|name|qty|quantity|item|by|of|to|in|on|or|is|as|at)$/i;
+
+function isMeaningfulFieldValue(raw: string): boolean {
+  const cleaned = raw.trim().replace(/^[:=#-]+/, '').trim();
+  if (!cleaned) return false;
+  if (TITLE_BLOCK_PLACEHOLDER_RE.test(cleaned)) return false;
+  if (TITLE_BLOCK_LABEL_WORDS_RE.test(cleaned)) return false;
+  return true;
+}
+
+function isDateWeightOrScaleToken(token: string): boolean {
+  const t = token.trim();
+  if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(t)) return true;
+  if (/^\d+(?:\.\d+)?\s*(?:kg|g|lb|lbs|oz|mm|in)$/i.test(t)) return true;
+  if (/^\d+:\d+$/.test(t)) return true;
+  return false;
+}
+
+function detectTitleBlockPartNumber(tbText: string, fullText: string): boolean {
+  const checkLines = (text: string): boolean => {
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const labelRe =
+      /(?:part\s*(?:number|no\.?|#)|p\s*\/\s*n|dwg\.?\s*(?:number|no\.?|#)|drawing\s*(?:number|no\.?|#)|document\s*(?:number|no\.?|#)|enterprise\s+item\s+number)/i;
+    const inlineRe =
+      /(?:part\s*(?:number|no\.?|#)|p\s*\/\s*n|dwg\.?\s*(?:number|no\.?|#)|drawing\s*(?:number|no\.?|#)|document\s*(?:number|no\.?|#)|enterprise\s+item\s+number)\s*[:#=-]?\s*([A-Z0-9][A-Z0-9._/-]{2,})/i;
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      const inlineMatch = line.match(inlineRe);
+      if (inlineMatch?.[1]) {
+        const candidate = inlineMatch[1].trim();
+        if (
+          isMeaningfulFieldValue(candidate) &&
+          /\d/.test(candidate) &&
+          !isDateWeightOrScaleToken(candidate)
+        ) {
+          return true;
+        }
+      }
+
+      if (labelRe.test(line)) {
+        for (let offset = 1; offset <= 2 && i + offset < lines.length; offset += 1) {
+          const nextLine = lines[i + offset];
+          const tokens = nextLine.split(/\s+/);
+          for (const token of tokens) {
+            const cleaned = token.replace(/^[:=#(,]+|[,.)]+$/g, '');
+            if (
+              /^[A-Z0-9][A-Z0-9._/-]{2,}$/i.test(cleaned) &&
+              /\d/.test(cleaned) &&
+              isMeaningfulFieldValue(cleaned) &&
+              !isDateWeightOrScaleToken(cleaned)
+            ) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  if (checkLines(tbText) || checkLines(fullText)) {
+    return true;
+  }
+
+  // Handle CAD title blocks where pdf.js reorders cells vertically while keeping the label & ID inside the title block
+  const hasPartLabelInTb =
+    /\b(?:part\s*(?:number|no\.?|#)|p\s*\/\s*n|dwg\.?\s*(?:number|no\.?|#)|drawing\s*(?:number|no\.?|#))\b/i.test(
+      tbText,
+    );
+  if (hasPartLabelInTb) {
+    const codeTokens = tbText.match(/\b(?:drw-[A-Z0-9-]{4,}|[A-Z]{2,6}-\d{3,}[A-Z0-9-]*|\d{5,}[A-Z]?)\b/gi) ?? [];
+    for (const token of codeTokens) {
+      if (isMeaningfulFieldValue(token) && !isDateWeightOrScaleToken(token)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function detectTitleBlockRevision(tbText: string, fullText: string): boolean {
+  const isValidRevToken = (raw: string): boolean => {
+    const cleaned = raw.trim().replace(/^[:=#(,]+|[,.)]+$/g, '');
+    if (!isMeaningfulFieldValue(cleaned)) return false;
+    if (/^(?:A0|A1|A2|A3|A4|A5|B1|B2|C1|D1)$/i.test(cleaned) && cleaned.length === 2 && /^A[0-5]$/i.test(cleaned)) {
+      return false;
+    }
+    return /^(?:[A-Z]{1,2}(?:\.\d+)?|\d{1,2}(?:\.\d+)?|[A-Z]\d{1,2})$/i.test(cleaned);
+  };
+
+  const checkLines = (text: string): boolean => {
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const revLabelRe = /\b(?:major\s+revision|revision|rev\.?)\b/i;
+    const inlineRevRe =
+      /\b(?:major\s+revision|revision|rev\.?)\s*[:#=-]?\s*([A-Z0-9]{1,3}(?:\.\d+)?)\b/i;
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      // Skip revision table header row ("Revision Date Description Responsible")
+      if (/\brevision\b.*\bdate\b.*\bdescription\b/i.test(line)) {
+        const nextRow = lines[i + 1] ?? '';
+        const rowMatch = nextRow.match(/^([A-Z]{1,2}(?:\.\d+)?|\d{1,2}(?:\.\d+)?)\s+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}/i);
+        if (rowMatch?.[1] && isValidRevToken(rowMatch[1])) {
+          return true;
+        }
+        continue;
+      }
+
+      const inlineMatch = line.match(inlineRevRe);
+      if (inlineMatch?.[1] && isValidRevToken(inlineMatch[1])) {
+        return true;
+      }
+
+      if (revLabelRe.test(line)) {
+        for (let offset = 1; offset <= 2 && i + offset < lines.length; offset += 1) {
+          const nextLine = lines[i + offset];
+          if (/^\s*size\s*[:=-]/i.test(nextLine)) continue;
+          const trimmedNext = nextLine.trim();
+          if (isValidRevToken(trimmedNext)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  return checkLines(tbText) || checkLines(fullText);
+}
+
+function detectDefaultTolerance(tbText: string, fullText: string): boolean {
+  const combined = `${tbText}\n${fullText}`;
+
+  // General tolerance standards (ISO 2768, ISO 22081, DIN 7168, GB/T 1804 / 14846)
+  if (/\b(?:ISO\s*2768(?:-[fmcve]{1,2}[hkl]?)?|ISO\s*22081|DIN\s*7168|GB\/T\s*(?:1804|14846))\b/i.test(combined)) {
+    return true;
+  }
+
+  // Explicit general/unspecified tolerance callouts or title-block tolerance headings
+  if (
+    /\b(?:unspecified|general|default)\s+(?:profile|surface|linear|angular|geometric|dimension(?:al)?)?\s*tolerances?\b/i.test(
+      combined,
+    ) ||
+    /\ball\s+profile\s+tolerances?\s+to\s+be\b/i.test(combined) ||
+    /\bdimension\s+tolerance\s+unless\s+otherwise\s+(?:specified|stated)\b/i.test(combined) ||
+    /\btolerances?\s+unless\s+otherwise\s+(?:specified|stated)\b/i.test(combined)
+  ) {
+    return true;
+  }
+
+  // Decimal-place / angular tolerance tables (e.g., ".X +/- 0.5", "X.XX ± 0.05", "TOLERANCES: ... ± 0.1")
+  if (
+    /(?:\bX\.X{1,3}|\.X{1,3})\s*(?:±|\+\/-)\s*\d/i.test(combined) ||
+    /\bunless\s+otherwise\s+(?:specified|stated)[\s\S]{0,220}(?:±|\+\/-)\s*\d/i.test(combined) ||
+    /\btolerances?\s*[:=-][\s\S]{0,120}(?:±|\+\/-)\s*\d/i.test(combined)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+interface NormalizedAuditFinding {
+  id: string;
+  priority: AuditPriority;
+  pageNumber: number;
+  location: string;
+  description: string;
+  impact: string;
+  recommendedFix: string;
+  asmeCitation?: string;
+  unverifiedCitation?: boolean;
+  costImpact: boolean;
+  category: string;
+  auditScope: AuditFindingScope;
+  boundingBox?: AuditBoundingBox;
+}
+
+function appendMissingTitleBlockFindings(
+  findings: NormalizedAuditFinding[],
+  pageText: string,
+  titleBlockText: string | undefined,
+  sheetNumber: number | undefined,
+  standard: AuditStandard,
+): NormalizedAuditFinding[] {
+  // Only run code-level title block checks on Sheet 1 when the PDF actually has a text layer
+  if ((sheetNumber && sheetNumber > 1) || !pageText.trim()) {
+    return findings;
+  }
+
+  const tbText = titleBlockText?.trim() || pageText;
+  const hasPartNumber = detectTitleBlockPartNumber(tbText, pageText);
+  const hasRevision = detectTitleBlockRevision(tbText, pageText);
+  const hasDefaultTolerance = detectDefaultTolerance(tbText, pageText);
+
+  const additions: NormalizedAuditFinding[] = [];
+  const sheet1Findings = findings.filter((f) => f.pageNumber === 1);
+  const missingWordRe = /\b(?:missing|omit|omitted|blank|empty|absent|no\s+|lack|lacks|lacking|unspecified|placeholder|not\s+(?:specified|defined|stated|present|filled|populated))\b/i;
+
+  if (!hasPartNumber) {
+    const alreadyFlagged = sheet1Findings.some((f) => {
+      const text = `${f.location} ${f.description}`;
+      return /\b(?:part\s*(?:number|no\.?)|dwg\.?\s*no\.?|drawing\s*(?:number|no\.?))\b/i.test(text) && missingWordRe.test(text);
+    });
+    if (!alreadyFlagged) {
+      additions.push({
+        id: 'finding-p1-tb-part-number',
+        priority: 'P1',
+        pageNumber: 1,
+        location: 'Sheet 1, Title Block',
+        description:
+          'Title block is missing a valid Part Number (automated check of extracted PDF text layer found no non-placeholder part/drawing number).',
+        impact:
+          'Prevents unambiguous part identification across procurement, manufacturing routers, ERP/PLM release, and receiving inspection.',
+        recommendedFix:
+          'Populate a valid, controlled Part Number in the Sheet 1 title block before release.',
+        costImpact: false,
+        category: 'Clarity & Title Block',
+        auditScope: 'gdt',
+        boundingBox: { ymin: 820, xmin: 500, ymax: 985, xmax: 985 },
+      });
+    }
+  }
+
+  if (!hasRevision) {
+    const alreadyFlagged = sheet1Findings.some((f) => {
+      const text = `${f.location} ${f.description}`;
+      return /\b(?:revision|rev\.?)\b/i.test(text) && missingWordRe.test(text);
+    });
+    if (!alreadyFlagged) {
+      additions.push({
+        id: 'finding-p1-tb-revision',
+        priority: 'P1',
+        pageNumber: 1,
+        location: 'Sheet 1, Title Block',
+        description:
+          'Title block is missing a valid Revision level (automated check of extracted PDF text layer found no non-placeholder revision).',
+        impact:
+          'Creates configuration control risk because suppliers and quality teams cannot verify whether they are building to the latest released drawing.',
+        recommendedFix:
+          'Add an explicit Revision identifier (e.g., Rev A or Rev 1) in the Sheet 1 title block and revision block.',
+        costImpact: false,
+        category: 'Clarity & Title Block',
+        auditScope: 'gdt',
+        boundingBox: { ymin: 820, xmin: 500, ymax: 985, xmax: 985 },
+      });
+    }
+  }
+
+  if (!hasDefaultTolerance) {
+    const alreadyFlagged = sheet1Findings.some((f) => {
+      const text = `${f.location} ${f.description}`;
+      return (
+        /\b(?:default\s+tolerance|general\s+tolerance|unspecified\s+(?:profile\s+)?tolerance|tolerance\s+(?:block|table)|iso\s*2768)\b/i.test(
+          text,
+        ) && missingWordRe.test(text)
+      );
+    });
+    if (!alreadyFlagged) {
+      const defaultTolSuggestion =
+        standard === 'ISO 1101:2017'
+          ? 'an ISO 2768 / ISO 22081 general tolerance callout or general profile tolerance'
+          : 'a title block tolerance table (e.g., .X / .XX / angular) or an unspecified general profile tolerance note';
+      additions.push({
+        id: 'finding-p1-tb-default-tolerance',
+        priority: 'P1',
+        pageNumber: 1,
+        location: 'Sheet 1, Title Block / General Notes',
+        description:
+          'Title block and general notes do not specify a default/general tolerance (automated check of extracted PDF text layer found no tolerance table, general profile callout, or general tolerance standard).',
+        impact:
+          'Any untoleranced dimension or model-derived feature lacks legal acceptance limits, leading to manufacturing disputes and inconsistent inspection.',
+        recommendedFix: `Define a default tolerance in the Sheet 1 title block or general notes using ${defaultTolSuggestion}.`,
+        costImpact: false,
+        category: 'Dimensions & Tolerances',
+        auditScope: 'gdt',
+        boundingBox: { ymin: 820, xmin: 500, ymax: 985, xmax: 985 },
+      });
+    }
+  }
+
+  if (additions.length === 0) {
+    return findings;
+  }
+
+  return [...findings, ...additions].sort(
+    (a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority),
+  );
+}
+
+const VALID_DATUM_GEOMETRIES = new Set<DatumGeometryType>([
+  'plane',
+  'cylinder_or_axis',
+  'width_or_center_plane',
+  'cone',
+  'sphere',
+  'point',
+  'complex_surface',
+  'unknown',
+]);
+
+const VALID_FCF_CHARACTERISTICS = new Set<FcfCharacteristicType>([
+  'position',
+  'profile_of_a_surface',
+  'profile_of_a_line',
+  'perpendicularity',
+  'parallelism',
+  'angularity',
+  'flatness',
+  'straightness',
+  'circularity',
+  'cylindricity',
+  'circular_runout',
+  'total_runout',
+  'concentricity',
+  'symmetry',
+  'other',
+]);
+
+const VALID_FCF_FEATURE_GEOMETRIES = new Set<FcfFeatureGeometry>([
+  'single_hole_or_pin',
+  'hole_or_feature_pattern',
+  'planar_surface',
+  'cylindrical_surface',
+  'slot_or_width',
+  'contoured_or_3d_surface',
+  'all_over_or_general',
+  'coaxial_feature',
+  'other',
+]);
+
+const VALID_FCF_INTENTS = new Set<FcfIntent>([
+  'location',
+  'orientation_only',
+  'form_only',
+  'pattern_self_relationship',
+  'lower_composite_segment',
+]);
+
+function normalizeDefinedDatumLabel(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw
+    .trim()
+    .toUpperCase()
+    .replace(/^DATUM\s+/i, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[ⓂⓁⓈⒻⓅⓉⓊ]/g, '')
+    .trim();
+  if (!cleaned) return null;
+  // Datum target notation such as "A1", "A2", "A1-A3" establishes datum "A"
+  const targetMatch = cleaned.match(/^([A-Z]{1,2})\d+(?:\s*[-–]\s*[A-Z]{1,2}\d+)?$/);
+  if (targetMatch?.[1]) {
+    return targetMatch[1];
+  }
+  const simpleMatch = cleaned.match(/^([A-Z]{1,2})$/);
+  return simpleMatch?.[1] ?? null;
+}
+
+function parseDatumLettersFromReference(raw: unknown): string[] {
+  if (typeof raw !== 'string') return [];
+  const stripped = raw
+    .trim()
+    .toUpperCase()
+    .replace(/^DATUM\s+/i, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[ⓂⓁⓈⒻⓅⓉⓊ]/g, '')
+    .replace(/\b(?:MMB|LMB|RMB|MMC|LMC|RFS|BSC|CF|CZ|SZ)\b/g, '')
+    .trim();
+  if (!stripped) return [];
+
+  const letters: string[] = [];
+  for (const part of stripped.split(/[-–/,\s]+/)) {
+    const token = part.trim();
+    if (!token) continue;
+    const normalized = normalizeDefinedDatumLabel(token);
+    if (normalized && !letters.includes(normalized)) {
+      letters.push(normalized);
+    }
+  }
+  return letters;
+}
+
+function extractDefinedDatumsFromSheet1Summary(summaryText?: string): Set<string> {
+  const result = new Set<string>();
+  if (!summaryText || !summaryText.trim()) return result;
+
+  const lineMatch = summaryText.match(/^Defined Datums:\s*(.+)$/im);
+  const section = lineMatch?.[1]?.trim() ?? '';
+  if (!section || /^none\b/i.test(section)) {
+    return result;
+  }
+
+  // Match "Datum A", "Datums A, B, C", "Datums A, B, and C", and datum targets like "A1, A2, A3"
+  const datumListMatches = section.matchAll(
+    /\bdatums?\s+([A-Z]{1,2}(?:\d)?(?:\s*(?:,|and|&|-|–)\s*[A-Z]{1,2}(?:\d)?)*)/gi,
+  );
+  for (const match of datumListMatches) {
+    const segment = match[1] ?? '';
+    for (const token of segment.split(/(?:,|&|-|–|\band\b|\s)+/i)) {
+      const cleaned = token.trim();
+      if (!cleaned || /^(?:ON|IN|TO|AT|OF|BY|IS|AS|OR|NO|SHEET)$/i.test(cleaned)) continue;
+      if (/^[A-Z]{1,2}\d?$/.test(cleaned)) {
+        const label = normalizeDefinedDatumLabel(cleaned);
+        if (label) result.add(label);
+      }
+    }
+  }
+
+  // Also capture explicit standalone target identifiers like "A1", "B2"
+  for (const targetMatch of section.matchAll(/\b([A-Z]{1,2})\d\b/g)) {
+    const label = targetMatch[1];
+    if (label && !/^(?:A0|A1|A2|A3|A4|A5)$/.test(targetMatch[0])) {
+      result.add(label);
+    }
+  }
+
+  return result;
+}
+
+function normalizeDefinedDatums(
+  raw: unknown,
+  defaultPage: number,
+  totalPages: number,
+): DefinedDatumInfo[] {
+  if (!Array.isArray(raw)) return [];
+  const normalized: DefinedDatumInfo[] = [];
+  const seen = new Set<string>();
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Partial<DefinedDatumInfo>;
+    const rawLabel = typeof rec.label === 'string' ? rec.label : '';
+    const labels = rawLabel.includes('-')
+      ? parseDatumLettersFromReference(rawLabel)
+      : (() => {
+          const single = normalizeDefinedDatumLabel(rawLabel);
+          return single ? [single] : [];
+        })();
+    if (labels.length === 0) continue;
+
+    const geometryType: DatumGeometryType =
+      typeof rec.geometryType === 'string' &&
+      VALID_DATUM_GEOMETRIES.has(rec.geometryType as DatumGeometryType)
+        ? (rec.geometryType as DatumGeometryType)
+        : 'unknown';
+    const pageNumber =
+      typeof rec.pageNumber === 'number' && Number.isFinite(rec.pageNumber)
+        ? Math.max(1, Math.min(totalPages, Math.floor(rec.pageNumber)))
+        : defaultPage;
+    const location =
+      typeof rec.location === 'string' && rec.location.trim()
+        ? rec.location.trim()
+        : `Sheet ${pageNumber}`;
+
+    for (const label of labels) {
+      const key = `${label}::${pageNumber}::${geometryType}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      normalized.push({ label, geometryType, pageNumber, location });
+    }
+  }
+
+  return normalized;
+}
+
+function normalizeFeatureControlFrames(
+  raw: unknown,
+  defaultPage: number,
+  totalPages: number,
+): FeatureControlFrameInfo[] {
+  if (!Array.isArray(raw)) return [];
+  const normalized: FeatureControlFrameInfo[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Partial<FeatureControlFramePayload>;
+    const characteristic: FcfCharacteristicType =
+      typeof rec.characteristic === 'string' &&
+      VALID_FCF_CHARACTERISTICS.has(rec.characteristic as FcfCharacteristicType)
+        ? (rec.characteristic as FcfCharacteristicType)
+        : 'other';
+    const pageNumber =
+      typeof rec.pageNumber === 'number' && Number.isFinite(rec.pageNumber)
+        ? Math.max(1, Math.min(totalPages, Math.floor(rec.pageNumber)))
+        : defaultPage;
+    const location =
+      typeof rec.location === 'string' && rec.location.trim()
+        ? rec.location.trim()
+        : `Sheet ${pageNumber}`;
+    const datums = Array.isArray(rec.datums)
+      ? rec.datums
+          .filter((d): d is string => typeof d === 'string' && d.trim().length > 0)
+          .map((d) => d.trim())
+      : [];
+    const featureGeometry: FcfFeatureGeometry =
+      typeof rec.featureGeometry === 'string' &&
+      VALID_FCF_FEATURE_GEOMETRIES.has(rec.featureGeometry as FcfFeatureGeometry)
+        ? (rec.featureGeometry as FcfFeatureGeometry)
+        : 'other';
+    const intent: FcfIntent =
+      typeof rec.intent === 'string' && VALID_FCF_INTENTS.has(rec.intent as FcfIntent)
+        ? (rec.intent as FcfIntent)
+        : 'location';
+    const constraintStatus =
+      rec.constraintStatus === 'sufficient' ||
+      rec.constraintStatus === 'under_constrained' ||
+      rec.constraintStatus === 'not_applicable'
+        ? rec.constraintStatus
+        : undefined;
+    const missingConstraintDetail =
+      typeof rec.missingConstraintDetail === 'string' && rec.missingConstraintDetail.trim()
+        ? rec.missingConstraintDetail.trim()
+        : undefined;
+    const boundingBox = rec.boundingBox ?? normalizeBoundingBox(rec.box_2d);
+
+    normalized.push({
+      characteristic,
+      pageNumber,
+      location,
+      datums,
+      featureGeometry,
+      intent,
+      ...(constraintStatus ? { constraintStatus } : {}),
+      ...(missingConstraintDetail ? { missingConstraintDetail } : {}),
+      ...(boundingBox ? { boundingBox } : {}),
+    });
+  }
+
+  return normalized;
+}
+
+function formatCharacteristicLabel(characteristic: FcfCharacteristicType): string {
+  switch (characteristic) {
+    case 'position':
+      return 'Position (⌖)';
+    case 'profile_of_a_surface':
+      return 'Profile of a Surface (⌓)';
+    case 'profile_of_a_line':
+      return 'Profile of a Line (⌒)';
+    default:
+      return characteristic.replace(/_/g, ' ');
+  }
+}
+
+function resolveDatumEntryGeometry(
+  datumRef: string,
+  datumGeomMap: Map<string, DatumGeometryType>,
+): DatumGeometryType {
+  const letters = parseDatumLettersFromReference(datumRef);
+  if (letters.length === 0) return 'unknown';
+  if (letters.length > 1) {
+    // Common datum (e.g., A-B): two coaxial cylinders form an axis; otherwise treat conservatively as higher-order constraint
+    const types = letters.map((l) => datumGeomMap.get(l) ?? 'unknown');
+    if (types.every((t) => t === 'cylinder_or_axis')) return 'cylinder_or_axis';
+    if (types.every((t) => t === 'plane')) return 'plane';
+    return 'unknown';
+  }
+  return datumGeomMap.get(letters[0]) ?? 'unknown';
+}
+
+function evaluatePositionProfileConstraint(
+  fcf: FeatureControlFrameInfo,
+  datumGeomMap: Map<string, DatumGeometryType>,
+): { underConstrained: boolean; reason: string; zeroDatumPosition?: boolean; rotationalOnly?: boolean } {
+  const isPosition = fcf.characteristic === 'position';
+  const isProfile =
+    fcf.characteristic === 'profile_of_a_surface' || fcf.characteristic === 'profile_of_a_line';
+  if (!isPosition && !isProfile) {
+    return { underConstrained: false, reason: '' };
+  }
+
+  // Respect standard exceptions: form-only profile, pattern-to-pattern self-relationship, lower composite segments
+  if (
+    fcf.intent === 'form_only' ||
+    fcf.intent === 'pattern_self_relationship' ||
+    fcf.intent === 'lower_composite_segment'
+  ) {
+    return { underConstrained: false, reason: '' };
+  }
+
+  const datumRefs = fcf.datums.filter((d) => parseDatumLettersFromReference(d).length > 0);
+  const datumCount = datumRefs.length;
+
+  if (fcf.intent === 'orientation_only') {
+    if (datumCount === 0) {
+      return {
+        underConstrained: true,
+        reason: 'an orientation-only control requires at least one datum reference to establish orientation',
+      };
+    }
+    return { underConstrained: false, reason: '' };
+  }
+
+  const geomTypes = datumRefs.map((ref) => resolveDatumEntryGeometry(ref, datumGeomMap));
+  const isPlanarLike = (g: DatumGeometryType) => g === 'plane' || g === 'width_or_center_plane';
+
+  if (isPosition) {
+    if (datumCount === 0) {
+      return {
+        underConstrained: true,
+        zeroDatumPosition: true,
+        reason:
+          'it references no datums to establish a datum reference frame (a locating Position callout cannot constrain feature location without datum references)',
+      };
+    }
+
+    if (datumCount === 1) {
+      const primary = geomTypes[0];
+      if (
+        isPlanarLike(primary) &&
+        (fcf.featureGeometry === 'single_hole_or_pin' ||
+          fcf.featureGeometry === 'hole_or_feature_pattern' ||
+          fcf.featureGeometry === 'cylindrical_surface' ||
+          fcf.featureGeometry === 'contoured_or_3d_surface')
+      ) {
+        return {
+          underConstrained: true,
+          reason: `it references only a single planar/width datum (${datumRefs[0]}), which constrains 1 translation and 2 rotations (3 DOFs) and leaves in-plane X/Y translation and clocking rotation unconstrained`,
+        };
+      }
+      if (
+        (primary === 'sphere' || primary === 'point') &&
+        (fcf.featureGeometry === 'hole_or_feature_pattern' ||
+          fcf.featureGeometry === 'slot_or_width' ||
+          fcf.featureGeometry === 'planar_surface')
+      ) {
+        return {
+          underConstrained: true,
+          rotationalOnly: true,
+          reason: `it references only a point/sphere datum (${datumRefs[0]}), leaving all 3 rotational degrees of freedom unconstrained`,
+        };
+      }
+    }
+
+    if (datumCount === 2) {
+      const [primary, secondary] = geomTypes;
+      if (
+        isPlanarLike(primary) &&
+        isPlanarLike(secondary) &&
+        (fcf.featureGeometry === 'single_hole_or_pin' ||
+          fcf.featureGeometry === 'hole_or_feature_pattern')
+      ) {
+        return {
+          underConstrained: true,
+          reason: `it references only two planar/width datums (${datumRefs.join(' | ')}), which constrain 5 DOFs (2 translations, 3 rotations) and leave one linear translation unconstrained for locating the hole/pin feature`,
+        };
+      }
+    }
+  }
+
+  if (isProfile) {
+    if (datumCount === 0 && fcf.intent === 'location') {
+      return {
+        underConstrained: true,
+        reason:
+          'it is intended to locate the feature/surface but references no datums (a datumless profile controls form only, not location or orientation)',
+      };
+    }
+
+    if (
+      fcf.featureGeometry === 'all_over_or_general' ||
+      fcf.featureGeometry === 'contoured_or_3d_surface'
+    ) {
+      if (datumCount === 1 && geomTypes[0] !== 'complex_surface' && geomTypes[0] !== 'unknown') {
+        return {
+          underConstrained: true,
+          reason: `it references only one datum (${datumRefs[0]}), leaving translations and/or rotations unconstrained for a 3D contoured or all-over surface profile`,
+        };
+      }
+      if (
+        datumCount === 2 &&
+        ((isPlanarLike(geomTypes[0]) && isPlanarLike(geomTypes[1])) ||
+          (isPlanarLike(geomTypes[0]) && geomTypes[1] === 'cylinder_or_axis') ||
+          (geomTypes[0] === 'cylinder_or_axis' && isPlanarLike(geomTypes[1])))
+      ) {
+        const missingAxisRot =
+          geomTypes[0] === 'cylinder_or_axis' || geomTypes[1] === 'cylinder_or_axis';
+        return {
+          underConstrained: true,
+          rotationalOnly: missingAxisRot,
+          reason: missingAxisRot
+            ? `it references only two datums (${datumRefs.join(' | ')}), leaving clocking rotation about the datum axis unconstrained for a 3D contoured or all-over surface profile`
+            : `it references only two planar/width datums (${datumRefs.join(' | ')}), leaving one linear translation unconstrained for a 3D contoured or all-over surface profile`,
+        };
+      }
+    }
+
+    if (
+      fcf.featureGeometry === 'single_hole_or_pin' ||
+      fcf.featureGeometry === 'hole_or_feature_pattern' ||
+      fcf.featureGeometry === 'cylindrical_surface'
+    ) {
+      if (datumCount === 1 && isPlanarLike(geomTypes[0])) {
+        return {
+          underConstrained: true,
+          reason: `it references only a single planar/width datum (${datumRefs[0]}), leaving lateral X/Y translation and rotation unconstrained`,
+        };
+      }
+      if (datumCount === 2 && isPlanarLike(geomTypes[0]) && isPlanarLike(geomTypes[1])) {
+        return {
+          underConstrained: true,
+          reason: `it references only two planar/width datums (${datumRefs.join(' | ')}), leaving one in-plane linear translation unconstrained`,
+        };
+      }
+    }
+  }
+
+  // Respect explicit vision-based under-constrained assessment (e.g., angled plane with 2 basic dims or clocked bolt circle missing tertiary datum)
+  if (fcf.constraintStatus === 'under_constrained' && datumCount < 3) {
+    const detail = fcf.missingConstraintDetail?.trim();
+    const mentionsRotation = Boolean(detail && /\b(?:rotat|clock|angular)\b/i.test(detail));
+    return {
+      underConstrained: true,
+      rotationalOnly: mentionsRotation,
+      reason:
+        detail ||
+        `it references ${datumCount === 0 ? 'no datums' : `only ${datumRefs.join(' | ')}`}, leaving required degrees of freedom unconstrained for this feature`,
+    };
+  }
+
+  return { underConstrained: false, reason: '' };
+}
+
+function appendDatumAndFcfConstraintFindings<
+  T extends {
+    id: string;
+    priority: AuditPriority;
+    pageNumber: number;
+    location: string;
+    description: string;
+    impact: string;
+    recommendedFix: string;
+    asmeCitation?: string;
+    unverifiedCitation?: boolean;
+    costImpact: boolean;
+    category: string;
+    auditScope?: AuditFindingScope;
+    boundingBox?: AuditBoundingBox;
+  },
+>(
+  findings: T[],
+  definedDatums: DefinedDatumInfo[],
+  featureControlFrames: FeatureControlFrameInfo[],
+  standard: AuditStandard,
+  options: {
+    checkUndefinedDatums: boolean;
+    sheet1Summary?: string;
+  },
+): T[] {
+  if (featureControlFrames.length === 0) {
+    return findings;
+  }
+
+  const isIso = standard === 'ISO 1101:2017';
+  const definedDatumSet = new Set<string>();
+  const datumGeomMap = new Map<string, DatumGeometryType>();
+
+  for (const d of definedDatums) {
+    const label = normalizeDefinedDatumLabel(d.label);
+    if (!label) continue;
+    definedDatumSet.add(label);
+    const existingGeom = datumGeomMap.get(label);
+    if (!existingGeom || existingGeom === 'unknown') {
+      datumGeomMap.set(label, d.geometryType);
+    }
+  }
+
+  for (const sheet1Label of extractDefinedDatumsFromSheet1Summary(options.sheet1Summary)) {
+    definedDatumSet.add(sheet1Label);
+  }
+
+  const additions: T[] = [];
+
+  // 1. Check that every datum letter referenced in an FCF is defined on the drawing
+  if (options.checkUndefinedDatums) {
+    const flaggedUndefinedKeys = new Set<string>();
+
+    for (const fcf of featureControlFrames) {
+      const missingLetters: string[] = [];
+      for (const datumRef of fcf.datums) {
+        for (const letter of parseDatumLettersFromReference(datumRef)) {
+          if (!definedDatumSet.has(letter) && !missingLetters.includes(letter)) {
+            missingLetters.push(letter);
+          }
+        }
+      }
+
+      for (const missingLetter of missingLetters) {
+        const dedupeKey = `${fcf.pageNumber}::${missingLetter}`;
+        if (flaggedUndefinedKeys.has(dedupeKey)) continue;
+
+        const datumMentionRe = new RegExp(`\\bdatum(?:s)?\\b[^.\\n]{0,30}\\b${missingLetter}\\b`, 'i');
+        const undefinedWordRe =
+          /\b(?:undefined|not\s+defined|missing|no\s+datum\s+(?:feature\s+)?symbol|does\s+not\s+exist|never\s+defined|absent|unidentified)\b/i;
+
+        const alreadyFlagged = findings.some((f) => {
+          if (f.pageNumber !== fcf.pageNumber) return false;
+          const text = `${f.location} ${f.description}`;
+          return datumMentionRe.test(text) && undefinedWordRe.test(text);
+        });
+
+        if (alreadyFlagged) {
+          flaggedUndefinedKeys.add(dedupeKey);
+          continue;
+        }
+
+        flaggedUndefinedKeys.add(dedupeKey);
+        const charLabel = formatCharacteristicLabel(fcf.characteristic);
+        const fcfDatumsText = fcf.datums.join(' | ');
+        const citation = isIso ? 'ISO-1101-2017 8.2.3' : 'ASME-Y14.5-2018 7.10';
+
+        additions.push({
+          id: `finding-p${fcf.pageNumber}-p1-undef-datum-${missingLetter.toLowerCase()}`,
+          priority: 'P1',
+          pageNumber: fcf.pageNumber,
+          location: fcf.location || `Sheet ${fcf.pageNumber}`,
+          description: `${charLabel} feature control frame references Datum ${missingLetter} (|${fcfDatumsText}|), but Datum ${missingLetter} is not defined anywhere on the drawing by a Datum Feature Symbol or Datum Target.`,
+          impact: `Inspection and fixture setup cannot establish Datum ${missingLetter}, making the tolerance callout ambiguous and unverifiable on the shop floor or CMM.`,
+          recommendedFix: `Attach a Datum Feature Symbol (or Datum Target set) defining Datum ${missingLetter} on the intended datum feature, or update the feature control frame to reference only defined datums per ${standard}.`,
+          asmeCitation: citation,
+          costImpact: false,
+          category: 'GD&T Compliance',
+          auditScope: 'gdt',
+          boundingBox: fcf.boundingBox,
+        } as T);
+      }
+    }
+  }
+
+  // 2. Check that Position and Profile callouts reference enough datums to constrain the feature
+  let constraintCheckIdx = 0;
+  for (const fcf of featureControlFrames) {
+    const check = evaluatePositionProfileConstraint(fcf, datumGeomMap);
+    if (!check.underConstrained) continue;
+
+    const isPosition = fcf.characteristic === 'position';
+    const charRe = isPosition ? /\bposition(?:al)?\b|⌖/i : /\bprofile\b|⌓|⌒/i;
+    const underConstrainedRe =
+      /\b(?:under[- ]?constrain|insufficient\s+datum|not\s+enough\s+datum|missing\s+(?:secondary|tertiary|primary|clocking|datum|drf)|lack(?:s|ing)?\s+(?:a\s+)?(?:complete\s+)?(?:datum|drf|secondary|tertiary)|unconstrained|degrees?\s+of\s+freedom|dof|no\s+datum\s+reference|without\s+(?:a\s+)?datum|incomplete\s+(?:datum|drf)|float(?:s|ing)?)\b/i;
+
+    const normalizedFcfLoc = fcf.location.toLowerCase().trim();
+    const alreadyFlagged = findings.some((f) => {
+      if (f.pageNumber !== fcf.pageNumber) return false;
+      const text = `${f.location} ${f.description} ${f.impact}`;
+      if (!charRe.test(text) || !underConstrainedRe.test(text)) return false;
+      // Match same general location/view or datum list if present
+      const fLoc = f.location.toLowerCase();
+      if (normalizedFcfLoc && (fLoc.includes(normalizedFcfLoc) || normalizedFcfLoc.includes(fLoc))) {
+        return true;
+      }
+      if (fcf.datums.length > 0 && fcf.datums.every((d) => text.includes(d))) {
+        return true;
+      }
+      // If bounding boxes overlap significantly, treat as same FCF
+      if (fcf.boundingBox && f.boundingBox) {
+        const a = fcf.boundingBox;
+        const b = f.boundingBox;
+        const xOverlap = Math.max(0, Math.min(a.xmax, b.xmax) - Math.max(a.xmin, b.xmin));
+        const yOverlap = Math.max(0, Math.min(a.ymax, b.ymax) - Math.max(a.ymin, b.ymin));
+        if (xOverlap > 0 && yOverlap > 0) return true;
+      }
+      return false;
+    });
+
+    if (alreadyFlagged) continue;
+
+    constraintCheckIdx += 1;
+    const charLabel = formatCharacteristicLabel(fcf.characteristic);
+    const drfDisplay = fcf.datums.length > 0 ? `|${fcf.datums.join('|')}|` : 'no datum references';
+    const citation = isIso
+      ? 'ISO-1101-2017 B.7'
+      : check.zeroDatumPosition
+        ? 'ASME-Y14.5-2018 10.2.1.3'
+        : check.rotationalOnly
+          ? 'ASME-Y14.5-2018 7.16'
+          : 'ASME-Y14.5-2018 7.10';
+
+    additions.push({
+      id: `finding-p${fcf.pageNumber}-p1-drf-constraint-${constraintCheckIdx}`,
+      priority: 'P1',
+      pageNumber: fcf.pageNumber,
+      location: fcf.location || `Sheet ${fcf.pageNumber}`,
+      description: `${charLabel} callout (${drfDisplay}) does not reference enough datums to fully constrain the feature: ${check.reason}.`,
+      impact:
+        'Unconstrained translational or rotational degrees of freedom allow the tolerance zone to float during manufacturing and CMM inspection, risking assembly interference or inconsistent pass/fail acceptance.',
+      recommendedFix: `Add the missing primary, secondary, and/or tertiary datum references to the ${charLabel} feature control frame so all functionally required degrees of freedom are locked per ${standard} (or explicitly specify a form-only/orientation-only refinement if partial constraint is intentional).`,
+      asmeCitation: citation,
+      costImpact: false,
+      category: 'GD&T Compliance',
+      auditScope: 'gdt',
+      boundingBox: fcf.boundingBox,
+    } as T);
+  }
+
+  if (additions.length === 0) {
+    return findings;
+  }
+
+  return [...findings, ...additions].sort((a, b) => {
+    const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+    if (priorityDelta !== 0) return priorityDelta;
+    return a.pageNumber - b.pageNumber;
+  });
+}
+
+interface SavedReplayReportEntry {
+  normalizedStem: string;
+  partNumber: string | null;
+  filePath: string;
+}
+
+let cachedReplayIndex: SavedReplayReportEntry[] | null = null;
+
+function isDevMockReplayEnabled(flag?: boolean): boolean {
+  if (process.env.NODE_ENV === 'production') {
+    return false;
+  }
+  return Boolean(flag) || process.env.DEV_MOCK_REPLAY === 'true';
+}
+
+function normalizeReplayKey(name: string): string {
+  return name
+    .replace(/\.pdf$/i, '')
+    .replace(/\.json$/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function extractLeadingPartNumber(name: string): string | null {
+  const match = name.trim().match(/^(\d{6,})/);
+  return match ? match[1] : null;
+}
+
+function getSavedReplayIndex(): SavedReplayReportEntry[] {
+  if (cachedReplayIndex) {
+    return cachedReplayIndex;
+  }
+  const entries: SavedReplayReportEntry[] = [];
+  const reportsRoot = path.resolve(process.cwd(), 'audit-reports');
+  try {
+    if (fs.existsSync(reportsRoot)) {
+      for (const batchDir of fs.readdirSync(reportsRoot)) {
+        const jsonDir = path.join(reportsRoot, batchDir, 'json');
+        if (!fs.existsSync(jsonDir) || !fs.statSync(jsonDir).isDirectory()) continue;
+        for (const file of fs.readdirSync(jsonDir)) {
+          if (!file.toLowerCase().endsWith('.json')) continue;
+          entries.push({
+            normalizedStem: normalizeReplayKey(file),
+            partNumber: extractLeadingPartNumber(file),
+            filePath: path.join(jsonDir, file),
+          });
+        }
+      }
+    }
+  } catch {
+    // Ignore filesystem errors during dev replay discovery
+  }
+  cachedReplayIndex = entries;
+  return entries;
+}
+
+function findSavedReplayReport(fileName: string): {
+  drawingName?: string;
+  executive_summary?: string;
+  findings?: Array<
+    AuditFindingPayload & {
+      id?: string;
+      boundingBox?: AuditBoundingBox;
+    }
+  >;
+} | null {
+  const index = getSavedReplayIndex();
+  if (index.length === 0) return null;
+
+  const targetStem = normalizeReplayKey(fileName);
+  const targetPart = extractLeadingPartNumber(fileName);
+
+  const match =
+    index.find((e) => e.normalizedStem === targetStem) ||
+    (targetPart ? index.find((e) => e.partNumber === targetPart) : undefined) ||
+    index.find(
+      (e) =>
+        targetStem.length >= 8 &&
+        (e.normalizedStem.includes(targetStem) || targetStem.includes(e.normalizedStem)),
+    );
+
+  if (!match) return null;
+  try {
+    return JSON.parse(fs.readFileSync(match.filePath, 'utf-8')) as {
+      drawingName?: string;
+      executive_summary?: string;
+      findings?: Array<
+        AuditFindingPayload & {
+          id?: string;
+          boundingBox?: AuditBoundingBox;
+        }
+      >;
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildDevMockFixtureFindings(
+  sheetNum: number,
+  activeRulebook: RulebookDigest,
+  activeWelding: WeldingRulebookDigest | null,
+  isAssembly: boolean,
+): Array<AuditFindingPayload & { boundingBox?: AuditBoundingBox }> {
+  const isIso = activeRulebook.standard === 'ISO 1101:2017';
+  const validGdtCitation = isIso ? 'ISO-1101-2017 8.2.2.1.3' : 'ASME-Y14.5-2018 6.3.2';
+  const validDatumCitation = isIso ? 'ISO-1101-2017 8.2.1' : 'ASME-Y14.5-2018 7.10';
+  const unverifiedSample = isIso ? 'ISO-1101-2017 99.9.9' : 'ASME-Y14.5-2018 99.9.9';
+
+  const fixtures: Array<AuditFindingPayload & { boundingBox?: AuditBoundingBox }> = [
+    {
+      priority: 'P1',
+      pageNumber: sheetNum,
+      location: `Sheet ${sheetNum}, Front View, Zone B3`,
+      description:
+        '[Dev Mock] Feature control frame lacks a complete datum reference frame for the primary mounting pattern.',
+      impact:
+        'Leaves rotational degrees of freedom unconstrained during inspection and fixture setup.',
+      recommendedFix: `Complete the datum reference frame and verify callout syntax per ${activeRulebook.standard}.`,
+      asmeCitation: validGdtCitation,
+      costImpact: false,
+      category: 'GD&T Compliance',
+      auditScope: 'gdt',
+      boundingBox: { ymin: 220, xmin: 180, ymax: 310, xmax: 340 },
+    },
+    {
+      priority: 'P2',
+      pageNumber: sheetNum,
+      location: `Sheet ${sheetNum}, General Notes, Zone F8`,
+      description:
+        '[Dev Mock] Unspecified profile note does not clarify whether datum surfaces are excluded from general profile control.',
+      impact:
+        'Ambiguity during CMM evaluation can cause conflicting pass/fail results between supplier and receiving inspection.',
+      recommendedFix:
+        'Clarify that general profile applies to all surfaces except explicitly toleranced datum features.',
+      asmeCitation: unverifiedSample,
+      costImpact: false,
+      category: 'Dimensions & Tolerances',
+      auditScope: 'gdt',
+      boundingBox: { ymin: 620, xmin: 640, ymax: 710, xmax: 910 },
+    },
+  ];
+
+  if (sheetNum === 1) {
+    fixtures.push({
+      priority: 'P3',
+      pageNumber: 1,
+      location: 'Sheet 1, Detail View A, Zone D5',
+      description:
+        '[Dev Mock] Tight ±0.05 mm tolerance on non-mating clearance edge increases machining setup and inspection cost.',
+      impact: 'Drives unnecessary secondary finishing operations and higher unit part cost.',
+      recommendedFix: 'Relax non-functional clearance tolerance to ±0.25 mm unless stack-up requires tighter control.',
+      asmeCitation: validDatumCitation,
+      costImpact: true,
+      category: 'Manufacturability & Cost',
+      auditScope: 'gdt',
+      boundingBox: { ymin: 410, xmin: 420, ymax: 500, xmax: 560 },
+    });
+  }
+
+  if (isAssembly && sheetNum === 1) {
+    fixtures.push({
+      priority: 'P1',
+      pageNumber: 1,
+      location: 'Sheet 1, BOM / Parts List, Zone G10',
+      description:
+        '[Dev Mock] BOM item quantity check: verify ballooned fastener callouts match total Parts List quantity.',
+      impact: 'Quantity mismatch between BOM and views can result in short-shipped hardware kits.',
+      recommendedFix: 'Reconcile balloon multipliers on assembly views against Parts List quantities.',
+      asmeCitation: '',
+      costImpact: false,
+      category: 'BOM & Assembly',
+      auditScope: 'gdt',
+      boundingBox: { ymin: 720, xmin: 680, ymax: 840, xmax: 950 },
+    });
+  }
+
+  if (activeWelding && sheetNum === 1) {
+    const validWeldCitation =
+      activeWelding.standard === 'ISO 2553:2019' ? 'ISO-2553-2019 5.5.1' : 'AWS-A2.4-2007 5.3';
+    fixtures.push({
+      priority: 'P1',
+      pageNumber: 1,
+      location: 'Sheet 1, Weld Joint Detail, Zone C4',
+      description:
+        '[Dev Mock] Fillet weld symbol specifies size without clarifying length/pitch or continuous all-around intent.',
+      impact: 'Fabricator may under-weld or over-weld joint, affecting structural strength and distortion.',
+      recommendedFix: `Specify weld length/pitch or continuous requirement per ${activeWelding.standard}.`,
+      asmeCitation: validWeldCitation,
+      costImpact: false,
+      category: 'Welding Compliance',
+      auditScope: 'welding',
+      boundingBox: { ymin: 320, xmin: 340, ymax: 400, xmax: 470 },
+    });
+  }
+
+  return fixtures;
+}
+
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
-  const trustProxySetting = parseTrustProxyEnv(process.env.TRUST_PROXY);
+  const trustProxySetting = parseTrustProxyEnv(process.env.TRUST_PROXY) ?? 1;
   let activeAuditCount = 0;
 
   app.disable('x-powered-by');
-  if (trustProxySetting !== undefined) {
+  if (trustProxySetting !== false) {
     app.set('trust proxy', trustProxySetting);
   }
 
@@ -771,7 +2583,10 @@ async function startServer() {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        res.setHeader(
+          'Access-Control-Allow-Headers',
+          'Content-Type, Authorization, X-Access-Key, X-Audit-Session',
+        );
       } else {
         res.status(403).json({ error: 'Origin not allowed by server configuration.' });
         return;
@@ -789,7 +2604,8 @@ async function startServer() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
-      accessControlEnabled: getConfiguredAccessCode().length > 0,
+      accessControlEnabled: true,
+      setupRequired: isFirstRunSetupRequired(),
       rateLimit: {
         maxRequests: AUDIT_RATE_LIMIT_MAX,
         windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
@@ -820,20 +2636,67 @@ async function startServer() {
   });
 
   app.get('/api/auth/status', (req: Request, res: Response) => {
-    const accessCode = getConfiguredAccessCode();
-    if (!accessCode) {
-      res.json({ accessRequired: false, authenticated: true });
+    const setupRequired = isFirstRunSetupRequired();
+    const token = extractBearerToken(req);
+    const authenticated = !setupRequired && verifyAccessToken(token);
+    res.json({
+      accessRequired: true,
+      setupRequired,
+      authenticated,
+      rateLimit: {
+        maxAudits: AUDIT_RATE_LIMIT_MAX,
+        windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
+      },
+    });
+  });
+
+  app.post('/api/auth/setup', (req: Request, res: Response) => {
+    if (getConfiguredAccessCode()) {
+      res.status(403).json({
+        error: 'Workspace access key is already configured via server environment.',
+      });
       return;
     }
-    const token = extractBearerToken(req);
-    const authenticated = verifyAccessToken(token, accessCode);
-    res.json({ accessRequired: true, authenticated });
+    if (claimedAccessCredential) {
+      res.status(409).json({
+        error: 'Workspace access key has already been set. Sign in with the existing key.',
+      });
+      return;
+    }
+
+    const clientIp = getClientIp(req);
+    const rate = authVerifyRateLimiter.check(clientIp);
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({
+        error: `Too many attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
+      });
+      return;
+    }
+
+    const candidate = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (candidate.length < MIN_ACCESS_KEY_LENGTH || candidate.length > MAX_ACCESS_KEY_LENGTH) {
+      res.status(400).json({
+        error: `Access key must be between ${MIN_ACCESS_KEY_LENGTH} and ${MAX_ACCESS_KEY_LENGTH} characters.`,
+      });
+      return;
+    }
+
+    const salt = crypto.randomBytes(16);
+    const hash = crypto.scryptSync(candidate, salt, 64);
+    const fingerprint = crypto.createHash('sha256').update(hash).digest('hex').slice(0, 16);
+    claimedAccessCredential = { salt, hash, fingerprint };
+
+    const { token, expiresAt } = signAccessToken(fingerprint);
+    res.json({ authenticated: true, setupRequired: false, token, expiresAt });
   });
 
   app.post('/api/auth/verify', (req: Request, res: Response) => {
-    const accessCode = getConfiguredAccessCode();
-    if (!accessCode) {
-      res.json({ authenticated: true, accessRequired: false });
+    if (isFirstRunSetupRequired()) {
+      res.status(403).json({
+        error: 'No workspace access key has been configured yet. Complete first-run setup first.',
+        setupRequired: true,
+      });
       return;
     }
 
@@ -848,33 +2711,22 @@ async function startServer() {
     }
 
     const candidate = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
-    if (!candidate || !verifyPasscodeConstantTime(candidate, accessCode)) {
-      res.status(401).json({ error: 'Invalid workspace access code. Please try again.' });
+    if (!candidate || !verifyCandidateAccessKey(candidate)) {
+      res.status(401).json({ error: 'Invalid workspace access key. Please try again.' });
       return;
     }
 
-    const { token, expiresAt } = signAccessToken(accessCode);
-    res.json({ authenticated: true, token, expiresAt });
+    const fingerprint = getActiveCredentialFingerprint();
+    if (!fingerprint) {
+      res.status(500).json({ error: 'Access key configuration error.' });
+      return;
+    }
+    const { token, expiresAt } = signAccessToken(fingerprint);
+    res.json({ authenticated: true, setupRequired: false, token, expiresAt });
   });
 
   app.post('/api/audit', async (req: Request, res: Response) => {
-    const accessCode = getConfiguredAccessCode();
-    if (accessCode) {
-      const token = extractBearerToken(req);
-      if (!verifyAccessToken(token, accessCode)) {
-        res.status(401).json({
-          error: 'Workspace access required. Please enter the access code to run drawing audits.',
-        });
-        return;
-      }
-    }
-
-    const rate = auditRateLimiter.check(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader('Retry-After', String(rate.retryAfterSec));
-      res.status(429).json({
-        error: `Rate limit reached for drawing audits. Please wait ${rate.retryAfterSec} seconds and try again.`,
-      });
+    if (!requireAuditAuth(req, res)) {
       return;
     }
 
@@ -884,6 +2736,36 @@ async function startServer() {
         error: 'The audit server is currently at capacity. Please retry in a few seconds.',
       });
       return;
+    }
+
+    const bodyForQuota = (req.body ?? {}) as AuditRequestBody;
+    const isDevReplayReq = isDevMockReplayEnabled(bodyForQuota.mockReplay);
+    const hasDrawingPayload =
+      (typeof bodyForQuota.pdfBase64 === 'string' && bodyForQuota.pdfBase64.trim().length > 0) ||
+      (Array.isArray(bodyForQuota.pageImages) && bodyForQuota.pageImages.length > 0);
+    if (!isDevReplayReq && hasDrawingPayload) {
+      const userKey = getClientIp(req);
+      const requestedSheetNum =
+        typeof bodyForQuota.sheetNumber === 'number' &&
+        Number.isFinite(bodyForQuota.sheetNumber) &&
+        bodyForQuota.sheetNumber >= 1
+          ? Math.floor(bodyForQuota.sheetNumber)
+          : undefined;
+      const sessionCovered = consumeAuditSessionSheet(
+        extractAuditSessionToken(req),
+        userKey,
+        requestedSheetNum,
+      );
+      if (!sessionCovered) {
+        const rate = auditRateLimiter.check(userKey);
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', String(rate.retryAfterSec));
+          res.status(429).json({
+            error: buildAuditRateLimitError(rate.retryAfterSec),
+          });
+          return;
+        }
+      }
     }
 
     activeAuditCount += 1;
@@ -975,6 +2857,120 @@ async function startServer() {
         return;
       }
 
+      if (isDevMockReplayEnabled(body.mockReplay)) {
+        const targetSheet = sheetNumber ?? 1;
+        const saved = findSavedReplayReport(fileName);
+        const drawingName =
+          saved?.drawingName?.trim() || `${fileName.replace(/\.pdf$/i, '')} [Dev Replay]`;
+
+        const savedFindingsForRequest = Array.isArray(saved?.findings)
+          ? sheetNumber
+            ? saved.findings.filter((f) => (f.pageNumber ?? 1) === targetSheet)
+            : saved.findings
+          : [];
+
+        const rawSourceFindings =
+          savedFindingsForRequest.length > 0
+            ? savedFindingsForRequest
+            : buildDevMockFixtureFindings(targetSheet, activeRulebook, activeWelding, isAssembly);
+
+        const normalizedReplayFindings = rawSourceFindings
+          .map((f, idx) => {
+            const priority: AuditPriority = PRIORITY_ORDER.includes(f.priority) ? f.priority : 'P2';
+            const clampedPage = sheetNumber
+              ? sheetNumber
+              : typeof f.pageNumber === 'number' && Number.isFinite(f.pageNumber)
+                ? Math.max(1, Math.min(totalPages, Math.floor(f.pageNumber)))
+                : 1;
+            const rawCitationStr =
+              typeof f.asmeCitation === 'string' && f.asmeCitation.trim()
+                ? f.asmeCitation.trim()
+                : undefined;
+            const isWeldingCitation = Boolean(
+              rawCitationStr && /^(AWS-A2\.4|ISO-2553)/i.test(rawCitationStr),
+            );
+            const citationVerified = rawCitationStr
+              ? isCitationInRulebooks(rawCitationStr, activeRulebook, activeWelding)
+              : false;
+            const citationStr = citationVerified ? rawCitationStr : undefined;
+            const unverifiedCitation = Boolean(rawCitationStr && !citationVerified);
+            const categoryStr =
+              typeof f.category === 'string' && f.category.trim()
+                ? f.category.trim()
+                : 'GD&T Compliance';
+            const auditScope: AuditFindingScope =
+              activeWelding &&
+              (f.auditScope === 'welding' ||
+                isWeldingCitation ||
+                categoryStr === 'Welding Compliance')
+                ? 'welding'
+                : 'gdt';
+
+            return {
+              id: `finding-p${clampedPage}-${priority.toLowerCase()}-${idx + 1}`,
+              priority,
+              pageNumber: clampedPage,
+              location:
+                typeof f.location === 'string' && f.location.trim()
+                  ? f.location.trim()
+                  : `Sheet ${clampedPage}`,
+              description: f.description.trim(),
+              impact: f.impact.trim(),
+              recommendedFix: f.recommendedFix.trim(),
+              asmeCitation: citationStr,
+              ...(unverifiedCitation ? { unverifiedCitation: true } : {}),
+              costImpact: Boolean(f.costImpact),
+              category: categoryStr,
+              auditScope,
+              boundingBox: f.boundingBox ?? normalizeBoundingBox(f.box_2d),
+            };
+          })
+          .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
+
+        const extractedPageText = sanitizeExtractedPageText(body.pageText);
+        const extractedTitleBlockText = sanitizeExtractedPageText(body.titleBlockText);
+        const finalReplayFindings = appendMissingTitleBlockFindings(
+          normalizedReplayFindings,
+          extractedPageText,
+          extractedTitleBlockText || undefined,
+          sheetNumber,
+          activeRulebook.standard,
+        );
+
+        const replayModeTag = saved && savedFindingsForRequest.length > 0 ? 'dev-replay' : 'dev-mock';
+        const executiveSummary =
+          saved && savedFindingsForRequest.length > 0 && saved.executive_summary?.trim()
+            ? normalizeSingleParagraph(saved.executive_summary)
+            : `Dev mock/replay review of ${drawingName} (${effectiveRulebookVersion}) generated ${finalReplayFindings.length} local findings without using Gemini API credits.`;
+
+        const markdown = formatMarkdownReport(
+          drawingName,
+          executiveSummary,
+          finalReplayFindings,
+          activeWelding?.standard ?? null,
+        );
+
+        res.json({
+          drawingName,
+          executive_summary: executiveSummary,
+          generalAssessment: executiveSummary,
+          findings: finalReplayFindings,
+          markdown,
+          analyzedAt: new Date().toISOString(),
+          rulebookVersion: effectiveRulebookVersion,
+          ruleCount: effectiveRuleCount,
+          pageCount: totalPages,
+          modelUsed: replayModeTag,
+          isAssembly,
+          isWelded: Boolean(activeWelding),
+          weldingStandard: activeWelding?.standard ?? null,
+        });
+        return;
+      }
+
+      const extractedPageText = sanitizeExtractedPageText(body.pageText);
+      const extractedTitleBlockText = sanitizeExtractedPageText(body.titleBlockText);
+
       const documentScopePrompt = sheetNumber
         ? `Conduct a formal Senior Mechanical Engineer manufacturing design review of Sheet ${sheetNumber} of ${totalPages} from the engineering drawing file "${fileName}". Set pageNumber to ${sheetNumber} for every finding on this sheet.`
         : `Conduct a formal Senior Mechanical Engineer manufacturing design review of the attached engineering drawing file "${fileName}" (${totalPages} ${totalPages === 1 ? 'sheet/page' : 'sheets/pages'}).`;
@@ -985,13 +2981,25 @@ async function startServer() {
           ? `This drawing represents a NON-WELDED ASSEMBLY. Proceed with the ${activeRulebook.standard} audit and explicitly verify that the BOM / Parts List item numbers and quantities match the balloons shown on the drawing views (flag any quantity or missing-balloon discrepancy under category "BOM & Assembly"). Set auditScope="gdt" for all findings.`
           : 'Set auditScope="gdt" for all findings.';
 
-      parts.push({
-        text: `${documentScopePrompt}
+      const sheet1ContextText =
+        sheetNumber &&
+        sheetNumber > 1 &&
+        typeof body.sheet1Summary === 'string' &&
+        body.sheet1Summary.trim().length > 0
+          ? `\n\n=== SHEET 1 DRAWING CONTEXT (ALREADY DEFINED ON SHEET 1) ===\n${body.sheet1Summary.trim()}\n=== END SHEET 1 CONTEXT ===\nIMPORTANT FOR SHEET ${sheetNumber} OF ${totalPages}: The title block, defined datums, general notes, and default tolerances listed above are already defined on Sheet 1 and govern the full drawing set. Do NOT flag those items as missing on Sheet ${sheetNumber} just because they are not repeated on this sheet. Only flag an issue if Sheet ${sheetNumber} contradicts Sheet 1, omits something required specifically on Sheet ${sheetNumber}, or references a datum, note, or tolerance not defined on Sheet 1 or Sheet ${sheetNumber}.`
+          : '';
 
-Evaluate all visible views, sections, dimensions, tolerance indicators / feature control frames, datum references, general notes, tolerances, material/finish callouts, and title block information against the ${effectiveRulebookVersion} rulebook and practical manufacturing / cost-driver best practices.
+      const extractedTextBlock = extractedPageText
+        ? `\n\n=== EXTRACTED PDF TEXT LAYER (SHEET ${sheetNumber ?? 1}) ===\nThe text below was extracted directly from the PDF text layer via pdf.js. Trust this extracted text for exact numbers, dimensions, tolerances, part numbers, revisions, and notes whenever present; use the drawing image/PDF for geometry, views, symbols, leader attachments, and spatial layout.\n${extractedPageText}\n=== END EXTRACTED PDF TEXT LAYER ===`
+        : '';
+
+      parts.push({
+        text: `${documentScopePrompt}${sheet1ContextText}${extractedTextBlock}
+
+Evaluate all visible views, sections, dimensions, tolerance indicators / feature control frames, datum references, general notes, tolerances, material/finish callouts, and title block information against the ${effectiveRulebookVersion} rulebook and practical manufacturing / cost-driver best practices. Explicitly verify that every datum referenced in any feature control frame is defined on the drawing (or Sheet 1 Context) and that every Position and Profile callout references enough datums to constrain the feature.
 ${assemblyScopeLine}
 
-Return structured JSON in exact schema order: first drawingName, then exhaustive prioritized actionable findings (P0, P1, P2, P3) with tight normalized [ymin, xmin, ymax, xmax] (0-1000) box_2d coordinates for every localized finding, and finally executive_summary (a single clean prose paragraph with no bullet points summarizing the exact findings you just detected so the count and details match).`,
+Return structured JSON in exact schema order: first drawingName, then definedDatums (every datum symbol/target defined on this sheet), then featureControlFrames (every FCF on this sheet), then exhaustive prioritized actionable findings (P0, P1, P2, P3) with tight normalized [ymin, xmin, ymax, xmax] (0-1000) box_2d coordinates for every localized finding, and finally executive_summary (a single clean prose paragraph with no bullet points summarizing the exact findings you just detected so the count and details match).`,
       });
 
       const ai = getGeminiClient();
@@ -1015,6 +3023,8 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
 
       let parsed: {
         drawingName?: string;
+        definedDatums?: DefinedDatumInfo[];
+        featureControlFrames?: FeatureControlFramePayload[];
         findings?: AuditFindingPayload[];
         executive_summary?: string;
         generalAssessment?: string;
@@ -1051,13 +3061,18 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
             : typeof f.pageNumber === 'number' && Number.isFinite(f.pageNumber)
               ? Math.max(1, Math.min(totalPages, Math.floor(f.pageNumber)))
               : 1;
-          const citationStr =
+          const rawCitationStr =
             typeof f.asmeCitation === 'string' && f.asmeCitation.trim()
               ? f.asmeCitation.trim()
               : undefined;
           const isWeldingCitation = Boolean(
-            citationStr && /^(AWS-A2\.4|ISO-2553)/i.test(citationStr),
+            rawCitationStr && /^(AWS-A2\.4|ISO-2553)/i.test(rawCitationStr),
           );
+          const citationVerified = rawCitationStr
+            ? isCitationInRulebooks(rawCitationStr, activeRulebook, activeWelding)
+            : false;
+          const citationStr = citationVerified ? rawCitationStr : undefined;
+          const unverifiedCitation = Boolean(rawCitationStr && !citationVerified);
           const categoryStr =
             typeof f.category === 'string' && f.category.trim()
               ? f.category.trim()
@@ -1092,6 +3107,7 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
                       : activeRulebook.standard
                   }.`,
             asmeCitation: citationStr,
+            ...(unverifiedCitation ? { unverifiedCitation: true } : {}),
             costImpact: Boolean(f.costImpact),
             category: categoryStr,
             auditScope,
@@ -1100,10 +3116,45 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
         })
         .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
 
+      const normalizedDefinedDatums = normalizeDefinedDatums(
+        parsed.definedDatums,
+        sheetNumber ?? 1,
+        totalPages,
+      );
+      const normalizedFeatureControlFrames = normalizeFeatureControlFrames(
+        parsed.featureControlFrames,
+        sheetNumber ?? 1,
+        totalPages,
+      );
+
+      const titleBlockCheckedFindings = appendMissingTitleBlockFindings(
+        normalizedFindings,
+        extractedPageText,
+        extractedTitleBlockText || undefined,
+        sheetNumber,
+        activeRulebook.standard,
+      );
+
+      // For single-page drawings, run deterministic datum-definition and Position/Profile constraint checks immediately.
+      // For multi-page drawings, cross-sheet datum & constraint checks run in /api/audit/reconcile once all sheets' defined datums are collected.
+      const checkedFindings =
+        totalPages === 1
+          ? appendDatumAndFcfConstraintFindings(
+              titleBlockCheckedFindings,
+              normalizedDefinedDatums,
+              normalizedFeatureControlFrames,
+              activeRulebook.standard,
+              {
+                checkUndefinedDatums: true,
+                sheet1Summary: body.sheet1Summary,
+              },
+            )
+          : titleBlockCheckedFindings;
+
       const markdown = formatMarkdownReport(
         drawingName,
         executiveSummary,
-        normalizedFindings,
+        checkedFindings,
         activeWelding?.standard ?? null,
       );
 
@@ -1111,7 +3162,9 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
         drawingName,
         executive_summary: executiveSummary,
         generalAssessment: executiveSummary,
-        findings: normalizedFindings,
+        findings: checkedFindings,
+        definedDatums: normalizedDefinedDatums,
+        featureControlFrames: normalizedFeatureControlFrames,
         markdown,
         analyzedAt: new Date().toISOString(),
         rulebookVersion: effectiveRulebookVersion,
@@ -1124,6 +3177,531 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
       });
     } catch (err) {
       console.error('[Drawing Audit API] /api/audit failed:', err);
+      const { status, message } = extractApiError(err);
+      res.status(status).json({ error: message });
+    } finally {
+      activeAuditCount = Math.max(0, activeAuditCount - 1);
+    }
+  });
+
+  app.post('/api/audit/sheet1-summary', async (req: Request, res: Response) => {
+    if (!requireAuditAuth(req, res)) {
+      return;
+    }
+
+    if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
+      res.setHeader('Retry-After', '10');
+      res.status(503).json({
+        error: 'The audit server is currently at capacity. Please retry in a few seconds.',
+      });
+      return;
+    }
+
+    activeAuditCount += 1;
+    try {
+      const body = (req.body ?? {}) as Sheet1SummaryRequestBody;
+      const fileName =
+        typeof body.fileName === 'string' && body.fileName.trim()
+          ? body.fileName.trim()
+          : 'Uploaded_Drawing.pdf';
+      const totalPages =
+        typeof body.totalPages === 'number' && Number.isFinite(body.totalPages) && body.totalPages > 1
+          ? Math.floor(body.totalPages)
+          : 2;
+
+      const parts: Array<
+        | { inlineData: { mimeType: string; data: string } }
+        | { text: string }
+      > = [];
+
+      if (typeof body.pdfBase64 === 'string' && body.pdfBase64.trim().length > 0) {
+        parts.push({
+          inlineData: {
+            mimeType: 'application/pdf',
+            data: body.pdfBase64.trim(),
+          },
+        });
+      } else if (Array.isArray(body.pageImages) && body.pageImages.length > 0) {
+        const firstImg = body.pageImages[0];
+        if (
+          firstImg &&
+          typeof firstImg.data === 'string' &&
+          firstImg.data.trim().length > 0 &&
+          typeof firstImg.mimeType === 'string'
+        ) {
+          parts.push({
+            inlineData: {
+              mimeType: firstImg.mimeType,
+              data: firstImg.data.trim(),
+            },
+          });
+        }
+      }
+
+      if (parts.length === 0) {
+        res.status(400).json({
+          error: 'Sheet 1 PDF or image is required to extract drawing context.',
+        });
+        return;
+      }
+
+      if (isDevMockReplayEnabled(body.mockReplay)) {
+        const titleBlock = `[Dev Replay] Drawing ${fileName}, Sheet 1 of ${totalPages}, units MM, third-angle projection.`;
+        const definedDatums = 'Datums A, B, C defined on Sheet 1.';
+        const generalNotes = 'General notes and CAD model reference present on Sheet 1.';
+        const defaultTolerances = 'Default tolerances defined on Sheet 1 title block/notes.';
+        const summaryText = [
+          `Title Block: ${titleBlock}`,
+          `Defined Datums: ${definedDatums}`,
+          `General Notes: ${generalNotes}`,
+          `Default Tolerances: ${defaultTolerances}`,
+        ].join('\n');
+
+        res.json({
+          titleBlock,
+          definedDatums,
+          generalNotes,
+          defaultTolerances,
+          summaryText,
+        });
+        return;
+      }
+
+      const userKey = getClientIp(req);
+      const rate = auditRateLimiter.check(userKey);
+      if (!rate.allowed) {
+        res.setHeader('Retry-After', String(rate.retryAfterSec));
+        res.status(429).json({
+          error: buildAuditRateLimitError(rate.retryAfterSec),
+        });
+        return;
+      }
+      const auditSessionToken = createAuditSessionToken(userKey, totalPages);
+
+      const sheet1ExtractedText = sanitizeExtractedPageText(body.pageText);
+      const sheet1ExtractedBlock = sheet1ExtractedText
+        ? `\n\n=== EXTRACTED PDF TEXT LAYER (SHEET 1) ===\nTrust this extracted text from pdf.js for exact numbers, part numbers, revisions, default tolerances, and general notes.\n${sheet1ExtractedText}\n=== END EXTRACTED PDF TEXT LAYER ===`
+        : '';
+
+      parts.push({
+        text: `Extract a concise, strictly factual engineering context summary from Sheet 1 of ${totalPages} of "${fileName}".${sheet1ExtractedBlock}
+Capture ONLY what is explicitly printed on Sheet 1 for these four sections:
+1. Title Block (title, part number, revision, drawing number, standard, units, projection, material, weight, scale, sheet count, dates, approvals)
+2. Defined Datums (every datum feature symbol and datum target defined on Sheet 1 and which feature it attaches to)
+3. General Notes (all numbered/general notes, material/finish/process specifications, and 3D CAD references)
+4. Default Tolerances (title block tolerance table, general linear/angular/radius tolerances, ISO 2768 callouts, or general/unspecified profile tolerances)
+
+Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1, explicitly state "None defined on Sheet 1".`,
+      });
+
+      const ai = getGeminiClient();
+      const response = await generateStructuredJsonWithRetry(
+        ai,
+        parts,
+        ThinkingLevel.MEDIUM,
+        'You are a Senior Mechanical Engineer extracting governing drawing metadata from Sheet 1 of a multi-sheet engineering drawing so continuation sheets can be audited accurately without false missing-context findings.',
+        SHEET1_SUMMARY_SCHEMA,
+      );
+
+      const rawText = (response.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'The model returned an empty Sheet 1 summary response.' });
+        return;
+      }
+
+      let parsed: {
+        titleBlock?: string;
+        definedDatums?: string;
+        generalNotes?: string;
+        defaultTolerances?: string;
+      };
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+        parsed = JSON.parse(cleaned);
+      }
+
+      const titleBlock = (parsed.titleBlock ?? '').trim() || 'None defined on Sheet 1';
+      const definedDatums = (parsed.definedDatums ?? '').trim() || 'None defined on Sheet 1';
+      const generalNotes = (parsed.generalNotes ?? '').trim() || 'None on Sheet 1';
+      const defaultTolerances = (parsed.defaultTolerances ?? '').trim() || 'None defined on Sheet 1';
+
+      const summaryText = [
+        `Title Block: ${titleBlock}`,
+        `Defined Datums: ${definedDatums}`,
+        `General Notes: ${generalNotes}`,
+        `Default Tolerances: ${defaultTolerances}`,
+      ].join('\n');
+
+      res.json({
+        titleBlock,
+        definedDatums,
+        generalNotes,
+        defaultTolerances,
+        summaryText,
+        auditSessionToken,
+      });
+    } catch (err) {
+      console.error('[Drawing Audit API] /api/audit/sheet1-summary failed:', err);
+      const { status, message } = extractApiError(err);
+      res.status(status).json({ error: message });
+    } finally {
+      activeAuditCount = Math.max(0, activeAuditCount - 1);
+    }
+  });
+
+  app.post('/api/audit/reconcile', async (req: Request, res: Response) => {
+    if (!requireAuditAuth(req, res)) {
+      return;
+    }
+
+    if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
+      res.setHeader('Retry-After', '10');
+      res.status(503).json({
+        error: 'The audit server is currently at capacity. Please retry in a few seconds.',
+      });
+      return;
+    }
+
+    const reconcileBodyForQuota = (req.body ?? {}) as ReconcileFindingsRequestBody;
+    const isReconcileDevReplay = isDevMockReplayEnabled(reconcileBodyForQuota.mockReplay);
+    const hasReconcileFindings =
+      Array.isArray(reconcileBodyForQuota.findings) && reconcileBodyForQuota.findings.length > 0;
+    if (!isReconcileDevReplay && hasReconcileFindings) {
+      const userKey = getClientIp(req);
+      const sessionCovered = consumeAuditSessionReconcile(extractAuditSessionToken(req), userKey);
+      if (!sessionCovered) {
+        const rate = auditRateLimiter.check(userKey);
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', String(rate.retryAfterSec));
+          res.status(429).json({
+            error: buildAuditRateLimitError(rate.retryAfterSec),
+          });
+          return;
+        }
+      }
+    }
+
+    activeAuditCount += 1;
+    try {
+      const body = (req.body ?? {}) as ReconcileFindingsRequestBody;
+      const selectedStandard = resolveAuditStandard(body.standard);
+      const isAssembly = Boolean(body.isAssembly);
+      const isWelded = isAssembly && Boolean(body.isWelded);
+      const activeWeldingStandard = isWelded ? resolveWeldingStandard(body.weldingStandard) : null;
+      const drawingName =
+        typeof body.drawingName === 'string' && body.drawingName.trim()
+          ? body.drawingName.trim()
+          : typeof body.fileName === 'string' && body.fileName.trim()
+            ? body.fileName.trim()
+            : 'Uploaded_Drawing.pdf';
+      const totalPages =
+        typeof body.totalPages === 'number' && Number.isFinite(body.totalPages) && body.totalPages > 1
+          ? Math.floor(body.totalPages)
+          : 2;
+      const inputFindings = Array.isArray(body.findings) ? body.findings : [];
+      const normalizedDefinedDatums = normalizeDefinedDatums(body.definedDatums, 1, totalPages);
+      const normalizedFeatureControlFrames = normalizeFeatureControlFrames(
+        body.featureControlFrames,
+        1,
+        totalPages,
+      );
+
+      if (inputFindings.length === 0) {
+        const deterministicOnlyFindings = appendDatumAndFcfConstraintFindings(
+          [] as ReconcileFindingInput[],
+          normalizedDefinedDatums,
+          normalizedFeatureControlFrames,
+          selectedStandard,
+          {
+            checkUndefinedDatums: true,
+            sheet1Summary: body.sheet1Summary,
+          },
+        );
+        const summary =
+          deterministicOnlyFindings.length > 0
+            ? `Completed ${selectedStandard} review across all ${totalPages} drawing sheets, identifying ${deterministicOnlyFindings.length} datum/constraint ${deterministicOnlyFindings.length === 1 ? 'finding' : 'findings'}.`
+            : `Completed ${selectedStandard} review across all ${totalPages} drawing sheets with no actionable issues identified.`;
+        res.json({
+          findings: deterministicOnlyFindings,
+          executive_summary: summary,
+          markdown: formatMarkdownReport(
+            drawingName,
+            summary,
+            deterministicOnlyFindings,
+            activeWeldingStandard,
+          ),
+        });
+        return;
+      }
+
+      const findingsById = new Map<string, ReconcileFindingInput>();
+      for (const item of inputFindings) {
+        if (item && typeof item.id === 'string' && item.id.trim()) {
+          findingsById.set(item.id, item);
+        }
+      }
+
+      const compactFindings = inputFindings.map((f) => ({
+        id: f.id,
+        priority: f.priority,
+        pageNumber: f.pageNumber,
+        location: f.location,
+        category: f.category,
+        auditScope: f.auditScope ?? 'gdt',
+        asmeCitation: f.asmeCitation ?? '',
+        costImpact: Boolean(f.costImpact),
+        description: f.description,
+        impact: f.impact,
+        recommendedFix: f.recommendedFix,
+      }));
+
+      const sheet1Block =
+        typeof body.sheet1Summary === 'string' && body.sheet1Summary.trim().length > 0
+          ? `\n=== SHEET 1 DRAWING CONTEXT ===\n${body.sheet1Summary.trim()}\n=== END SHEET 1 CONTEXT ===\n`
+          : '';
+
+      const crossSheetDatumsBlock =
+        normalizedDefinedDatums.length > 0
+          ? `\n=== DEFINED DATUMS ACROSS ALL SHEETS ===\n${normalizedDefinedDatums
+              .map((d) => `Datum ${d.label} (${d.geometryType}) on Sheet ${d.pageNumber} (${d.location})`)
+              .join('\n')}\n=== END DEFINED DATUMS ===\n`
+          : '';
+
+      const rulebookLabel = activeWeldingStandard
+        ? `${selectedStandard} + ${activeWeldingStandard}`
+        : isAssembly
+          ? `${selectedStandard} (Assembly)`
+          : selectedStandard;
+
+      if (isDevMockReplayEnabled(body.mockReplay)) {
+        const activeRulebook = RULEBOOKS[selectedStandard];
+        const activeWelding = activeWeldingStandard ? WELDING_RULEBOOKS[activeWeldingStandard] : null;
+        const seenSignatures = new Set<string>();
+        const dedupedFindings: ReconcileFindingInput[] = [];
+
+        for (const original of inputFindings) {
+          const sig = `${original.category.toLowerCase()}::${original.description
+            .toLowerCase()
+            .replace(/\s+/g, ' ')
+            .trim()}`;
+          if (seenSignatures.has(sig)) continue;
+          seenSignatures.add(sig);
+
+          const origCitation =
+            typeof original.asmeCitation === 'string' && original.asmeCitation.trim()
+              ? original.asmeCitation.trim()
+              : undefined;
+          const origCitationVerified = origCitation
+            ? isCitationInRulebooks(origCitation, activeRulebook, activeWelding)
+            : false;
+          const isUnverified = Boolean(
+            original.unverifiedCitation || (origCitation && !origCitationVerified),
+          );
+
+          dedupedFindings.push({
+            ...original,
+            asmeCitation: isUnverified ? undefined : origCitation,
+            ...(isUnverified ? { unverifiedCitation: true } : { unverifiedCitation: undefined }),
+          });
+        }
+
+        dedupedFindings.sort((a, b) => {
+          const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+          if (priorityDelta !== 0) return priorityDelta;
+          return a.pageNumber - b.pageNumber;
+        });
+
+        const checkedReplayFindings = appendDatumAndFcfConstraintFindings(
+          dedupedFindings,
+          normalizedDefinedDatums,
+          normalizedFeatureControlFrames,
+          selectedStandard,
+          {
+            checkUndefinedDatums: true,
+            sheet1Summary: body.sheet1Summary,
+          },
+        );
+
+        const executiveSummary = `Dev mock/replay reconciliation completed across all ${totalPages} sheets (${rulebookLabel}), retaining ${checkedReplayFindings.length} deduplicated ${checkedReplayFindings.length === 1 ? 'finding' : 'findings'} without using Gemini API credits.`;
+        const markdown = formatMarkdownReport(
+          drawingName,
+          executiveSummary,
+          checkedReplayFindings,
+          activeWeldingStandard,
+        );
+
+        res.json({
+          findings: checkedReplayFindings,
+          executive_summary: executiveSummary,
+          markdown,
+        });
+        return;
+      }
+
+      const ai = getGeminiClient();
+      const thinkingLevel =
+        body.reasoningDepth === 'standard' ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH;
+
+      const response = await generateStructuredJsonWithRetry(
+        ai,
+        [
+          {
+            text: `You are performing the final cross-sheet reconciliation pass for the ${totalPages}-sheet engineering drawing "${drawingName}" audited against ${rulebookLabel}.
+${sheet1Block}${crossSheetDatumsBlock}
+Below are all raw findings collected sheet-by-sheet (${compactFindings.length} total):
+${JSON.stringify(compactFindings, null, 2)}
+
+Tasks:
+1. Remove duplicate findings (the same underlying issue flagged multiple times across sheets or within a sheet). Keep the single clearest, most accurate finding ID; if a kept finding applies to multiple sheets, optionally include a concise entry in "updates" so its location/description notes all affected sheets.
+2. Remove contradictions:
+   - Drop any finding from Sheet 2+ that claims a title block entry, datum, general note, or default tolerance is missing when Sheet 1 Context shows it is already defined on Sheet 1.
+   - Drop any finding claiming a datum is undefined on one sheet if the Defined Datums Across All Sheets list shows that datum is defined on another sheet of the drawing set.
+   - Where two findings directly contradict each other, drop the erroneous/weaker finding and keep the technically sound one.
+3. Preserve every genuine, distinct engineering finding—do NOT drop valid unique findings just to shorten the list.
+4. Return exact original IDs in "keepIds" (never invent new IDs), optional refinements in "updates", and finally write "executive_summary" as a single clean prose paragraph (2-4 sentences, no bullet points or newlines) whose counts and claims strictly match the final retained findings in "keepIds".`,
+          },
+        ],
+        thinkingLevel,
+        'You are a meticulous Senior Mechanical Engineer reconciling multi-sheet drawing audit findings to eliminate duplicates and contradictions while preserving every genuine unique engineering finding.',
+        RECONCILE_FINDINGS_SCHEMA,
+      );
+
+      const rawText = (response.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'The model returned an empty reconciliation response.' });
+        return;
+      }
+
+      let parsed: {
+        keepIds?: string[];
+        updates?: Array<{
+          id?: string;
+          priority?: AuditPriority;
+          location?: string;
+          description?: string;
+          impact?: string;
+          recommendedFix?: string;
+        }>;
+        executive_summary?: string;
+      };
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+        parsed = JSON.parse(cleaned);
+      }
+
+      if (!Array.isArray(parsed.keepIds)) {
+        res.status(502).json({ error: 'Invalid reconciliation response structure.' });
+        return;
+      }
+
+      const updatesById = new Map<
+        string,
+        {
+          priority?: AuditPriority;
+          location?: string;
+          description?: string;
+          impact?: string;
+          recommendedFix?: string;
+        }
+      >();
+      if (Array.isArray(parsed.updates)) {
+        for (const u of parsed.updates) {
+          if (u && typeof u.id === 'string' && u.id.trim()) {
+            updatesById.set(u.id, u);
+          }
+        }
+      }
+
+      const activeRulebook = RULEBOOKS[selectedStandard];
+      const activeWelding = activeWeldingStandard ? WELDING_RULEBOOKS[activeWeldingStandard] : null;
+      const seenIds = new Set<string>();
+      const reconciledFindings: ReconcileFindingInput[] = [];
+      for (const id of parsed.keepIds) {
+        if (typeof id !== 'string' || seenIds.has(id)) continue;
+        const original = findingsById.get(id);
+        if (!original) continue;
+        seenIds.add(id);
+
+        const update = updatesById.get(id);
+        const nextPriority: AuditPriority =
+          update?.priority && PRIORITY_ORDER.includes(update.priority)
+            ? update.priority
+            : original.priority;
+
+        const origCitation =
+          typeof original.asmeCitation === 'string' && original.asmeCitation.trim()
+            ? original.asmeCitation.trim()
+            : undefined;
+        const origCitationVerified = origCitation
+          ? isCitationInRulebooks(origCitation, activeRulebook, activeWelding)
+          : false;
+        const isUnverified = Boolean(
+          original.unverifiedCitation || (origCitation && !origCitationVerified),
+        );
+
+        reconciledFindings.push({
+          ...original,
+          asmeCitation: isUnverified ? undefined : origCitation,
+          ...(isUnverified ? { unverifiedCitation: true } : { unverifiedCitation: undefined }),
+          priority: nextPriority,
+          location:
+            typeof update?.location === 'string' && update.location.trim()
+              ? update.location.trim()
+              : original.location,
+          description:
+            typeof update?.description === 'string' && update.description.trim()
+              ? update.description.trim()
+              : original.description,
+          impact:
+            typeof update?.impact === 'string' && update.impact.trim()
+              ? update.impact.trim()
+              : original.impact,
+          recommendedFix:
+            typeof update?.recommendedFix === 'string' && update.recommendedFix.trim()
+              ? update.recommendedFix.trim()
+              : original.recommendedFix,
+        });
+      }
+
+      reconciledFindings.sort((a, b) => {
+        const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+        if (priorityDelta !== 0) return priorityDelta;
+        return a.pageNumber - b.pageNumber;
+      });
+
+      const finalReconciledFindings = appendDatumAndFcfConstraintFindings(
+        reconciledFindings,
+        normalizedDefinedDatums,
+        normalizedFeatureControlFrames,
+        selectedStandard,
+        {
+          checkUndefinedDatums: true,
+          sheet1Summary: body.sheet1Summary,
+        },
+      );
+
+      const executiveSummary =
+        normalizeSingleParagraph(parsed.executive_summary ?? '') ||
+        `Completed ${rulebookLabel} review across all ${totalPages} drawing sheets, identifying ${finalReconciledFindings.length} actionable ${finalReconciledFindings.length === 1 ? 'finding' : 'findings'}.`;
+
+      const markdown = formatMarkdownReport(
+        drawingName,
+        executiveSummary,
+        finalReconciledFindings,
+        activeWeldingStandard,
+      );
+
+      res.json({
+        findings: finalReconciledFindings,
+        executive_summary: executiveSummary,
+        markdown,
+      });
+    } catch (err) {
+      console.error('[Drawing Audit API] /api/audit/reconcile failed:', err);
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });
     } finally {
@@ -1163,7 +3741,7 @@ Return structured JSON in exact schema order: first drawingName, then exhaustive
   }
 
   httpServer.listen(port, '0.0.0.0', () => {
-    const accessMode = getConfiguredAccessCode() ? 'passcode-protected' : 'open';
+    const accessMode = getConfiguredAccessCode() ? 'env-access-key' : 'setup-access-key';
     console.log(
       `Drawing Audit server running on http://0.0.0.0:${port} [${accessMode}] (model=${MODEL_NAME}, rateLimit=${AUDIT_RATE_LIMIT_MAX}/${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 1000)}s, maxConcurrent=${MAX_CONCURRENT_AUDITS})`,
     );

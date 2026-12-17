@@ -225,11 +225,38 @@ export default function App() {
   );
 
   // Optional self-hosted workspace access gate (Bearer token kept strictly in React memory)
-  const [workspaceAccessRequired, setWorkspaceAccessRequired] = useState<boolean>(false);
+  const [workspaceAccessRequired, setWorkspaceAccessRequired] = useState<boolean>(true);
+  const [workspaceSetupRequired, setWorkspaceSetupRequired] = useState<boolean>(false);
   const [workspaceAccessChecked, setWorkspaceAccessChecked] = useState<boolean>(false);
   const [workspaceAuthToken, setWorkspaceAuthToken] = useState<string | null>(null);
   const [workspaceAuthError, setWorkspaceAuthError] = useState<string | null>(null);
   const workspaceAuthTokenRef = useRef<string | null>(null);
+
+  // Dev-only mock/replay toggle (completely disabled and stripped in production builds)
+  const [devMockReplay, setDevMockReplay] = useState<boolean>(() => {
+    if (!import.meta.env.DEV) return false;
+    try {
+      return window.localStorage.getItem('drawing_audit_dev_mock_replay') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const devMockReplayRef = useRef<boolean>(devMockReplay);
+  devMockReplayRef.current = devMockReplay;
+
+  const handleToggleDevMockReplay = useCallback(() => {
+    if (!import.meta.env.DEV) return;
+    setDevMockReplay((prev) => {
+      const next = !prev;
+      devMockReplayRef.current = next;
+      try {
+        window.localStorage.setItem('drawing_audit_dev_mock_replay', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   // Google Drive Auth & Folder State (access token is kept strictly in memory)
   const [googleUser, setGoogleUser] = useState<User | null>(null);
@@ -300,19 +327,31 @@ export default function App() {
     workspaceAuthTokenRef.current = workspaceAuthToken;
   }, [workspaceAuthToken]);
 
-  // Check if this self-hosted server requires an access passcode
+  // Check if this server requires an access key or first-run setup
   useEffect(() => {
     let cancelled = false;
     fetch('/api/auth/status')
-      .then((res) => (res.ok ? res.json() : { accessRequired: false, authenticated: true }))
-      .then((data: { accessRequired?: boolean; authenticated?: boolean }) => {
-        if (cancelled) return;
-        setWorkspaceAccessRequired(Boolean(data.accessRequired));
-        setWorkspaceAccessChecked(true);
-      })
+      .then((res) =>
+        res.ok
+          ? res.json()
+          : { accessRequired: true, setupRequired: false, authenticated: false },
+      )
+      .then(
+        (data: {
+          accessRequired?: boolean;
+          setupRequired?: boolean;
+          authenticated?: boolean;
+        }) => {
+          if (cancelled) return;
+          setWorkspaceAccessRequired(data.accessRequired !== false);
+          setWorkspaceSetupRequired(Boolean(data.setupRequired));
+          setWorkspaceAccessChecked(true);
+        },
+      )
       .catch(() => {
         if (cancelled) return;
-        setWorkspaceAccessRequired(false);
+        setWorkspaceAccessRequired(true);
+        setWorkspaceSetupRequired(false);
         setWorkspaceAccessChecked(true);
       });
     return () => {
@@ -621,6 +660,7 @@ export default function App() {
             isWelded: config.isWelded,
             weldingStandard: config.weldingStandard,
             reasoningDepth: 'deep',
+            mockReplay: import.meta.env.DEV ? devMockReplayRef.current : false,
             authToken: workspaceAuthTokenRef.current,
             signal: controller.signal,
             onProgress: (progress) => {
@@ -1140,15 +1180,25 @@ export default function App() {
     setWorkspaceAuthError(null);
   };
 
-  if (workspaceAccessChecked && workspaceAccessRequired && !workspaceAuthToken) {
+  if (!workspaceAccessChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-blueprint-mosaic text-slate-600 dark:text-slate-300 text-sm">
+        Checking workspace access...
+      </div>
+    );
+  }
+
+  if (workspaceAccessRequired && !workspaceAuthToken) {
     return (
       <WorkspaceAccessGate
         theme={theme}
         onChangeTheme={setTheme}
+        setupRequired={workspaceSetupRequired}
         initialError={workspaceAuthError}
         onUnlock={(token) => {
           workspaceAuthTokenRef.current = token;
           setWorkspaceAuthToken(token);
+          setWorkspaceSetupRequired(false);
           setWorkspaceAuthError(null);
         }}
       />
@@ -1221,6 +1271,22 @@ export default function App() {
 
         {/* Zone 3: Primary action (+ optional lock action when self-hosted access gate is active) */}
         <div className="shrink-0 flex items-center gap-2.5">
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={devMockReplay}
+              onClick={handleToggleDevMockReplay}
+              title="Development-only mode: replay saved audit reports or local fixtures without spending Gemini API credits"
+              className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                devMockReplay
+                  ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700'
+                  : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+              }`}
+            >
+              Dev Replay: {devMockReplay ? 'ON' : 'OFF'}
+            </button>
+          )}
           {workspaceAccessRequired && workspaceAuthToken && (
             <button
               type="button"

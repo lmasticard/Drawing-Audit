@@ -17,13 +17,13 @@ export const AUDIT_STANDARDS: Record<
     id: 'ASME Y14.5-2018',
     label: 'ASME Y14.5-2018',
     rulebookFile: 'src/data/asme-y14.5-2018-audit-rulebook.json',
-    ruleCount: 191,
+    ruleCount: 227,
   },
   'ISO 1101:2017': {
     id: 'ISO 1101:2017',
     label: 'ISO 1101:2017',
     rulebookFile: 'src/data/iso-1101-2017-audit-rulebook.json',
-    ruleCount: 163,
+    ruleCount: 199,
   },
 };
 
@@ -75,9 +75,74 @@ export interface AuditFinding {
   impact: string;
   recommendedFix: string;
   asmeCitation?: string;
+  unverifiedCitation?: boolean;
   costImpact: boolean;
   category: string;
   auditScope?: AuditFindingScope;
+  boundingBox?: AuditBoundingBox;
+}
+
+export type DatumGeometryType =
+  | 'plane'
+  | 'cylinder_or_axis'
+  | 'width_or_center_plane'
+  | 'cone'
+  | 'sphere'
+  | 'point'
+  | 'complex_surface'
+  | 'unknown';
+
+export interface DefinedDatumInfo {
+  label: string;
+  geometryType: DatumGeometryType;
+  pageNumber: number;
+  location?: string;
+}
+
+export type FcfCharacteristicType =
+  | 'position'
+  | 'profile_of_a_surface'
+  | 'profile_of_a_line'
+  | 'perpendicularity'
+  | 'parallelism'
+  | 'angularity'
+  | 'flatness'
+  | 'straightness'
+  | 'circularity'
+  | 'cylindricity'
+  | 'circular_runout'
+  | 'total_runout'
+  | 'concentricity'
+  | 'symmetry'
+  | 'other';
+
+export type FcfFeatureGeometry =
+  | 'single_hole_or_pin'
+  | 'hole_or_feature_pattern'
+  | 'planar_surface'
+  | 'cylindrical_surface'
+  | 'slot_or_width'
+  | 'contoured_or_3d_surface'
+  | 'all_over_or_general'
+  | 'coaxial_feature'
+  | 'other';
+
+export type FcfIntent =
+  | 'location'
+  | 'orientation_only'
+  | 'form_only'
+  | 'pattern_self_relationship'
+  | 'lower_composite_segment';
+
+export interface FeatureControlFrameInfo {
+  characteristic: FcfCharacteristicType;
+  pageNumber: number;
+  location: string;
+  datums: string[];
+  featureGeometry: FcfFeatureGeometry;
+  intent: FcfIntent;
+  constraintStatus?: 'sufficient' | 'under_constrained' | 'not_applicable';
+  missingConstraintDetail?: string;
   boundingBox?: AuditBoundingBox;
 }
 
@@ -95,6 +160,8 @@ export interface DrawingAuditReport {
   isAssembly?: boolean;
   isWelded?: boolean;
   weldingStandard?: WeldingStandard | null;
+  definedDatums?: DefinedDatumInfo[];
+  featureControlFrames?: FeatureControlFrameInfo[];
 }
 
 export interface ExecutiveVerdict {
@@ -106,8 +173,9 @@ export interface ExecutiveVerdict {
 
 export function getExecutiveVerdict(findings: Pick<AuditFinding, 'priority'>[]): ExecutiveVerdict {
   const count = findings.length;
-  if (count > 0) {
-    const hasCritical = findings.some((f) => f.priority === 'P0');
+  const hasCritical = findings.some((f) => f.priority === 'P0');
+  const hasMajor = findings.some((f) => f.priority === 'P1');
+  if (hasCritical || hasMajor) {
     return {
       status: 'revise',
       severityTone: hasCritical ? 'red' : 'amber',
@@ -119,7 +187,7 @@ export function getExecutiveVerdict(findings: Pick<AuditFinding, 'priority'>[]):
     status: 'pass',
     severityTone: 'green',
     label: 'PASS (only p2 and p3 findings)',
-    findingsCount: 0,
+    findingsCount: count,
   };
 }
 
@@ -221,9 +289,11 @@ export function isWeldingFinding(finding: Pick<AuditFinding, 'auditScope' | 'asm
 }
 
 export function formatFindingLine(finding: AuditFinding): string {
-  const citationSuffix = finding.asmeCitation?.trim()
-    ? ` (${finding.asmeCitation.trim()})`
-    : '';
+  const citationSuffix = finding.unverifiedCitation
+    ? ' (unverified citation)'
+    : finding.asmeCitation?.trim()
+      ? ` (${finding.asmeCitation.trim()})`
+      : '';
   const costPrefix = finding.costImpact ? '[High Cost Impact] ' : '';
   return `**${finding.location}:** ${costPrefix}${finding.description}${citationSuffix} -> ${finding.impact} -> ${finding.recommendedFix}`;
 }

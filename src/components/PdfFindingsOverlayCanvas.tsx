@@ -377,9 +377,11 @@ export const PdfFindingsOverlayCanvas: React.FC<PdfFindingsOverlayCanvasProps> =
         >
           <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
             <span className="font-semibold text-white">{hoveredMarker.label}</span>
-            {hoveredMarker.finding.asmeCitation && (
+            {hoveredMarker.finding.unverifiedCitation ? (
+              <span className="text-amber-300 truncate">unverified citation</span>
+            ) : hoveredMarker.finding.asmeCitation ? (
               <span className="text-sky-300 truncate">{hoveredMarker.finding.asmeCitation}</span>
-            )}
+            ) : null}
           </div>
           <div className="mt-0.5 text-[11px] font-semibold text-slate-200 truncate">
             {hoveredMarker.finding.location}

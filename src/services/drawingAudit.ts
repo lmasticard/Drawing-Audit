@@ -7,7 +7,9 @@ import {
   type AuditFinding,
   type AuditProgress,
   type AuditStandard,
+  type DefinedDatumInfo,
   type DrawingAuditReport,
+  type FeatureControlFrameInfo,
   type WeldingStandard,
 } from '../types/audit';
 import { PDFDocument } from 'pdf-lib';
@@ -36,9 +38,44 @@ interface AuditRequestPayload {
   isAssembly?: boolean;
   isWelded?: boolean;
   weldingStandard?: WeldingStandard | null;
+  sheet1Summary?: string;
+  pageText?: string;
+  titleBlockText?: string;
   pdfBase64?: string;
   pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
   reasoningDepth: 'standard' | 'deep';
+  mockReplay?: boolean;
+}
+
+interface Sheet1SummaryRequestPayload {
+  fileName: string;
+  totalPages: number;
+  pageText?: string;
+  pdfBase64?: string;
+  pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
+  mockReplay?: boolean;
+}
+
+interface ReconcileFindingsRequestPayload {
+  drawingName: string;
+  fileName: string;
+  totalPages: number;
+  standard: AuditStandard;
+  isAssembly?: boolean;
+  isWelded?: boolean;
+  weldingStandard?: WeldingStandard | null;
+  sheet1Summary?: string;
+  findings: AuditFinding[];
+  definedDatums?: DefinedDatumInfo[];
+  featureControlFrames?: FeatureControlFrameInfo[];
+  reasoningDepth: 'standard' | 'deep';
+  mockReplay?: boolean;
+}
+
+interface ReconcileFindingsResponse {
+  findings: AuditFinding[];
+  executive_summary: string;
+  markdown: string;
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
@@ -60,6 +97,89 @@ function bytesToBase64(bytes: Uint8Array): string {
 async function fileToBase64(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   return bytesToBase64(new Uint8Array(buffer));
+}
+
+interface ExtractedPageText {
+  fullText: string;
+  titleBlockText: string;
+}
+
+async function extractPageTextLayer(
+  pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
+  pageNumber: number,
+): Promise<ExtractedPageText> {
+  try {
+    const page = await pdf.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: 1 });
+    const textContent = await page.getTextContent();
+
+    interface PositionedText {
+      str: string;
+      x: number;
+      y: number;
+      h: number;
+    }
+
+    const positioned: PositionedText[] = [];
+    for (const rawItem of textContent.items) {
+      if (!('str' in rawItem) || typeof rawItem.str !== 'string') continue;
+      const trimmed = rawItem.str.trim();
+      if (!trimmed) continue;
+
+      const transform =
+        'transform' in rawItem && Array.isArray(rawItem.transform) && rawItem.transform.length >= 6
+          ? pdfjsLib.Util.transform(viewport.transform, rawItem.transform as number[])
+          : null;
+      const x = transform ? transform[4] : 0;
+      const y = transform ? transform[5] : 0;
+      const h =
+        'height' in rawItem && typeof rawItem.height === 'number' && rawItem.height > 0
+          ? rawItem.height
+          : 10;
+
+      positioned.push({ str: trimmed, x, y, h });
+    }
+
+    if (positioned.length === 0) {
+      return { fullText: '', titleBlockText: '' };
+    }
+
+    const formatLines = (items: PositionedText[]): string => {
+      if (items.length === 0) return '';
+      const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+      const lines: Array<{ y: number; h: number; items: PositionedText[] }> = [];
+
+      for (const item of sorted) {
+        const lastLine = lines[lines.length - 1];
+        const yTolerance = lastLine ? Math.max(4, Math.min(lastLine.h, item.h) * 0.65) : 4;
+        if (lastLine && Math.abs(item.y - lastLine.y) <= yTolerance) {
+          lastLine.items.push(item);
+        } else {
+          lines.push({ y: item.y, h: item.h, items: [item] });
+        }
+      }
+
+      return lines
+        .map((line) =>
+          line.items
+            .sort((a, b) => a.x - b.x)
+            .map((it) => it.str)
+            .join(' '),
+        )
+        .filter(Boolean)
+        .join('\n');
+    };
+
+    const fullText = formatLines(positioned);
+    // Title block (bottom-right) and adjacent tolerance tables (bottom band) sit in the lower portion of the sheet
+    const bottomThreshold = viewport.height * 0.65;
+    const titleBlockItems = positioned.filter((it) => it.y >= bottomThreshold);
+    const titleBlockText = formatLines(titleBlockItems);
+
+    return { fullText, titleBlockText };
+  } catch {
+    return { fullText: '', titleBlockText: '' };
+  }
 }
 
 async function extractSinglePdfPageBase64(
@@ -140,12 +260,16 @@ async function postAuditRequest(
   payload: AuditRequestPayload,
   signal?: AbortSignal,
   authToken?: string | null,
+  auditSessionToken?: string | null,
 ): Promise<DrawingAuditReport> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
   if (authToken) {
     headers.Authorization = `Bearer ${authToken}`;
+  }
+  if (auditSessionToken) {
+    headers['X-Audit-Session'] = auditSessionToken;
   }
 
   const response = await fetch('/api/audit', {
@@ -186,6 +310,102 @@ async function postAuditRequest(
   };
 }
 
+async function postSheet1SummaryRequest(
+  payload: Sheet1SummaryRequestPayload,
+  signal?: AbortSignal,
+  authToken?: string | null,
+): Promise<{ summaryText: string; auditSessionToken?: string }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const response = await fetch('/api/audit/sheet1-summary', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    summaryText?: string;
+    auditSessionToken?: string;
+    error?: string;
+  };
+
+  if (response.status === 401) {
+    throw new AuditAuthRequiredError(
+      data.error || 'Workspace access required. Please enter the access code to continue.',
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Sheet 1 summary extraction failed with status ${response.status}. Please try again.`,
+    );
+  }
+
+  return {
+    summaryText: typeof data.summaryText === 'string' ? data.summaryText.trim() : '',
+    auditSessionToken:
+      typeof data.auditSessionToken === 'string' && data.auditSessionToken.trim()
+        ? data.auditSessionToken.trim()
+        : undefined,
+  };
+}
+
+async function postReconcileFindingsRequest(
+  payload: ReconcileFindingsRequestPayload,
+  signal?: AbortSignal,
+  authToken?: string | null,
+  auditSessionToken?: string | null,
+): Promise<ReconcileFindingsResponse> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  if (auditSessionToken) {
+    headers['X-Audit-Session'] = auditSessionToken;
+  }
+
+  const response = await fetch('/api/audit/reconcile', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as Partial<ReconcileFindingsResponse> & {
+    error?: string;
+  };
+
+  if (response.status === 401) {
+    throw new AuditAuthRequiredError(
+      data.error || 'Workspace access required. Please enter the access code to continue.',
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Cross-sheet finding reconciliation failed with status ${response.status}. Please try again.`,
+    );
+  }
+
+  if (!Array.isArray(data.findings) || typeof data.markdown !== 'string') {
+    throw new Error('Server returned an incomplete reconciliation response. Please retry the analysis.');
+  }
+
+  return {
+    findings: data.findings,
+    executive_summary: normalizeExecutiveSummary(data.executive_summary || ''),
+    markdown: data.markdown,
+  };
+}
+
 function buildMultiPageAssessment(
   totalPages: number,
   findings: AuditFinding[],
@@ -223,6 +443,7 @@ export async function analyzeDrawingPdf(
     isWelded?: boolean;
     weldingStandard?: WeldingStandard | null;
     reasoningDepth?: 'standard' | 'deep';
+    mockReplay?: boolean;
     authToken?: string | null;
     signal?: AbortSignal;
     onProgress?: (progress: AuditProgress) => void;
@@ -239,6 +460,7 @@ export async function analyzeDrawingPdf(
       ? `${standard} (Assembly & BOM)`
       : standard;
   const reasoningDepth = options?.reasoningDepth ?? 'deep';
+  const mockReplay = Boolean(import.meta.env.DEV && options?.mockReplay);
   const authToken = options?.authToken ?? null;
   const signal = options?.signal;
   const emitProgress = (progress: AuditProgress) => {
@@ -249,62 +471,7 @@ export async function analyzeDrawingPdf(
 
   throwIfAborted(signal);
 
-  const knownPageCount =
-    typeof options?.pageCount === 'number' && Number.isFinite(options.pageCount) && options.pageCount > 0
-      ? Math.floor(options.pageCount)
-      : undefined;
-
-  // Fast direct-PDF path for single-page drawings under the size threshold
-  if (knownPageCount === 1 && file.size <= DIRECT_PDF_MAX_BYTES) {
-    emitProgress({
-      totalPages: 1,
-      processedPages: 0,
-      currentPage: 1,
-      percent: 12,
-      stage: 'preparing',
-      statusText: 'Preparing sheet 1 of 1 for audit...',
-    });
-
-    const pdfBase64 = await fileToBase64(file);
-    throwIfAborted(signal);
-
-    emitProgress({
-      totalPages: 1,
-      processedPages: 0,
-      currentPage: 1,
-      percent: 28,
-      stage: 'auditing',
-      statusText: `Auditing sheet 1 of 1 against ${activeScopeLabel}...`,
-    });
-
-    const report = await postAuditRequest(
-      {
-        fileName: file.name,
-        pageCount: 1,
-        standard,
-        isAssembly,
-        isWelded,
-        weldingStandard,
-        pdfBase64,
-        reasoningDepth,
-      },
-      signal,
-      authToken,
-    );
-
-    emitProgress({
-      totalPages: 1,
-      processedPages: 1,
-      currentPage: 1,
-      percent: 100,
-      stage: 'finalizing',
-      statusText: 'Completed sheet 1 of 1',
-    });
-
-    return report;
-  }
-
-  // Load PDF once via PDF.js to inspect authoritative page count and prepare sheets incrementally
+  // Load PDF once via PDF.js to inspect authoritative page count, extract text layers, and prepare sheets incrementally
   const buffer = await file.arrayBuffer();
   throwIfAborted(signal);
 
@@ -315,7 +482,7 @@ export async function analyzeDrawingPdf(
   try {
     const totalPages = Math.max(1, pdf.numPages);
 
-    // If pageCount wasn't pre-supplied and turns out to be a small 1-page PDF, send directly
+    // Direct-PDF path for single-page drawings under the size threshold (with PDF.js text layer extracted)
     if (totalPages === 1 && file.size <= DIRECT_PDF_MAX_BYTES) {
       emitProgress({
         totalPages: 1,
@@ -323,10 +490,13 @@ export async function analyzeDrawingPdf(
         currentPage: 1,
         percent: 15,
         stage: 'preparing',
-        statusText: 'Preparing sheet 1 of 1 for audit...',
+        statusText: 'Preparing sheet 1 of 1 and extracting PDF text layer...',
       });
 
-      const pdfBase64 = await fileToBase64(file);
+      const page1TextLayer = await extractPageTextLayer(pdf, 1);
+      throwIfAborted(signal);
+
+      const pdfBase64 = bytesToBase64(rawBytes);
       throwIfAborted(signal);
 
       emitProgress({
@@ -346,8 +516,11 @@ export async function analyzeDrawingPdf(
           isAssembly,
           isWelded,
           weldingStandard,
+          ...(page1TextLayer.fullText ? { pageText: page1TextLayer.fullText } : {}),
+          ...(page1TextLayer.titleBlockText ? { titleBlockText: page1TextLayer.titleBlockText } : {}),
           pdfBase64,
           reasoningDepth,
+          ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
         authToken,
@@ -368,6 +541,8 @@ export async function analyzeDrawingPdf(
     // Single-page large PDF (> 14 MB) or Multi-page engineering drawing:
     // Process sheet-by-sheet so the progress bar tracks real per-sheet completion
     const allFindings: AuditFinding[] = [];
+    const allDefinedDatums: DefinedDatumInfo[] = [];
+    const allFeatureControlFrames: FeatureControlFrameInfo[] = [];
     const sheetAssessments: string[] = [];
     let resolvedDrawingName = file.name;
     let modelUsed = 'gemini-4-hydrogen';
@@ -387,12 +562,62 @@ export async function analyzeDrawingPdf(
       }
     }
 
+    let sheet1PdfBase64: string | null = null;
+    let sheet1RenderedPage: { pageNumber: number; mimeType: string; data: string } | null = null;
+    let sheet1TextLayer: ExtractedPageText = { fullText: '', titleBlockText: '' };
+    let sheet1Summary = '';
+    let auditSessionToken: string | undefined;
+
+    if (totalPages > 1) {
+      throwIfAborted(signal);
+      emitProgress({
+        totalPages,
+        processedPages: 0,
+        currentPage: 1,
+        percent: 2,
+        stage: 'preparing',
+        statusText: 'Extracting Sheet 1 summary (title block, datums, notes, tolerances)...',
+      });
+
+      sheet1TextLayer = await extractPageTextLayer(pdf, 1);
+      throwIfAborted(signal);
+
+      sheet1PdfBase64 = sourcePdfDoc
+        ? await extractSinglePdfPageBase64(sourcePdfDoc, 1)
+        : null;
+      throwIfAborted(signal);
+
+      sheet1RenderedPage = sheet1PdfBase64
+        ? null
+        : await renderLoadedPdfPageAsImage(pdf, 1);
+      throwIfAborted(signal);
+
+      const sheet1SummaryResult = await postSheet1SummaryRequest(
+        {
+          fileName: file.name,
+          totalPages,
+          ...(sheet1TextLayer.fullText ? { pageText: sheet1TextLayer.fullText } : {}),
+          ...(sheet1PdfBase64
+            ? { pdfBase64: sheet1PdfBase64 }
+            : { pageImages: sheet1RenderedPage ? [sheet1RenderedPage] : undefined }),
+          ...(mockReplay ? { mockReplay: true } : {}),
+        },
+        signal,
+        authToken,
+      );
+      sheet1Summary = sheet1SummaryResult.summaryText;
+      auditSessionToken = sheet1SummaryResult.auditSessionToken;
+      throwIfAborted(signal);
+    }
+
+    const sheetProgressCap = totalPages > 1 ? 94 : 100;
+
     for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
       throwIfAborted(signal);
 
       const renderPercent = Math.min(
-        98,
-        Math.max(3, Math.round(((pageNum - 1 + 0.08) / totalPages) * 100)),
+        sheetProgressCap - 1,
+        Math.max(4, Math.round(((pageNum - 1 + 0.08) / totalPages) * sheetProgressCap)),
       );
       emitProgress({
         totalPages,
@@ -403,19 +628,31 @@ export async function analyzeDrawingPdf(
         statusText: `Preparing sheet ${pageNum} of ${totalPages}...`,
       });
 
-      const pagePdfBase64 = sourcePdfDoc
-        ? await extractSinglePdfPageBase64(sourcePdfDoc, pageNum)
-        : null;
+      const pageTextLayer =
+        pageNum === 1 && totalPages > 1
+          ? sheet1TextLayer
+          : await extractPageTextLayer(pdf, pageNum);
       throwIfAborted(signal);
 
-      const renderedPage = pagePdfBase64
-        ? null
-        : await renderLoadedPdfPageAsImage(pdf, pageNum);
+      const pagePdfBase64 =
+        pageNum === 1 && totalPages > 1
+          ? sheet1PdfBase64
+          : sourcePdfDoc
+            ? await extractSinglePdfPageBase64(sourcePdfDoc, pageNum)
+            : null;
+      throwIfAborted(signal);
+
+      const renderedPage =
+        pageNum === 1 && totalPages > 1
+          ? sheet1RenderedPage
+          : pagePdfBase64
+            ? null
+            : await renderLoadedPdfPageAsImage(pdf, pageNum);
       throwIfAborted(signal);
 
       const auditStartPercent = Math.min(
-        98,
-        Math.max(renderPercent + 1, Math.round(((pageNum - 1 + 0.22) / totalPages) * 100)),
+        sheetProgressCap - 1,
+        Math.max(renderPercent + 1, Math.round(((pageNum - 1 + 0.22) / totalPages) * sheetProgressCap)),
       );
       emitProgress({
         totalPages,
@@ -436,13 +673,20 @@ export async function analyzeDrawingPdf(
           isAssembly,
           isWelded,
           weldingStandard,
+          ...(pageNum > 1 && sheet1Summary ? { sheet1Summary } : {}),
+          ...(pageTextLayer.fullText ? { pageText: pageTextLayer.fullText } : {}),
+          ...(pageNum === 1 && pageTextLayer.titleBlockText
+            ? { titleBlockText: pageTextLayer.titleBlockText }
+            : {}),
           ...(pagePdfBase64
             ? { pdfBase64: pagePdfBase64 }
             : { pageImages: renderedPage ? [renderedPage] : undefined }),
           reasoningDepth,
+          ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
         authToken,
+        auditSessionToken,
       );
 
       throwIfAborted(signal);
@@ -467,8 +711,24 @@ export async function analyzeDrawingPdf(
           pageNumber: pageNum,
         });
       });
+      if (Array.isArray(sheetReport.definedDatums)) {
+        for (const datum of sheetReport.definedDatums) {
+          allDefinedDatums.push({
+            ...datum,
+            pageNumber: pageNum,
+          });
+        }
+      }
+      if (Array.isArray(sheetReport.featureControlFrames)) {
+        for (const fcf of sheetReport.featureControlFrames) {
+          allFeatureControlFrames.push({
+            ...fcf,
+            pageNumber: pageNum,
+          });
+        }
+      }
 
-      const completedPercent = Math.round((pageNum / totalPages) * 100);
+      const completedPercent = Math.round((pageNum / totalPages) * sheetProgressCap);
       emitProgress({
         totalPages,
         processedPages: pageNum,
@@ -478,33 +738,92 @@ export async function analyzeDrawingPdf(
         statusText:
           pageNum < totalPages
             ? `Completed sheet ${pageNum} of ${totalPages}`
-            : `Finalizing ${totalPages}-sheet audit report...`,
+            : totalPages > 1
+              ? `Completed all ${totalPages} sheets; preparing reconciliation pass...`
+              : `Finalizing ${totalPages}-sheet audit report...`,
       });
     }
 
-    const sortedFindings = allFindings.sort((a, b) => {
+    let finalFindings = allFindings.sort((a, b) => {
       const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
       if (priorityDelta !== 0) return priorityDelta;
       return a.pageNumber - b.pageNumber;
     });
 
-    const executiveSummary =
+    let executiveSummary =
       totalPages === 1 && sheetAssessments[0]
         ? sheetAssessments[0]
-        : buildMultiPageAssessment(totalPages, sortedFindings, sheetAssessments, rulebookVersion);
+        : buildMultiPageAssessment(totalPages, finalFindings, sheetAssessments, rulebookVersion);
 
-    const markdown = formatAuditReportToMarkdown(
+    let markdown = formatAuditReportToMarkdown(
       resolvedDrawingName,
       executiveSummary,
-      sortedFindings,
+      finalFindings,
       { isWelded, weldingStandard },
     );
+
+    if (totalPages > 1 && (finalFindings.length > 0 || allFeatureControlFrames.length > 0)) {
+      throwIfAborted(signal);
+      emitProgress({
+        totalPages,
+        processedPages: totalPages,
+        currentPage: totalPages,
+        percent: 96,
+        stage: 'finalizing',
+        statusText: `Reconciling findings across all ${totalPages} sheets to remove duplicates and contradictions...`,
+      });
+
+      const reconciled = await postReconcileFindingsRequest(
+        {
+          drawingName: resolvedDrawingName,
+          fileName: file.name,
+          totalPages,
+          standard,
+          isAssembly,
+          isWelded,
+          weldingStandard,
+          ...(sheet1Summary ? { sheet1Summary } : {}),
+          findings: finalFindings,
+          ...(allDefinedDatums.length > 0 ? { definedDatums: allDefinedDatums } : {}),
+          ...(allFeatureControlFrames.length > 0
+            ? { featureControlFrames: allFeatureControlFrames }
+            : {}),
+          reasoningDepth,
+          ...(mockReplay ? { mockReplay: true } : {}),
+        },
+        signal,
+        authToken,
+        auditSessionToken,
+      );
+
+      finalFindings = reconciled.findings;
+      executiveSummary =
+        reconciled.executive_summary ||
+        buildMultiPageAssessment(totalPages, finalFindings, sheetAssessments, rulebookVersion);
+      markdown =
+        reconciled.markdown ||
+        formatAuditReportToMarkdown(resolvedDrawingName, executiveSummary, finalFindings, {
+          isWelded,
+          weldingStandard,
+        });
+    }
+
+    if (totalPages > 1) {
+      emitProgress({
+        totalPages,
+        processedPages: totalPages,
+        currentPage: totalPages,
+        percent: 100,
+        stage: 'finalizing',
+        statusText: `Completed ${totalPages}-sheet audit report`,
+      });
+    }
 
     return {
       drawingName: resolvedDrawingName,
       executive_summary: executiveSummary,
       generalAssessment: executiveSummary,
-      findings: sortedFindings,
+      findings: finalFindings,
       markdown,
       analyzedAt: new Date().toISOString(),
       rulebookVersion,
