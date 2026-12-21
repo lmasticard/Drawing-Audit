@@ -28,13 +28,6 @@ const MAX_CANVAS_EDGE_PX = 12000;
 const MAX_CANVAS_AREA_PX = 64_000_000;
 const MAX_RENDERED_IMAGE_BASE64_BYTES = 18 * 1024 * 1024; // Keep well under Gemini inline & 45 MB Express JSON limits
 
-export class AuditAuthRequiredError extends Error {
-  constructor(message = 'Workspace access required. Please enter the access code to continue.') {
-    super(message);
-    this.name = 'AuditAuthRequiredError';
-  }
-}
-
 interface AuditRequestPayload {
   fileName: string;
   pageCount: number;
@@ -368,15 +361,11 @@ async function renderLoadedPdfPageAsImage(
 async function postAuditRequest(
   payload: AuditRequestPayload,
   signal?: AbortSignal,
-  authToken?: string | null,
   auditSessionToken?: string | null,
 ): Promise<DrawingAuditReport> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
   if (auditSessionToken) {
     headers['X-Audit-Session'] = auditSessionToken;
   }
@@ -391,12 +380,6 @@ async function postAuditRequest(
   const data = (await response.json().catch(() => ({}))) as Partial<DrawingAuditReport> & {
     error?: string;
   };
-
-  if (response.status === 401) {
-    throw new AuditAuthRequiredError(
-      data.error || 'Workspace access required. Please enter the access code to continue.',
-    );
-  }
 
   if (!response.ok) {
     throw new Error(
@@ -422,14 +405,10 @@ async function postAuditRequest(
 async function postSheet1SummaryRequest(
   payload: Sheet1SummaryRequestPayload,
   signal?: AbortSignal,
-  authToken?: string | null,
 ): Promise<{ summaryText: string; auditSessionToken?: string }> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
 
   const response = await fetch('/api/audit/sheet1-summary', {
     method: 'POST',
@@ -443,12 +422,6 @@ async function postSheet1SummaryRequest(
     auditSessionToken?: string;
     error?: string;
   };
-
-  if (response.status === 401) {
-    throw new AuditAuthRequiredError(
-      data.error || 'Workspace access required. Please enter the access code to continue.',
-    );
-  }
 
   if (!response.ok) {
     throw new Error(
@@ -468,15 +441,11 @@ async function postSheet1SummaryRequest(
 async function postReconcileFindingsRequest(
   payload: ReconcileFindingsRequestPayload,
   signal?: AbortSignal,
-  authToken?: string | null,
   auditSessionToken?: string | null,
 ): Promise<ReconcileFindingsResponse> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
   if (auditSessionToken) {
     headers['X-Audit-Session'] = auditSessionToken;
   }
@@ -491,12 +460,6 @@ async function postReconcileFindingsRequest(
   const data = (await response.json().catch(() => ({}))) as Partial<ReconcileFindingsResponse> & {
     error?: string;
   };
-
-  if (response.status === 401) {
-    throw new AuditAuthRequiredError(
-      data.error || 'Workspace access required. Please enter the access code to continue.',
-    );
-  }
 
   if (!response.ok) {
     throw new Error(
@@ -559,7 +522,6 @@ export async function analyzeDrawingPdf(
     weldingStandard?: WeldingStandard | null;
     reasoningDepth?: 'standard' | 'deep';
     mockReplay?: boolean;
-    authToken?: string | null;
     previousRevision?: PreviousRevisionContext | null;
     signal?: AbortSignal;
     onProgress?: (progress: AuditProgress) => void;
@@ -577,7 +539,6 @@ export async function analyzeDrawingPdf(
       : standard;
   const reasoningDepth = options?.reasoningDepth ?? 'deep';
   const mockReplay = Boolean(import.meta.env.DEV && options?.mockReplay);
-  const authToken = options?.authToken ?? null;
   const previousRevision = options?.previousRevision ?? null;
   const signal = options?.signal;
   const emitProgress = (progress: AuditProgress) => {
@@ -766,7 +727,6 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
-        authToken,
       );
 
       emitProgress({
@@ -844,7 +804,6 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
-        authToken,
       );
       sheet1Summary = cachedResult.summaryText;
       auditSessionToken = cachedResult.auditSessionToken;
@@ -880,7 +839,6 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
-        authToken,
       );
       sheet1Summary = sheet1SummaryResult.summaryText;
       auditSessionToken = sheet1SummaryResult.auditSessionToken;
@@ -1004,7 +962,6 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
-        authToken,
         auditSessionToken,
       );
 
@@ -1111,7 +1068,6 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
-        authToken,
         auditSessionToken,
       );
 

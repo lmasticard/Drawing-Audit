@@ -4,7 +4,6 @@
  */
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
 import { type BenchmarkSaveState } from './components/AuditExportControls';
 import {
   type BatchAuditConfig,
@@ -18,8 +17,7 @@ import {
 } from './components/DrawingUploadWorkspace';
 import { DriveFolderModal } from './components/DriveFolderModal';
 import { PdfPreviewWorkspace } from './components/PdfPreviewWorkspace';
-import { WorkspaceAccessGate } from './components/WorkspaceAccessGate';
-import { analyzeDrawingPdf, AuditAuthRequiredError } from './services/drawingAudit';
+import { analyzeDrawingPdf } from './services/drawingAudit';
 import {
   clearCachedToken,
   getAccessToken,
@@ -209,14 +207,6 @@ export default function App() {
     initialAssemblyConfig.weldingStandard,
   );
 
-  // Optional self-hosted workspace access gate (Bearer token kept strictly in React memory)
-  const [workspaceAccessRequired, setWorkspaceAccessRequired] = useState<boolean>(true);
-  const [workspaceSetupRequired, setWorkspaceSetupRequired] = useState<boolean>(false);
-  const [workspaceAccessChecked, setWorkspaceAccessChecked] = useState<boolean>(false);
-  const [workspaceAuthToken, setWorkspaceAuthToken] = useState<string | null>(null);
-  const [workspaceAuthError, setWorkspaceAuthError] = useState<string | null>(null);
-  const workspaceAuthTokenRef = useRef<string | null>(null);
-
   // Dev-only mock/replay toggle (completely disabled and stripped in production builds)
   const [devMockReplay, setDevMockReplay] = useState<boolean>(() => {
     if (!import.meta.env.DEV) return false;
@@ -311,43 +301,6 @@ export default function App() {
     },
     [],
   );
-
-  // Sync in-memory workspace auth token ref
-  useEffect(() => {
-    workspaceAuthTokenRef.current = workspaceAuthToken;
-  }, [workspaceAuthToken]);
-
-  // Check if this server requires an access key or first-run setup
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/auth/status')
-      .then((res) =>
-        res.ok
-          ? res.json()
-          : { accessRequired: true, setupRequired: false, authenticated: false },
-      )
-      .then(
-        (data: {
-          accessRequired?: boolean;
-          setupRequired?: boolean;
-          authenticated?: boolean;
-        }) => {
-          if (cancelled) return;
-          setWorkspaceAccessRequired(data.accessRequired !== false);
-          setWorkspaceSetupRequired(Boolean(data.setupRequired));
-          setWorkspaceAccessChecked(true);
-        },
-      )
-      .catch(() => {
-        if (cancelled) return;
-        setWorkspaceAccessRequired(true);
-        setWorkspaceSetupRequired(false);
-        setWorkspaceAccessChecked(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Initialize Firebase Auth listener when Drive sync is enabled (token stays strictly in memory)
   useEffect(() => {
@@ -652,7 +605,6 @@ export default function App() {
             weldingStandard: config.weldingStandard,
             reasoningDepth: 'deep',
             mockReplay: import.meta.env.DEV ? devMockReplayRef.current : false,
-            authToken: workspaceAuthTokenRef.current,
             previousRevision: currentTarget.previousRevision ?? null,
             signal: controller.signal,
             onProgress: (progress) => {
@@ -719,26 +671,6 @@ export default function App() {
               });
           }
         } catch (err) {
-          if (err instanceof AuditAuthRequiredError) {
-            workspaceAuthTokenRef.current = null;
-            if (!isUnmountedRef.current) {
-              setWorkspaceAccessRequired(true);
-              setWorkspaceAuthToken(null);
-              setWorkspaceAuthError(err.message);
-              updateBatchItems((prev) =>
-                prev.map((item) =>
-                  item.id === itemId
-                    ? {
-                        ...item,
-                        status: 'error',
-                        auditState: { status: 'error', message: err.message },
-                      }
-                    : item,
-                ),
-              );
-            }
-            break;
-          }
           if (controller.signal.aborted || isUnmountedRef.current) {
             if (!isUnmountedRef.current) {
               updateBatchItems((prev) =>
@@ -956,7 +888,6 @@ export default function App() {
       const result = await saveReviewedDrawingToBenchmark({
         fileName: target.file.name,
         report: target.auditState.report,
-        authToken: workspaceAuthTokenRef.current,
       });
       if (!isUnmountedRef.current) {
         setBenchmarkSaveStates((prev) => ({
@@ -1381,39 +1312,6 @@ export default function App() {
 
   const isDriveConnected = DRIVE_ENABLED && Boolean(accessToken && googleUser);
 
-  const handleLockWorkspace = () => {
-    activeAbortRef.current?.controller.abort();
-    activeAbortRef.current = null;
-    workspaceAuthTokenRef.current = null;
-    setWorkspaceAuthToken(null);
-    setWorkspaceAuthError(null);
-  };
-
-  if (!workspaceAccessChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-blueprint-mosaic text-slate-600 dark:text-slate-300 text-sm">
-        Checking workspace access...
-      </div>
-    );
-  }
-
-  if (workspaceAccessRequired && !workspaceAuthToken) {
-    return (
-      <WorkspaceAccessGate
-        theme={theme}
-        onChangeTheme={setTheme}
-        setupRequired={workspaceSetupRequired}
-        initialError={workspaceAuthError}
-        onUnlock={(token) => {
-          workspaceAuthTokenRef.current = token;
-          setWorkspaceAuthToken(token);
-          setWorkspaceSetupRequired(false);
-          setWorkspaceAuthError(null);
-        }}
-      />
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-blueprint-mosaic text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Hidden file input for when user triggers Select PDFs from preview mode */}
@@ -1488,7 +1386,7 @@ export default function App() {
           )}
         </nav>
 
-        {/* Zone 3: Primary action (+ optional lock action when self-hosted access gate is active) */}
+        {/* Zone 3: Primary action */}
         <div className="shrink-0 flex items-center gap-2.5">
           {import.meta.env.DEV && (
             <button
@@ -1504,17 +1402,6 @@ export default function App() {
               }`}
             >
               Dev Replay: {devMockReplay ? 'ON' : 'OFF'}
-            </button>
-          )}
-          {workspaceAccessRequired && workspaceAuthToken && (
-            <button
-              type="button"
-              onClick={handleLockWorkspace}
-              title="Lock workspace"
-              aria-label="Lock workspace"
-              className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
             </button>
           )}
           <button

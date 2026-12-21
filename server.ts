@@ -248,11 +248,6 @@ const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 1, true
 const AUDIT_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv('AUDIT_RATE_LIMIT_WINDOW_MS', 60 * 60 * 1000);
 const AUDIT_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CONCURRENT_AUDITS = parsePositiveIntEnv('MAX_CONCURRENT_AUDITS', 4, true);
-const ACCESS_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
-const AUTH_RATE_LIMIT_MAX = 10;
-const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
-const MIN_ACCESS_KEY_LENGTH = 8;
-const MAX_ACCESS_KEY_LENGTH = 128;
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS ?? '')
     .split(',')
@@ -308,111 +303,6 @@ function createSlidingWindowLimiter(maxRequests: number, windowMs: number) {
 }
 
 const auditRateLimiter = createSlidingWindowLimiter(AUDIT_RATE_LIMIT_MAX, AUDIT_RATE_LIMIT_WINDOW_MS);
-const authVerifyRateLimiter = createSlidingWindowLimiter(AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS);
-
-interface ClaimedAccessCredential {
-  salt: Buffer;
-  hash: Buffer;
-  fingerprint: string;
-}
-
-// In-memory fallback hash when APP_ACCESS_CODE is unset in env (claimed once via /api/auth/setup)
-let claimedAccessCredential: ClaimedAccessCredential | null = null;
-
-function getConfiguredAccessCode(): string {
-  return process.env.APP_ACCESS_CODE?.trim() ?? '';
-}
-
-function isFirstRunSetupRequired(): boolean {
-  return !getConfiguredAccessCode() && !claimedAccessCredential;
-}
-
-function sha256Buffer(value: string): Buffer {
-  return crypto.createHash('sha256').update(value, 'utf8').digest();
-}
-
-function getActiveCredentialFingerprint(): string | null {
-  const envCode = getConfiguredAccessCode();
-  if (envCode) {
-    return crypto.createHash('sha256').update(envCode, 'utf8').digest('hex').slice(0, 16);
-  }
-  return claimedAccessCredential?.fingerprint ?? null;
-}
-
-function verifyPasscodeConstantTime(candidate: string, expected: string): boolean {
-  return crypto.timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
-}
-
-function verifyCandidateAccessKey(candidate: string): boolean {
-  const envCode = getConfiguredAccessCode();
-  if (envCode) {
-    return verifyPasscodeConstantTime(candidate, envCode);
-  }
-  if (!claimedAccessCredential) {
-    return false;
-  }
-  const derived = crypto.scryptSync(candidate, claimedAccessCredential.salt, 64);
-  if (derived.length !== claimedAccessCredential.hash.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(derived, claimedAccessCredential.hash);
-}
-
-function signAccessToken(fingerprint: string): { token: string; expiresAt: number } {
-  const expiresAt = Date.now() + ACCESS_TOKEN_TTL_MS;
-  const payload = `v1.${expiresAt}.${fingerprint}`;
-  const signature = crypto
-    .createHmac('sha256', SERVER_TOKEN_SECRET)
-    .update(payload)
-    .digest('base64url');
-  return {
-    token: `${payload}.${signature}`,
-    expiresAt,
-  };
-}
-
-function verifyAccessToken(token: string | undefined): boolean {
-  const expectedFingerprint = getActiveCredentialFingerprint();
-  if (!token || !expectedFingerprint) return false;
-  const parts = token.split('.');
-  if (parts.length !== 4 || parts[0] !== 'v1') return false;
-
-  const expiresAt = Number.parseInt(parts[1], 10);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
-    return false;
-  }
-
-  if (parts[2] !== expectedFingerprint) {
-    return false;
-  }
-
-  const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
-  const expectedSig = crypto
-    .createHmac('sha256', SERVER_TOKEN_SECRET)
-    .update(payload)
-    .digest('base64url');
-
-  const providedBuf = Buffer.from(parts[3], 'utf8');
-  const expectedBuf = Buffer.from(expectedSig, 'utf8');
-  if (providedBuf.length !== expectedBuf.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(providedBuf, expectedBuf);
-}
-
-function extractBearerToken(req: Request): string | undefined {
-  const authHeader = req.headers.authorization;
-  if (typeof authHeader !== 'string') return undefined;
-  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
-  return match?.[1]?.trim();
-}
-
-function extractHeaderAccessKey(req: Request): string | undefined {
-  const raw = req.headers['x-access-key'];
-  if (typeof raw !== 'string') return undefined;
-  const trimmed = raw.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
 
 function extractAuditSessionToken(req: Request): string | undefined {
   const raw = req.headers['x-audit-session'];
@@ -423,42 +313,6 @@ function extractAuditSessionToken(req: Request): string | undefined {
 
 function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown';
-}
-
-function requireAuditAuth(req: Request, res: Response): boolean {
-  if (isFirstRunSetupRequired()) {
-    res.status(401).json({
-      error: 'Workspace access key has not been configured yet. Complete workspace setup before running audits.',
-      setupRequired: true,
-    });
-    return false;
-  }
-
-  const bearerToken = extractBearerToken(req);
-  if (bearerToken && verifyAccessToken(bearerToken)) {
-    return true;
-  }
-
-  const headerKey = extractHeaderAccessKey(req);
-  if (headerKey) {
-    if (verifyCandidateAccessKey(headerKey)) {
-      return true;
-    }
-    // Rate-limit failed X-Access-Key attempts to prevent brute-force guessing
-    const rate = authVerifyRateLimiter.check(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader('Retry-After', String(rate.retryAfterSec));
-      res.status(429).json({
-        error: `Too many invalid access key attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
-      });
-      return false;
-    }
-  }
-
-  res.status(401).json({
-    error: 'Workspace access required. Please enter the access key to run drawing audits.',
-  });
-  return false;
 }
 
 interface AuditSessionRecord {
@@ -2303,7 +2157,7 @@ async function startServer() {
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader(
           'Access-Control-Allow-Headers',
-          'Content-Type, Authorization, X-Access-Key, X-Audit-Session',
+          'Content-Type, X-Audit-Session',
         );
       } else {
         res.status(403).json({ error: 'Origin not allowed by server configuration.' });
@@ -2322,8 +2176,6 @@ async function startServer() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
-      accessControlEnabled: true,
-      setupRequired: isFirstRunSetupRequired(),
       rateLimit: {
         maxRequests: AUDIT_RATE_LIMIT_MAX,
         windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
@@ -2353,101 +2205,7 @@ async function startServer() {
     });
   });
 
-  app.get('/api/auth/status', (req: Request, res: Response) => {
-    const setupRequired = isFirstRunSetupRequired();
-    const token = extractBearerToken(req);
-    const authenticated = !setupRequired && verifyAccessToken(token);
-    res.json({
-      accessRequired: true,
-      setupRequired,
-      authenticated,
-      rateLimit: {
-        maxAudits: AUDIT_RATE_LIMIT_MAX,
-        windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
-      },
-    });
-  });
-
-  app.post('/api/auth/setup', (req: Request, res: Response) => {
-    if (getConfiguredAccessCode()) {
-      res.status(403).json({
-        error: 'Workspace access key is already configured via server environment.',
-      });
-      return;
-    }
-    if (claimedAccessCredential) {
-      res.status(409).json({
-        error: 'Workspace access key has already been set. Sign in with the existing key.',
-      });
-      return;
-    }
-
-    const clientIp = getClientIp(req);
-    const rate = authVerifyRateLimiter.check(clientIp);
-    if (!rate.allowed) {
-      res.setHeader('Retry-After', String(rate.retryAfterSec));
-      res.status(429).json({
-        error: `Too many attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
-      });
-      return;
-    }
-
-    const candidate = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
-    if (candidate.length < MIN_ACCESS_KEY_LENGTH || candidate.length > MAX_ACCESS_KEY_LENGTH) {
-      res.status(400).json({
-        error: `Access key must be between ${MIN_ACCESS_KEY_LENGTH} and ${MAX_ACCESS_KEY_LENGTH} characters.`,
-      });
-      return;
-    }
-
-    const salt = crypto.randomBytes(16);
-    const hash = crypto.scryptSync(candidate, salt, 64);
-    const fingerprint = crypto.createHash('sha256').update(hash).digest('hex').slice(0, 16);
-    claimedAccessCredential = { salt, hash, fingerprint };
-
-    const { token, expiresAt } = signAccessToken(fingerprint);
-    res.json({ authenticated: true, setupRequired: false, token, expiresAt });
-  });
-
-  app.post('/api/auth/verify', (req: Request, res: Response) => {
-    if (isFirstRunSetupRequired()) {
-      res.status(403).json({
-        error: 'No workspace access key has been configured yet. Complete first-run setup first.',
-        setupRequired: true,
-      });
-      return;
-    }
-
-    const clientIp = getClientIp(req);
-    const rate = authVerifyRateLimiter.check(clientIp);
-    if (!rate.allowed) {
-      res.setHeader('Retry-After', String(rate.retryAfterSec));
-      res.status(429).json({
-        error: `Too many access attempts. Please wait ${rate.retryAfterSec} seconds before trying again.`,
-      });
-      return;
-    }
-
-    const candidate = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
-    if (!candidate || !verifyCandidateAccessKey(candidate)) {
-      res.status(401).json({ error: 'Invalid workspace access key. Please try again.' });
-      return;
-    }
-
-    const fingerprint = getActiveCredentialFingerprint();
-    if (!fingerprint) {
-      res.status(500).json({ error: 'Access key configuration error.' });
-      return;
-    }
-    const { token, expiresAt } = signAccessToken(fingerprint);
-    res.json({ authenticated: true, setupRequired: false, token, expiresAt });
-  });
-
   app.post('/api/audit', async (req: Request, res: Response) => {
-    if (!requireAuditAuth(req, res)) {
-      return;
-    }
-
     if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
       res.setHeader('Retry-After', '10');
       res.status(503).json({
@@ -2796,10 +2554,6 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
   });
 
   app.post('/api/audit/sheet1-summary', async (req: Request, res: Response) => {
-    if (!requireAuditAuth(req, res)) {
-      return;
-    }
-
     if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
       res.setHeader('Retry-After', '10');
       res.status(503).json({
@@ -2984,10 +2738,6 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
   });
 
   app.post('/api/audit/reconcile', async (req: Request, res: Response) => {
-    if (!requireAuditAuth(req, res)) {
-      return;
-    }
-
     if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
       res.setHeader('Retry-After', '10');
       res.status(503).json({
@@ -3338,10 +3088,7 @@ Tasks:
   const benchmarksDir = path.resolve(process.cwd(), 'audit-reports', 'benchmarks');
   const VALID_DECISIONS = new Set(['accepted', 'rejected', 'false_positive']);
 
-  app.get('/api/benchmarks', (req: Request, res: Response) => {
-    if (!requireAuditAuth(req, res)) {
-      return;
-    }
+  app.get('/api/benchmarks', (_req: Request, res: Response) => {
     try {
       if (!fs.existsSync(benchmarksDir)) {
         res.json({ benchmarks: [] });
@@ -3379,9 +3126,6 @@ Tasks:
   });
 
   app.post('/api/benchmarks', (req: Request, res: Response) => {
-    if (!requireAuditAuth(req, res)) {
-      return;
-    }
     try {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const fileName =
@@ -3579,9 +3323,8 @@ Tasks:
   }
 
   httpServer.listen(port, '0.0.0.0', () => {
-    const accessMode = getConfiguredAccessCode() ? 'env-access-key' : 'setup-access-key';
     console.log(
-      `Drawing Audit server running on http://0.0.0.0:${port} [${accessMode}] (model=${MODEL_NAME}, rateLimit=${AUDIT_RATE_LIMIT_MAX}/${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 1000)}s, maxConcurrent=${MAX_CONCURRENT_AUDITS})`,
+      `Drawing Audit server running on http://0.0.0.0:${port} (model=${MODEL_NAME}, rateLimit=${AUDIT_RATE_LIMIT_MAX}/${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 1000)}s, maxConcurrent=${MAX_CONCURRENT_AUDITS})`,
     );
   });
 

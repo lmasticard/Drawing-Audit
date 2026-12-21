@@ -401,9 +401,8 @@ export interface SaveBenchmarkResult {
 export async function saveReviewedDrawingToBenchmark(params: {
   fileName: string;
   report: DrawingAuditReport;
-  authToken?: string | null;
 }): Promise<SaveBenchmarkResult> {
-  const { fileName, report, authToken } = params;
+  const { fileName, report } = params;
   const savedAt = new Date().toISOString();
   const verdict = getExecutiveVerdict(report.findings);
   const decisionCounts = getFindingDecisionCounts(report.findings);
@@ -438,9 +437,6 @@ export async function saveReviewedDrawingToBenchmark(params: {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (authToken?.trim()) {
-      headers.Authorization = `Bearer ${authToken.trim()}`;
-    }
     const response = await fetch('/api/benchmarks', {
       method: 'POST',
       headers,
