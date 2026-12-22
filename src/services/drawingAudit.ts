@@ -28,6 +28,38 @@ const MAX_CANVAS_EDGE_PX = 12000;
 const MAX_CANVAS_AREA_PX = 64_000_000;
 const MAX_RENDERED_IMAGE_BASE64_BYTES = 18 * 1024 * 1024; // Keep well under Gemini inline & 45 MB Express JSON limits
 
+export const ACCESS_KEY_STORAGE_KEY = 'drawing_audit_access_key';
+
+export function getStoredAccessKey(): string {
+  try {
+    return window.sessionStorage.getItem(ACCESS_KEY_STORAGE_KEY)?.trim() ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAccessKey(key: string): void {
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      window.sessionStorage.setItem(ACCESS_KEY_STORAGE_KEY, trimmed);
+    } else {
+      window.sessionStorage.removeItem(ACCESS_KEY_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export class AccessKeyRequiredError extends Error {
+  readonly accessKeyRequired = true;
+
+  constructor(message = 'Access key required') {
+    super(message);
+    this.name = 'AccessKeyRequiredError';
+  }
+}
+
 interface AuditRequestPayload {
   fileName: string;
   pageCount: number;
@@ -358,6 +390,49 @@ async function renderLoadedPdfPageAsImage(
   throw new Error(`Unable to render sheet ${pageNumber} within image transfer limits.`);
 }
 
+async function postAuditSessionRequest(
+  payload: { fileName: string; totalPages: number; mockReplay?: boolean },
+  signal?: AbortSignal,
+): Promise<{ auditSessionToken?: string }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const accessKey = getStoredAccessKey();
+  if (accessKey) {
+    headers['X-Access-Key'] = accessKey;
+  }
+
+  const response = await fetch('/api/audit/session', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as {
+    auditSessionToken?: string;
+    error?: string;
+    accessKeyRequired?: boolean;
+  };
+
+  if (response.status === 401 && data.accessKeyRequired) {
+    throw new AccessKeyRequiredError(data.error || 'Access key required');
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Failed to start audit session with status ${response.status}. Please try again.`,
+    );
+  }
+
+  return {
+    auditSessionToken:
+      typeof data.auditSessionToken === 'string' && data.auditSessionToken.trim()
+        ? data.auditSessionToken.trim()
+        : undefined,
+  };
+}
+
 async function postAuditRequest(
   payload: AuditRequestPayload,
   signal?: AbortSignal,
@@ -366,6 +441,10 @@ async function postAuditRequest(
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
+  const accessKey = getStoredAccessKey();
+  if (accessKey) {
+    headers['X-Access-Key'] = accessKey;
+  }
   if (auditSessionToken) {
     headers['X-Audit-Session'] = auditSessionToken;
   }
@@ -379,7 +458,12 @@ async function postAuditRequest(
 
   const data = (await response.json().catch(() => ({}))) as Partial<DrawingAuditReport> & {
     error?: string;
+    accessKeyRequired?: boolean;
   };
+
+  if (response.status === 401 && data.accessKeyRequired) {
+    throw new AccessKeyRequiredError(data.error || 'Access key required');
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -409,6 +493,10 @@ async function postSheet1SummaryRequest(
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
+  const accessKey = getStoredAccessKey();
+  if (accessKey) {
+    headers['X-Access-Key'] = accessKey;
+  }
 
   const response = await fetch('/api/audit/sheet1-summary', {
     method: 'POST',
@@ -421,7 +509,12 @@ async function postSheet1SummaryRequest(
     summaryText?: string;
     auditSessionToken?: string;
     error?: string;
+    accessKeyRequired?: boolean;
   };
+
+  if (response.status === 401 && data.accessKeyRequired) {
+    throw new AccessKeyRequiredError(data.error || 'Access key required');
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -446,6 +539,10 @@ async function postReconcileFindingsRequest(
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
+  const accessKey = getStoredAccessKey();
+  if (accessKey) {
+    headers['X-Access-Key'] = accessKey;
+  }
   if (auditSessionToken) {
     headers['X-Audit-Session'] = auditSessionToken;
   }
@@ -459,7 +556,12 @@ async function postReconcileFindingsRequest(
 
   const data = (await response.json().catch(() => ({}))) as Partial<ReconcileFindingsResponse> & {
     error?: string;
+    accessKeyRequired?: boolean;
   };
+
+  if (response.status === 401 && data.accessKeyRequired) {
+    throw new AccessKeyRequiredError(data.error || 'Access key required');
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -701,6 +803,16 @@ export async function analyzeDrawingPdf(
         : { pageImages: [await renderLoadedPdfPageAsImage(pdf, 1)] };
       throwIfAborted(signal);
 
+      const { auditSessionToken } = await postAuditSessionRequest(
+        {
+          fileName: file.name,
+          totalPages: 1,
+          ...(mockReplay ? { mockReplay: true } : {}),
+        },
+        signal,
+      );
+      throwIfAborted(signal);
+
       emitProgress({
         totalPages: 1,
         processedPages: 0,
@@ -727,6 +839,7 @@ export async function analyzeDrawingPdf(
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
+        auditSessionToken,
       );
 
       emitProgress({

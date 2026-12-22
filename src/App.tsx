@@ -17,7 +17,12 @@ import {
 } from './components/DrawingUploadWorkspace';
 import { DriveFolderModal } from './components/DriveFolderModal';
 import { PdfPreviewWorkspace } from './components/PdfPreviewWorkspace';
-import { analyzeDrawingPdf } from './services/drawingAudit';
+import {
+  AccessKeyRequiredError,
+  analyzeDrawingPdf,
+  getStoredAccessKey,
+  setStoredAccessKey,
+} from './services/drawingAudit';
 import {
   clearCachedToken,
   getAccessToken,
@@ -252,6 +257,10 @@ export default function App() {
   const [benchmarkSaveStates, setBenchmarkSaveStates] = useState<
     Record<string, BenchmarkSaveState>
   >({});
+  const [showAccessKeyPrompt, setShowAccessKeyPrompt] = useState<boolean>(false);
+  const [accessKeyInput, setAccessKeyInput] = useState<string>(() => getStoredAccessKey());
+  const [accessKeyError, setAccessKeyError] = useState<string | null>(null);
+  const pendingAccessKeyRetryIdsRef = useRef<Set<string>>(new Set());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const revisionFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -509,6 +518,7 @@ export default function App() {
   const drainBatchQueue = useCallback(async () => {
     if (isWorkerRunningRef.current) return;
     isWorkerRunningRef.current = true;
+    let pausedForAccessKey = false;
 
     try {
       while (!isUnmountedRef.current) {
@@ -671,6 +681,29 @@ export default function App() {
               });
           }
         } catch (err) {
+          if (err instanceof AccessKeyRequiredError) {
+            pausedForAccessKey = true;
+            pendingAccessKeyRetryIdsRef.current.add(itemId);
+            if (!isUnmountedRef.current) {
+              setShowAccessKeyPrompt(true);
+              setAccessKeyError(err.message || 'Access key required');
+              updateBatchItems((prev) =>
+                prev.map((item) =>
+                  item.id === itemId
+                    ? {
+                        ...item,
+                        status: 'error',
+                        auditState: {
+                          status: 'error',
+                          message: err.message || 'Access key required',
+                        },
+                      }
+                    : item,
+                ),
+              );
+            }
+            break;
+          }
           if (controller.signal.aborted || isUnmountedRef.current) {
             if (!isUnmountedRef.current) {
               updateBatchItems((prev) =>
@@ -711,6 +744,7 @@ export default function App() {
     } finally {
       isWorkerRunningRef.current = false;
       if (
+        !pausedForAccessKey &&
         !isUnmountedRef.current &&
         batchItemsRef.current.some((item) => item.status === 'queued')
       ) {
@@ -718,6 +752,52 @@ export default function App() {
       }
     }
   }, [updateBatchItems]);
+
+  const handleSubmitAccessKey = useCallback(
+    (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const trimmed = accessKeyInput.trim();
+      if (!trimmed) {
+        setAccessKeyError('Please enter the access key.');
+        return;
+      }
+
+      setStoredAccessKey(trimmed);
+      setAccessKeyError(null);
+      setShowAccessKeyPrompt(false);
+
+      const retryIds = new Set(pendingAccessKeyRetryIdsRef.current);
+      pendingAccessKeyRetryIdsRef.current.clear();
+
+      if (retryIds.size > 0) {
+        updateBatchItems((prev) =>
+          prev.map((item, idx) =>
+            retryIds.has(item.id)
+              ? {
+                  ...item,
+                  status: 'queued',
+                  auditState: {
+                    status: 'queued',
+                    fileName: item.file.name,
+                    standard: item.config.standard,
+                    isAssembly: item.config.isAssembly,
+                    isWelded: item.config.isWelded,
+                    weldingStandard: item.config.weldingStandard,
+                    queuePosition: idx + 1,
+                    totalInBatch: prev.length,
+                  },
+                }
+              : item,
+          ),
+        );
+      }
+
+      if (batchItemsRef.current.some((item) => item.status === 'queued')) {
+        void drainBatchQueue();
+      }
+    },
+    [accessKeyInput, drainBatchQueue, updateBatchItems],
+  );
 
   const handleRetryItem = useCallback(
     (itemId: string) => {
@@ -1413,6 +1493,57 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {/* Inline Access Key bar (shown only if server returns 401 with accessKeyRequired) */}
+      {showAccessKeyPrompt && (
+        <div
+          className={
+            isPreviewOpen
+              ? 'w-full px-6 py-2.5 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800'
+              : 'w-full max-w-[920px] mx-auto px-8 pt-6 -mb-4'
+          }
+        >
+          <form
+            onSubmit={handleSubmitAccessKey}
+            className={
+              isPreviewOpen
+                ? 'flex flex-wrap items-center gap-3'
+                : 'flex flex-wrap items-center gap-3 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 rounded-xl px-4 py-3 shadow-sm'
+            }
+          >
+            <label
+              htmlFor="drawing-audit-access-key"
+              className="text-xs font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap"
+            >
+              Access key
+            </label>
+            <input
+              id="drawing-audit-access-key"
+              type="password"
+              value={accessKeyInput}
+              onChange={(event) => {
+                setAccessKeyInput(event.target.value);
+                if (accessKeyError) setAccessKeyError(null);
+              }}
+              placeholder="Enter access key"
+              autoComplete="off"
+              autoFocus
+              className="flex-1 min-w-[200px] px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+            <button
+              type="submit"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 rounded-lg transition-colors whitespace-nowrap"
+            >
+              Save &amp; retry
+            </button>
+            {accessKeyError && (
+              <span className="w-full text-xs text-red-600 dark:text-red-400">
+                {accessKeyError}
+              </span>
+            )}
+          </form>
+        </div>
+      )}
 
       {/* Main Content */}
       {isPreviewOpen && activeItem && selectedFile && selectedBlobUrl ? (

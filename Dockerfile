@@ -29,10 +29,13 @@ ENV PORT=3000
 COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 
-# Copy server runtime, compiled frontend bundle, and JSON rulebooks
+# Copy server runtime, compiled frontend bundle, runtime TypeScript modules, and JSON rulebooks
 COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/data ./src/data
+COPY --from=builder /app/src/constants ./src/constants
+COPY --from=builder /app/src/utils ./src/utils
+COPY --from=builder /app/src/types ./src/types
 
 RUN chown -R node:node /app
 USER node

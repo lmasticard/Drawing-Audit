@@ -20,6 +20,7 @@ import {
   type DrawingAuditReport,
   type FindingReviewDecision,
 } from '../types/audit';
+import { getStoredAccessKey } from './drawingAudit';
 
 const LOCAL_DECISIONS_STORAGE_KEY = 'drawing_audit_finding_decisions_v1';
 
@@ -437,6 +438,10 @@ export async function saveReviewedDrawingToBenchmark(params: {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
+    const accessKey = getStoredAccessKey();
+    if (accessKey) {
+      headers['X-Access-Key'] = accessKey;
+    }
     const response = await fetch('/api/benchmarks', {
       method: 'POST',
       headers,

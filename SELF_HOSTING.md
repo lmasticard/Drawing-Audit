@@ -27,13 +27,14 @@ This guide covers deploying **Drawing Audit** on your own server or cloud platfo
    GEMINI_MODEL=gemini-4-hydrogen
    PORT=3000
 
-   # Protect external access with a shared workspace passcode (recommended)
+   # Optional access key for /api/audit*, /api/audit/session, and /api/benchmarks (off unless set)
    APP_ACCESS_CODE=choose-a-strong-passcode
 
-   # Protect quota & server memory
-   AUDIT_RATE_LIMIT_MAX=20
-   AUDIT_RATE_LIMIT_WINDOW_MS=900000
+   # Protect quota & server memory (default: 60 drawings per hour)
+   AUDIT_RATE_LIMIT_MAX=60
+   AUDIT_RATE_LIMIT_WINDOW_MS=3600000
    MAX_CONCURRENT_AUDITS=4
+   # Set TRUST_PROXY=1 behind Cloud Run, Nginx or any reverse proxy
    TRUST_PROXY=1
 
    # Hide personal Google Drive integration for external visitors
@@ -63,7 +64,7 @@ gcloud run deploy drawing-audit \
   --port 3000 \
   --memory 1Gi \
   --timeout 300 \
-  --set-env-vars "NODE_ENV=production,TRUST_PROXY=1,AUDIT_RATE_LIMIT_MAX=20,MAX_CONCURRENT_AUDITS=4" \
+  --set-env-vars "NODE_ENV=production,TRUST_PROXY=1,AUDIT_RATE_LIMIT_MAX=60,AUDIT_RATE_LIMIT_WINDOW_MS=3600000,MAX_CONCURRENT_AUDITS=4" \
   --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,APP_ACCESS_CODE=drawing-audit-passcode:latest"
 ```
 
@@ -72,9 +73,10 @@ gcloud run deploy drawing-audit \
 1. Connect your exported Git repository — the platform detects the root `Dockerfile` automatically.
 2. Add environment variables in the platform's Secrets / Environment tab:
    - `GEMINI_API_KEY` (required)
-   - `APP_ACCESS_CODE` (recommended for external access control)
-   - `TRUST_PROXY=1`
-   - `AUDIT_RATE_LIMIT_MAX=20`
+   - `APP_ACCESS_CODE` (optional; off unless configured)
+   - `TRUST_PROXY=1` (set `TRUST_PROXY=1` behind Cloud Run, Nginx or any reverse proxy)
+   - `AUDIT_RATE_LIMIT_MAX=60`
+   - `AUDIT_RATE_LIMIT_WINDOW_MS=3600000`
    - `MAX_CONCURRENT_AUDITS=4`
    - `ALLOWED_ORIGINS=https://your-domain.com`
 3. Point health checks to `GET /api/health` on port `3000`.
@@ -125,8 +127,9 @@ server {
 
 | Protection | Environment Variable(s) | Default | Behavior |
 |---|---|---|---|
-| **Workspace Passcode Gate** | `APP_ACCESS_CODE` | *(disabled)* | When set, visitors must enter the passcode before auditing. Verified server-side in constant time with brute-force throttling; issues a 12-hour HMAC-signed Bearer token held strictly in browser memory. |
-| **Per-IP Audit Rate Limit** | `AUDIT_RATE_LIMIT_MAX`, `AUDIT_RATE_LIMIT_WINDOW_MS` | `30` / `15 min` | Caps `POST /api/audit` requests per client IP and returns HTTP `429` with `Retry-After`. Set `TRUST_PROXY=1` behind a reverse proxy. |
+| **Optional Access Key** | `APP_ACCESS_CODE` | *(disabled)* | Off unless configured. When set, every `/api/audit*`, `/api/audit/session`, and `/api/benchmarks` request must send `X-Access-Key` (compared via SHA-256 + `crypto.timingSafeEqual`). On `401`, the UI reveals an inline Access key field and stores the key in `sessionStorage`. |
+| **Per-IP Drawing Rate Limit** | `AUDIT_RATE_LIMIT_MAX`, `AUDIT_RATE_LIMIT_WINDOW_MS`, `TRUST_PROXY` | `60` / `3600000` ms (1 hr), `TRUST_PROXY=false` | Counts audited drawings per client IP (via `POST /api/audit/session` and `X-Audit-Session`), refunds the slot if Gemini fails before responding, and returns HTTP `429` with `Retry-After`. Set `TRUST_PROXY=1` behind Cloud Run, Nginx or any reverse proxy. |
+| **Benchmark Storage Limits** | *(built-in)* | `500` files / `1 MB` per POST | `POST /api/benchmarks` rejects payloads over `1 MB` (HTTP `413`) and refuses writes once the benchmarks directory reaches `500` files (HTTP `507`). |
 | **Concurrency Cap** | `MAX_CONCURRENT_AUDITS` | `4` | Caps simultaneous Gemini drawing audits to prevent memory spikes and upstream throttling (returns HTTP `503`). |
 | **Origin Allowlist** | `ALLOWED_ORIGINS` | *(same-origin)* | Restricts cross-origin `/api/*` requests to explicitly listed HTTPS origins. |
 | **Optional Google Drive Sync** | `VITE_ENABLE_GOOGLE_DRIVE` | `false` in Docker | Hides Drive sign-in and personal folder links when set to `false`. Set to `true` and supply your own `VITE_FIREBASE_*` public web config to let external users sync to their own Drive folders. |

@@ -11,7 +11,7 @@ import {
   type FcfIntent,
   type FeatureControlFrameInfo,
   type WeldingStandard,
-} from '../types/audit';
+} from '../types/audit.ts';
 
 export interface RawModelFinding {
   priority?: AuditPriority | string;
@@ -469,4 +469,66 @@ export function normalizeModelFindings(
       };
     })
     .sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
+}
+
+export function isCodeGeneratedFindingId(id: string): boolean {
+  return (
+    id.startsWith('finding-p1-tb-') ||
+    id.includes('-undef-datum-') ||
+    id.includes('-drf-constraint-')
+  );
+}
+
+export interface ReconcileGuardResult<T extends { id: string }> {
+  findings: T[];
+  restoredIds: string[];
+  inputCount: number;
+  modelKeptCount: number;
+  keptCount: number;
+  keptFewerThanHalf: boolean;
+  summaryNote: string | null;
+}
+
+export function applyReconcileGuard<T extends { id: string }>(
+  inputFindings: T[],
+  modelKeptFindings: T[],
+): ReconcileGuardResult<T> {
+  const inputCount = inputFindings.length;
+  const modelKeptCount = modelKeptFindings.length;
+  const keptIds = new Set(modelKeptFindings.map((f) => f.id));
+  const findings = [...modelKeptFindings];
+  const restoredIds: string[] = [];
+
+  for (const original of inputFindings) {
+    if (!original?.id || keptIds.has(original.id)) continue;
+    if (isCodeGeneratedFindingId(original.id)) {
+      keptIds.add(original.id);
+      findings.push(original);
+      restoredIds.push(original.id);
+    }
+  }
+
+  const keptCount = findings.length;
+  const keptFewerThanHalf = inputCount > 0 && modelKeptCount * 2 < inputCount;
+  const summaryNote = keptFewerThanHalf
+    ? `Reconciliation merged ${inputCount} findings into ${keptCount}.`
+    : null;
+
+  return {
+    findings,
+    restoredIds,
+    inputCount,
+    modelKeptCount,
+    keptCount,
+    keptFewerThanHalf,
+    summaryNote,
+  };
+}
+
+export function appendReconcileSummaryNote(summary: string, note: string | null): string {
+  const trimmedSummary = summary.trim();
+  if (!note) return trimmedSummary;
+  if (!trimmedSummary) return note;
+  const separator = /[.!?]$/.test(trimmedSummary) ? ' ' : '. ';
+  return `${trimmedSummary}${separator}${note}`;
 }

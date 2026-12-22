@@ -5,8 +5,11 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
-import { DEFAULT_GEMINI_MODEL } from './src/constants/model';
+import { DEFAULT_GEMINI_MODEL } from './src/constants/model.ts';
+import { getExecutiveVerdict, type FindingReviewDecision } from './src/types/audit.ts';
 import {
+  appendReconcileSummaryNote,
+  applyReconcileGuard,
   buildValidRuleIdSet,
   isCitationInRulebookSets,
   normalizeDefinedDatumLabel,
@@ -16,7 +19,7 @@ import {
   normalizeSingleParagraph,
   parseDatumLettersFromReference,
   parseModelJsonResponse,
-} from './src/utils/auditResponseCleanup';
+} from './src/utils/auditResponseCleanup.ts';
 
 type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -244,10 +247,12 @@ function parseTrustProxyEnv(raw: string | undefined): boolean | number | string 
   return trimmed;
 }
 
-const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 1, true);
+const AUDIT_RATE_LIMIT_MAX = parsePositiveIntEnv('AUDIT_RATE_LIMIT_MAX', 60, true);
 const AUDIT_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv('AUDIT_RATE_LIMIT_WINDOW_MS', 60 * 60 * 1000);
 const AUDIT_SESSION_TTL_MS = 15 * 60 * 1000;
 const MAX_CONCURRENT_AUDITS = parsePositiveIntEnv('MAX_CONCURRENT_AUDITS', 4, true);
+const MAX_BENCHMARK_FILES = 500;
+const MAX_BENCHMARK_BODY_BYTES = 1024 * 1024;
 const ALLOWED_ORIGINS = new Set(
   (process.env.ALLOWED_ORIGINS ?? '')
     .split(',')
@@ -299,10 +304,48 @@ function createSlidingWindowLimiter(maxRequests: number, windowMs: number) {
         remaining: Math.max(0, maxRequests - recent.length),
       };
     },
+    release(key: string): void {
+      if (maxRequests <= 0) return;
+      const existing = buckets.get(key);
+      if (!existing || existing.timestamps.length === 0) return;
+      existing.timestamps.pop();
+      if (existing.timestamps.length === 0) {
+        buckets.delete(key);
+      }
+    },
   };
 }
 
 const auditRateLimiter = createSlidingWindowLimiter(AUDIT_RATE_LIMIT_MAX, AUDIT_RATE_LIMIT_WINDOW_MS);
+
+function getConfiguredAccessCode(): string {
+  return process.env.APP_ACCESS_CODE?.trim() ?? '';
+}
+
+function isAccessKeyRequired(): boolean {
+  return getConfiguredAccessCode().length > 0;
+}
+
+function verifyAccessKeyHeader(candidate: string | undefined, expected: string): boolean {
+  if (!candidate) return false;
+  const candidateDigest = crypto.createHash('sha256').update(candidate, 'utf8').digest();
+  const expectedDigest = crypto.createHash('sha256').update(expected, 'utf8').digest();
+  return crypto.timingSafeEqual(candidateDigest, expectedDigest);
+}
+
+function requireOptionalAccessKey(req: Request, res: Response): boolean {
+  const expected = getConfiguredAccessCode();
+  if (!expected) {
+    return true;
+  }
+  const rawHeader = req.headers['x-access-key'];
+  const candidate = typeof rawHeader === 'string' ? rawHeader.trim() : undefined;
+  if (verifyAccessKeyHeader(candidate, expected)) {
+    return true;
+  }
+  res.status(401).json({ error: 'Access key required', accessKeyRequired: true });
+  return false;
+}
 
 function extractAuditSessionToken(req: Request): string | undefined {
   const raw = req.headers['x-audit-session'];
@@ -316,16 +359,22 @@ function getClientIp(req: Request): string {
 }
 
 interface AuditSessionRecord {
+  id: string;
   userKey: string;
   totalPages: number;
   expiresAt: number;
   auditedSheets: Set<number>;
   reconciled: boolean;
+  hasGeminiResponse: boolean;
+  slotReleased: boolean;
 }
 
 const auditSessions = new Map<string, AuditSessionRecord>();
 
-function createAuditSessionToken(userKey: string, totalPages: number): string {
+function createAuditSession(
+  userKey: string,
+  totalPages: number,
+): { token: string; session: AuditSessionRecord } {
   const now = Date.now();
   if (auditSessions.size > 1000) {
     for (const [id, session] of auditSessions.entries()) {
@@ -337,20 +386,37 @@ function createAuditSessionToken(userKey: string, totalPages: number): string {
 
   const auditId = crypto.randomBytes(16).toString('hex');
   const expiresAt = now + AUDIT_SESSION_TTL_MS;
-  auditSessions.set(auditId, {
+  const session: AuditSessionRecord = {
+    id: auditId,
     userKey,
     totalPages: Math.max(1, Math.min(50, Math.floor(totalPages))),
     expiresAt,
     auditedSheets: new Set<number>(),
     reconciled: false,
-  });
+    hasGeminiResponse: false,
+    slotReleased: false,
+  };
+  auditSessions.set(auditId, session);
 
   const payload = `as1.${auditId}.${expiresAt}`;
   const sig = crypto
     .createHmac('sha256', SERVER_TOKEN_SECRET)
     .update(payload)
     .digest('base64url');
-  return `${payload}.${sig}`;
+  return { token: `${payload}.${sig}`, session };
+}
+
+function createAuditSessionToken(userKey: string, totalPages: number): string {
+  return createAuditSession(userKey, totalPages).token;
+}
+
+function releaseSessionSlotIfUnused(session: AuditSessionRecord | null): void {
+  if (!session || session.hasGeminiResponse || session.slotReleased) {
+    return;
+  }
+  session.slotReleased = true;
+  auditSessions.delete(session.id);
+  auditRateLimiter.release(session.userKey);
 }
 
 function resolveValidAuditSession(
@@ -391,24 +457,27 @@ function consumeAuditSessionSheet(
   token: string | undefined,
   userKey: string,
   sheetNumber: number | undefined,
-): boolean {
-  if (!sheetNumber || sheetNumber < 1) return false;
+): AuditSessionRecord | null {
+  if (!sheetNumber || sheetNumber < 1) return null;
   const session = resolveValidAuditSession(token, userKey);
-  if (!session) return false;
+  if (!session) return null;
   if (sheetNumber > session.totalPages || session.auditedSheets.has(sheetNumber)) {
-    return false;
+    return null;
   }
   session.auditedSheets.add(sheetNumber);
-  return true;
+  return session;
 }
 
-function consumeAuditSessionReconcile(token: string | undefined, userKey: string): boolean {
+function consumeAuditSessionReconcile(
+  token: string | undefined,
+  userKey: string,
+): AuditSessionRecord | null {
   const session = resolveValidAuditSession(token, userKey);
   if (!session || session.reconciled) {
-    return false;
+    return null;
   }
   session.reconciled = true;
-  return true;
+  return session;
 }
 
 function formatRateLimitWait(retryAfterSec: number): string {
@@ -1020,19 +1089,14 @@ function formatMarkdownReport(
   findings: AuditFindingPayload[],
   weldingStandard?: WeldingStandard | null,
 ): string {
-  const hasBlockingFinding = findings.some(
-    (item) => item.priority === 'P0' || item.priority === 'P1',
-  );
-  const verdictLabel = hasBlockingFinding
-    ? `REVISE (${findings.length} ${findings.length === 1 ? 'finding' : 'findings'})`
-    : 'PASS (only p2 and p3 findings)';
+  const verdict = getExecutiveVerdict(findings);
   const weldingFindings = findings.filter((item) => item.auditScope === 'welding');
   const includeWeldingSection = Boolean(weldingStandard) || weldingFindings.length > 0;
 
   const lines: string[] = [
     `# Drawing: ${drawingName}`,
     '',
-    `**Verdict:** ${verdictLabel}`,
+    `**Verdict:** ${verdict.label}`,
     '',
     `**Executive Assessment:** ${normalizeSingleParagraph(executiveSummary)}`,
     '',
@@ -2131,7 +2195,7 @@ function buildDevMockFixtureFindings(
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
-  const trustProxySetting = parseTrustProxyEnv(process.env.TRUST_PROXY) ?? 1;
+  const trustProxySetting = parseTrustProxyEnv(process.env.TRUST_PROXY) ?? false;
   let activeAuditCount = 0;
 
   app.disable('x-powered-by');
@@ -2157,7 +2221,7 @@ async function startServer() {
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader(
           'Access-Control-Allow-Headers',
-          'Content-Type, X-Audit-Session',
+          'Content-Type, X-Access-Key, X-Audit-Session',
         );
       } else {
         res.status(403).json({ error: 'Origin not allowed by server configuration.' });
@@ -2171,11 +2235,31 @@ async function startServer() {
     next();
   });
 
+  // Enforce a 1 MB JSON body cap on /api/benchmarks before the 45 MB audit JSON parser
+  app.use('/api/benchmarks', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '45mb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    const bodyErr = err as { type?: string; status?: number };
+    if (bodyErr && (bodyErr.type === 'entity.too.large' || bodyErr.status === 413)) {
+      res.status(413).json({ error: 'Request payload exceeds the allowed size limit.' });
+      return;
+    }
+    next(err);
+  });
+
+  const optionalAccessKeyMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (!requireOptionalAccessKey(req, res)) {
+      return;
+    }
+    next();
+  };
+  app.use('/api/audit', optionalAccessKeyMiddleware);
+  app.use('/api/benchmarks', optionalAccessKeyMiddleware);
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
+      accessKeyRequired: isAccessKeyRequired(),
       rateLimit: {
         maxRequests: AUDIT_RATE_LIMIT_MAX,
         windowMs: AUDIT_RATE_LIMIT_WINDOW_MS,
@@ -2205,6 +2289,35 @@ async function startServer() {
     });
   });
 
+  app.post('/api/audit/session', (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as {
+      fileName?: string;
+      totalPages?: number;
+      mockReplay?: boolean;
+    };
+    if (isDevMockReplayEnabled(body.mockReplay)) {
+      res.json({ auditSessionToken: undefined });
+      return;
+    }
+
+    const userKey = getClientIp(req);
+    const rate = auditRateLimiter.check(userKey);
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({
+        error: buildAuditRateLimitError(rate.retryAfterSec),
+      });
+      return;
+    }
+
+    const totalPages =
+      typeof body.totalPages === 'number' && Number.isFinite(body.totalPages) && body.totalPages >= 1
+        ? Math.floor(body.totalPages)
+        : 1;
+    const auditSessionToken = createAuditSessionToken(userKey, totalPages);
+    res.json({ auditSessionToken });
+  });
+
   app.post('/api/audit', async (req: Request, res: Response) => {
     if (MAX_CONCURRENT_AUDITS > 0 && activeAuditCount >= MAX_CONCURRENT_AUDITS) {
       res.setHeader('Retry-After', '10');
@@ -2219,6 +2332,10 @@ async function startServer() {
     const hasDrawingPayload =
       (typeof bodyForQuota.pdfBase64 === 'string' && bodyForQuota.pdfBase64.trim().length > 0) ||
       (Array.isArray(bodyForQuota.pageImages) && bodyForQuota.pageImages.length > 0);
+    let quotaUserKey: string | null = null;
+    let activeSession: AuditSessionRecord | null = null;
+    let gotGeminiResponse = false;
+
     if (!isDevReplayReq && hasDrawingPayload) {
       const userKey = getClientIp(req);
       const requestedSheetNum =
@@ -2226,13 +2343,18 @@ async function startServer() {
         Number.isFinite(bodyForQuota.sheetNumber) &&
         bodyForQuota.sheetNumber >= 1
           ? Math.floor(bodyForQuota.sheetNumber)
-          : undefined;
-      const sessionCovered = consumeAuditSessionSheet(
+          : !bodyForQuota.sheetNumber && (bodyForQuota.pageCount ?? 1) <= 1
+            ? 1
+            : undefined;
+      const matchedSession = consumeAuditSessionSheet(
         extractAuditSessionToken(req),
         userKey,
         requestedSheetNum,
       );
-      if (!sessionCovered) {
+      if (matchedSession) {
+        activeSession = matchedSession;
+        quotaUserKey = userKey;
+      } else {
         const rate = auditRateLimiter.check(userKey);
         if (!rate.allowed) {
           res.setHeader('Retry-After', String(rate.retryAfterSec));
@@ -2241,6 +2363,7 @@ async function startServer() {
           });
           return;
         }
+        quotaUserKey = userKey;
       }
     }
 
@@ -2444,6 +2567,10 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         thinkingLevel,
         effectiveSystemInstruction,
       );
+      gotGeminiResponse = true;
+      if (activeSession) {
+        activeSession.hasGeminiResponse = true;
+      }
       const rawText = (response.text ?? '').trim();
 
       if (!rawText) {
@@ -2545,6 +2672,13 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         weldingStandard: activeWelding?.standard ?? null,
       });
     } catch (err) {
+      if (!gotGeminiResponse) {
+        if (activeSession) {
+          releaseSessionSlotIfUnused(activeSession);
+        } else if (quotaUserKey) {
+          auditRateLimiter.release(quotaUserKey);
+        }
+      }
       console.error('[Drawing Audit API] /api/audit failed:', err);
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });
@@ -2561,6 +2695,9 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
       });
       return;
     }
+
+    let sheet1Session: AuditSessionRecord | null = null;
+    let sheet1GotGeminiResponse = false;
 
     activeAuditCount += 1;
     try {
@@ -2668,7 +2805,9 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         });
         return;
       }
-      const auditSessionToken = createAuditSessionToken(userKey, totalPages);
+      const createdSession = createAuditSession(userKey, totalPages);
+      const auditSessionToken = createdSession.token;
+      sheet1Session = createdSession.session;
 
       const sheet1ExtractedText = sanitizeExtractedPageText(body.pageText);
       const sheet1ExtractedBlock = sheet1ExtractedText
@@ -2694,6 +2833,8 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
         'You are a Senior Mechanical Engineer extracting governing drawing metadata from Sheet 1 of a multi-sheet engineering drawing so continuation sheets can be audited accurately without false missing-context findings.',
         SHEET1_SUMMARY_SCHEMA,
       );
+      sheet1GotGeminiResponse = true;
+      sheet1Session.hasGeminiResponse = true;
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
@@ -2729,6 +2870,9 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
         auditSessionToken,
       });
     } catch (err) {
+      if (!sheet1GotGeminiResponse) {
+        releaseSessionSlotIfUnused(sheet1Session);
+      }
       console.error('[Drawing Audit API] /api/audit/sheet1-summary failed:', err);
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });
@@ -2750,10 +2894,17 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
     const isReconcileDevReplay = isDevMockReplayEnabled(reconcileBodyForQuota.mockReplay);
     const hasReconcileFindings =
       Array.isArray(reconcileBodyForQuota.findings) && reconcileBodyForQuota.findings.length > 0;
+    let reconcileQuotaUserKey: string | null = null;
+    let reconcileSession: AuditSessionRecord | null = null;
+    let reconcileGotGeminiResponse = false;
+
     if (!isReconcileDevReplay && hasReconcileFindings) {
       const userKey = getClientIp(req);
-      const sessionCovered = consumeAuditSessionReconcile(extractAuditSessionToken(req), userKey);
-      if (!sessionCovered) {
+      const matchedSession = consumeAuditSessionReconcile(extractAuditSessionToken(req), userKey);
+      if (matchedSession) {
+        reconcileSession = matchedSession;
+        reconcileQuotaUserKey = userKey;
+      } else {
         const rate = auditRateLimiter.check(userKey);
         if (!rate.allowed) {
           res.setHeader('Retry-After', String(rate.retryAfterSec));
@@ -2762,6 +2913,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
           });
           return;
         }
+        reconcileQuotaUserKey = userKey;
       }
     }
 
@@ -2949,6 +3101,10 @@ Tasks:
         'You are a meticulous Senior Mechanical Engineer reconciling multi-sheet drawing audit findings to eliminate duplicates and contradictions while preserving every genuine unique engineering finding.',
         RECONCILE_FINDINGS_SCHEMA,
       );
+      reconcileGotGeminiResponse = true;
+      if (reconcileSession) {
+        reconcileSession.hasGeminiResponse = true;
+      }
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
@@ -3043,14 +3199,22 @@ Tasks:
         });
       }
 
-      reconciledFindings.sort((a, b) => {
+      const reconcileGuard = applyReconcileGuard(inputFindings, reconciledFindings);
+      const guardedReconciledFindings = reconcileGuard.findings;
+      if (reconcileGuard.keptFewerThanHalf) {
+        console.warn(
+          `[Drawing Audit API] /api/audit/reconcile kept fewer than half of input findings (input=${reconcileGuard.inputCount}, modelKept=${reconcileGuard.modelKeptCount}, finalKept=${reconcileGuard.keptCount}, restoredCodeGenerated=${reconcileGuard.restoredIds.length})`,
+        );
+      }
+
+      guardedReconciledFindings.sort((a, b) => {
         const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
         if (priorityDelta !== 0) return priorityDelta;
         return a.pageNumber - b.pageNumber;
       });
 
       const finalReconciledFindings = appendDatumAndFcfConstraintFindings(
-        reconciledFindings,
+        guardedReconciledFindings,
         normalizedDefinedDatums,
         normalizedFeatureControlFrames,
         selectedStandard,
@@ -3060,9 +3224,13 @@ Tasks:
         },
       );
 
-      const executiveSummary =
+      const baseExecutiveSummary =
         normalizeSingleParagraph(parsed.executive_summary ?? '') ||
         `Completed ${rulebookLabel} review across all ${totalPages} drawing sheets, identifying ${finalReconciledFindings.length} actionable ${finalReconciledFindings.length === 1 ? 'finding' : 'findings'}.`;
+      const executiveSummary = appendReconcileSummaryNote(
+        baseExecutiveSummary,
+        reconcileGuard.summaryNote,
+      );
 
       const markdown = formatMarkdownReport(
         drawingName,
@@ -3077,6 +3245,13 @@ Tasks:
         markdown,
       });
     } catch (err) {
+      if (!reconcileGotGeminiResponse) {
+        if (reconcileSession) {
+          releaseSessionSlotIfUnused(reconcileSession);
+        } else if (reconcileQuotaUserKey) {
+          auditRateLimiter.release(reconcileQuotaUserKey);
+        }
+      }
       console.error('[Drawing Audit API] /api/audit/reconcile failed:', err);
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });
@@ -3128,6 +3303,10 @@ Tasks:
   app.post('/api/benchmarks', (req: Request, res: Response) => {
     try {
       const body = (req.body ?? {}) as Record<string, unknown>;
+      if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BENCHMARK_BODY_BYTES) {
+        res.status(413).json({ error: 'Benchmark payload exceeds 1 MB limit.' });
+        return;
+      }
       const fileName =
         typeof body.fileName === 'string' ? body.fileName.trim().slice(0, 256) : '';
       const drawingName =
@@ -3155,9 +3334,9 @@ Tasks:
           typeof f.priority === 'string' && PRIORITY_ORDER.includes(f.priority as AuditPriority)
             ? (f.priority as AuditPriority)
             : 'P2';
-        const reviewDecision =
+        const reviewDecision: FindingReviewDecision | undefined =
           typeof f.reviewDecision === 'string' && VALID_DECISIONS.has(f.reviewDecision)
-            ? f.reviewDecision
+            ? (f.reviewDecision as FindingReviewDecision)
             : undefined;
         return {
           id:
@@ -3198,23 +3377,7 @@ Tasks:
         unreviewed: sanitizedFindings.filter((f) => !f.reviewDecision).length,
       };
 
-      const hasCriticalOrMajor = sanitizedFindings.some(
-        (f) => f.priority === 'P0' || f.priority === 'P1',
-      );
-      const hasCritical = sanitizedFindings.some((f) => f.priority === 'P0');
-      const verdict = hasCriticalOrMajor
-        ? {
-            status: 'revise' as const,
-            severityTone: hasCritical ? ('red' as const) : ('amber' as const),
-            label: `REVISE (${sanitizedFindings.length} ${sanitizedFindings.length === 1 ? 'finding' : 'findings'})`,
-            findingsCount: sanitizedFindings.length,
-          }
-        : {
-            status: 'pass' as const,
-            severityTone: 'green' as const,
-            label: 'PASS (only p2 and p3 findings)',
-            findingsCount: sanitizedFindings.length,
-          };
+      const verdict = getExecutiveVerdict(sanitizedFindings);
 
       const savedAt = new Date().toISOString();
       const baseSlug =
@@ -3228,6 +3391,15 @@ Tasks:
       const outputFileName = `${benchmarkId}.json`;
 
       fs.mkdirSync(benchmarksDir, { recursive: true });
+      const existingBenchmarkFiles = fs
+        .readdirSync(benchmarksDir)
+        .filter((name) => name.endsWith('.json'));
+      if (existingBenchmarkFiles.length >= MAX_BENCHMARK_FILES) {
+        res.status(507).json({
+          error: `Benchmark storage limit reached (maximum ${MAX_BENCHMARK_FILES} files).`,
+        });
+        return;
+      }
       const outputPath = path.resolve(benchmarksDir, outputFileName);
       if (!outputPath.startsWith(benchmarksDir + path.sep)) {
         res.status(400).json({ error: 'Invalid benchmark file path.' });
@@ -3299,8 +3471,8 @@ Tasks:
       server: {
         middlewareMode: true,
         allowedHosts: true,
-        hmr: isHmrDisabled ? false : { server: httpServer },
-        ws: isHmrDisabled ? false : { server: httpServer },
+        hmr: !isHmrDisabled,
+        ws: { server: httpServer },
       },
       appType: 'spa',
     });

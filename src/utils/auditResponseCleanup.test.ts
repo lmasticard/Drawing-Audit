@@ -3,14 +3,18 @@ import assert from 'node:assert/strict';
 import {
   formatAuditReportToMarkdown,
   formatFindingLine,
+  getExecutiveVerdict,
   getFindingDecisionCounts,
   type AuditFinding,
   type DrawingAuditReport,
 } from '../types/audit';
 import { createAuditReportPdfDocument } from './exportAuditPdf';
 import {
+  appendReconcileSummaryNote,
+  applyReconcileGuard,
   buildValidRuleIdSet,
   isCitationInRulebookSets,
+  isCodeGeneratedFindingId,
   normalizeBoundingBox,
   normalizeDefinedDatums,
   normalizeFeatureControlFrames,
@@ -548,5 +552,156 @@ describe('revision sheet comparison and findings diff', () => {
     assert.equal(result.findings.find((f) => f.id === 'curr-3')?.reviewDecision, undefined);
   });
 });
+
+describe('getExecutiveVerdict with review decisions', () => {
+  it('returns REVISE for active P0/P1 findings and PASS for P2/P3-only findings', () => {
+    assert.deepEqual(getExecutiveVerdict([{ priority: 'P0' }, { priority: 'P2' }]), {
+      status: 'revise',
+      severityTone: 'red',
+      label: 'REVISE (2 findings)',
+      findingsCount: 2,
+    });
+
+    assert.deepEqual(getExecutiveVerdict([{ priority: 'P1', reviewDecision: 'accepted' }]), {
+      status: 'revise',
+      severityTone: 'amber',
+      label: 'REVISE (1 finding)',
+      findingsCount: 1,
+    });
+
+    assert.deepEqual(getExecutiveVerdict([{ priority: 'P2' }, { priority: 'P3' }]), {
+      status: 'pass',
+      severityTone: 'green',
+      label: 'PASS (only p2 and p3 findings)',
+      findingsCount: 2,
+    });
+  });
+
+  it('ignores rejected and false_positive findings for REVISE vs PASS while reporting dismissed count', () => {
+    // Dismissing all P0/P1 findings switches verdict from REVISE to PASS
+    const flippedToPass = getExecutiveVerdict([
+      { priority: 'P0', reviewDecision: 'false_positive' },
+      { priority: 'P1', reviewDecision: 'rejected' },
+      { priority: 'P2', reviewDecision: 'accepted' },
+    ]);
+    assert.deepEqual(flippedToPass, {
+      status: 'pass',
+      severityTone: 'green',
+      label: 'PASS (3 findings, 2 dismissed)',
+      findingsCount: 3,
+    });
+
+    // Dismissing a P0 while an active P1 remains keeps REVISE with amber tone and dismissed count
+    const downgradedTone = getExecutiveVerdict([
+      { priority: 'P0', reviewDecision: 'rejected' },
+      { priority: 'P1', reviewDecision: 'accepted' },
+    ]);
+    assert.deepEqual(downgradedTone, {
+      status: 'revise',
+      severityTone: 'amber',
+      label: 'REVISE (2 findings, 1 dismissed)',
+      findingsCount: 2,
+    });
+
+    // Markdown export reflects the shared verdict label
+    const md = formatAuditReportToMarkdown('Bracket Rev C', 'Summary.', [
+      {
+        id: 'f-1',
+        priority: 'P0',
+        pageNumber: 1,
+        location: 'Front View',
+        description: 'False positive callout.',
+        impact: 'None.',
+        recommendedFix: 'None.',
+        costImpact: false,
+        category: 'GD&T',
+        reviewDecision: 'false_positive',
+      },
+      {
+        id: 'f-2',
+        priority: 'P2',
+        pageNumber: 1,
+        location: 'Notes',
+        description: 'Minor note suggestion.',
+        impact: 'Clarity.',
+        recommendedFix: 'Clarify note.',
+        costImpact: false,
+        category: 'Clarity',
+      },
+    ]);
+    assert.ok(md.includes('**Verdict:** PASS (2 findings, 1 dismissed)'));
+  });
+});
+
+describe('reconcile guard', () => {
+  it('identifies code-generated finding IDs accurately', () => {
+    assert.equal(isCodeGeneratedFindingId('finding-p1-tb-part-number'), true);
+    assert.equal(isCodeGeneratedFindingId('finding-p2-p1-undef-datum-d'), true);
+    assert.equal(isCodeGeneratedFindingId('finding-p3-p1-drf-constraint-1'), true);
+    assert.equal(isCodeGeneratedFindingId('finding-p1-p1-1'), false);
+  });
+
+  it('always restores omitted code-generated findings without duplicating kept ones', () => {
+    const input = [
+      { id: 'finding-p1-tb-part-number' },
+      { id: 'finding-p1-tb-revision' },
+      { id: 'finding-p2-p1-undef-datum-d' },
+      { id: 'finding-p2-p1-drf-constraint-1' },
+      { id: 'finding-p1-p1-1' },
+      { id: 'finding-p2-p2-2' },
+    ];
+    // Model kept only one code-generated finding and one model finding (2 of 6 -> fewer than half)
+    const modelKept = [{ id: 'finding-p1-tb-part-number' }, { id: 'finding-p1-p1-1' }];
+
+    const result = applyReconcileGuard(input, modelKept);
+    assert.deepEqual(
+      result.findings.map((f) => f.id),
+      [
+        'finding-p1-tb-part-number',
+        'finding-p1-p1-1',
+        'finding-p1-tb-revision',
+        'finding-p2-p1-undef-datum-d',
+        'finding-p2-p1-drf-constraint-1',
+      ],
+    );
+    assert.deepEqual(result.restoredIds, [
+      'finding-p1-tb-revision',
+      'finding-p2-p1-undef-datum-d',
+      'finding-p2-p1-drf-constraint-1',
+    ]);
+    assert.equal(result.inputCount, 6);
+    assert.equal(result.modelKeptCount, 2);
+    assert.equal(result.keptCount, 5);
+    assert.equal(result.keptFewerThanHalf, true);
+    assert.equal(result.summaryNote, 'Reconciliation merged 6 findings into 5.');
+  });
+
+  it('adds summary note only when model keeps fewer than half of input findings', () => {
+    const input = [{ id: 'f-1' }, { id: 'f-2' }, { id: 'f-3' }, { id: 'f-4' }];
+
+    // Keeping exactly half (2 of 4) does not trigger the note
+    const halfResult = applyReconcileGuard(input, [{ id: 'f-1' }, { id: 'f-2' }]);
+    assert.equal(halfResult.keptFewerThanHalf, false);
+    assert.equal(halfResult.summaryNote, null);
+    assert.equal(
+      appendReconcileSummaryNote('Reviewed all sheets.', halfResult.summaryNote),
+      'Reviewed all sheets.',
+    );
+
+    // Keeping fewer than half (1 of 4) triggers the warning flag and appends the note
+    const mergedResult = applyReconcileGuard(input, [{ id: 'f-1' }]);
+    assert.equal(mergedResult.keptFewerThanHalf, true);
+    assert.equal(mergedResult.summaryNote, 'Reconciliation merged 4 findings into 1.');
+    assert.equal(
+      appendReconcileSummaryNote('Reviewed all sheets', mergedResult.summaryNote),
+      'Reviewed all sheets. Reconciliation merged 4 findings into 1.',
+    );
+    assert.equal(
+      appendReconcileSummaryNote('Reviewed all sheets.', mergedResult.summaryNote),
+      'Reviewed all sheets. Reconciliation merged 4 findings into 1.',
+    );
+  });
+});
+
 
 

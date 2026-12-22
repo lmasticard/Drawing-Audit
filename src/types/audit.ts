@@ -241,22 +241,34 @@ export interface BenchmarkDrawingRecord {
   findings: AuditFinding[];
 }
 
-export function getExecutiveVerdict(findings: Pick<AuditFinding, 'priority'>[]): ExecutiveVerdict {
+export function getExecutiveVerdict(
+  findings: Pick<AuditFinding, 'priority' | 'reviewDecision'>[],
+): ExecutiveVerdict {
   const count = findings.length;
-  const hasCritical = findings.some((f) => f.priority === 'P0');
-  const hasMajor = findings.some((f) => f.priority === 'P1');
+  const activeFindings = findings.filter(
+    (f) => f.reviewDecision !== 'rejected' && f.reviewDecision !== 'false_positive',
+  );
+  const dismissedCount = count - activeFindings.length;
+  const countText = `${count} ${count === 1 ? 'finding' : 'findings'}`;
+  const dismissedSuffix = dismissedCount > 0 ? `, ${dismissedCount} dismissed` : '';
+
+  const hasCritical = activeFindings.some((f) => f.priority === 'P0');
+  const hasMajor = activeFindings.some((f) => f.priority === 'P1');
   if (hasCritical || hasMajor) {
     return {
       status: 'revise',
       severityTone: hasCritical ? 'red' : 'amber',
-      label: `REVISE (${count} ${count === 1 ? 'finding' : 'findings'})`,
+      label: `REVISE (${countText}${dismissedSuffix})`,
       findingsCount: count,
     };
   }
   return {
     status: 'pass',
     severityTone: 'green',
-    label: 'PASS (only p2 and p3 findings)',
+    label:
+      dismissedCount > 0
+        ? `PASS (${countText}${dismissedSuffix})`
+        : 'PASS (only p2 and p3 findings)',
     findingsCount: count,
   };
 }

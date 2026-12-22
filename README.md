@@ -181,9 +181,9 @@ Findings are strictly categorized into four engineering priority tiers and forma
 
 A multi-stage `Dockerfile`, `docker-compose.yml`, and full production deployment guide ([SELF_HOSTING.md](SELF_HOSTING.md)) are included for deploying Drawing Audit on your own VPS, Cloud Run, Railway, Render, or Fly.io instance with:
 
-- Optional shared workspace access passcode (`APP_ACCESS_CODE`) backed by HMAC-signed Bearer tokens
-- Per-IP sliding-window rate limiting (`AUDIT_RATE_LIMIT_MAX`) and concurrency capping (`MAX_CONCURRENT_AUDITS`)
-- Reverse-proxy support (`TRUST_PROXY`), strict optional CORS origin allowlist (`ALLOWED_ORIGINS`), and configurable `GEMINI_MODEL`
+- Optional access key (`APP_ACCESS_CODE`, off unless configured) validated via the `X-Access-Key` header with an inline client field on `401`
+- Per-IP sliding-window drawing rate limiting (`AUDIT_RATE_LIMIT_MAX=60`, `AUDIT_RATE_LIMIT_WINDOW_MS=3600000`) and concurrency capping (`MAX_CONCURRENT_AUDITS`)
+- Reverse-proxy support (`TRUST_PROXY` defaults to `false`; set `TRUST_PROXY=1` behind Cloud Run, Nginx or any reverse proxy), strict optional CORS origin allowlist (`ALLOWED_ORIGINS`), and configurable `GEMINI_MODEL`
 - Toggleable Google Drive integration (`VITE_ENABLE_GOOGLE_DRIVE=false`) so external visitors do not see personal Drive links
 
 ```bash
