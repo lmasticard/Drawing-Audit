@@ -6,7 +6,12 @@ import http from 'http';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
 import { DEFAULT_GEMINI_MODEL } from './src/constants/model.ts';
-import { getExecutiveVerdict, type FindingReviewDecision } from './src/types/audit.ts';
+import {
+  createEmptyAuditUsage,
+  getExecutiveVerdict,
+  type AuditUsageSummary,
+  type FindingReviewDecision,
+} from './src/types/audit.ts';
 import {
   appendReconcileSummaryNote,
   applyReconcileGuard,
@@ -1223,6 +1228,76 @@ async function generateStructuredJsonWithRetry(
   }
 
   throw lastError;
+}
+
+function extractAndLogUsageMetadata(
+  response: {
+    usageMetadata?: {
+      promptTokenCount?: number;
+      cachedContentTokenCount?: number;
+      thoughtsTokenCount?: number;
+      candidatesTokenCount?: number;
+      totalTokenCount?: number;
+    };
+  },
+  context: {
+    route: string;
+    fileName: string;
+    sheet: string | number;
+    durationMs: number;
+  },
+): AuditUsageSummary {
+  const meta = response.usageMetadata;
+  const promptTokenCount =
+    typeof meta?.promptTokenCount === 'number' && Number.isFinite(meta.promptTokenCount)
+      ? Math.max(0, Math.floor(meta.promptTokenCount))
+      : 0;
+  const cachedContentTokenCount =
+    typeof meta?.cachedContentTokenCount === 'number' &&
+    Number.isFinite(meta.cachedContentTokenCount)
+      ? Math.max(0, Math.floor(meta.cachedContentTokenCount))
+      : 0;
+  const thoughtsTokenCount =
+    typeof meta?.thoughtsTokenCount === 'number' && Number.isFinite(meta.thoughtsTokenCount)
+      ? Math.max(0, Math.floor(meta.thoughtsTokenCount))
+      : 0;
+  const candidatesTokenCount =
+    typeof meta?.candidatesTokenCount === 'number' && Number.isFinite(meta.candidatesTokenCount)
+      ? Math.max(0, Math.floor(meta.candidatesTokenCount))
+      : 0;
+  const totalTokenCount =
+    typeof meta?.totalTokenCount === 'number' && Number.isFinite(meta.totalTokenCount)
+      ? Math.max(0, Math.floor(meta.totalTokenCount))
+      : promptTokenCount + thoughtsTokenCount + candidatesTokenCount;
+
+  console.log(
+    `[Drawing Audit Usage] route=${context.route} file="${context.fileName}" sheet=${context.sheet} promptTokenCount=${promptTokenCount} cachedContentTokenCount=${cachedContentTokenCount} thoughtsTokenCount=${thoughtsTokenCount} candidatesTokenCount=${candidatesTokenCount} totalTokenCount=${totalTokenCount} durationMs=${Math.max(0, Math.round(context.durationMs))}`,
+  );
+
+  return {
+    promptTokens: promptTokenCount,
+    cachedTokens: cachedContentTokenCount,
+    thoughtsTokens: thoughtsTokenCount,
+    outputTokens: candidatesTokenCount,
+    totalTokens: totalTokenCount,
+    calls: 1,
+  };
+}
+
+function sanitizeUsageSummary(raw: unknown): AuditUsageSummary | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const rec = raw as Record<string, unknown>;
+  const toInt = (v: unknown): number =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  const usage: AuditUsageSummary = {
+    promptTokens: toInt(rec.promptTokens),
+    cachedTokens: toInt(rec.cachedTokens),
+    thoughtsTokens: toInt(rec.thoughtsTokens),
+    outputTokens: toInt(rec.outputTokens),
+    totalTokens: toInt(rec.totalTokens),
+    calls: toInt(rec.calls),
+  };
+  return usage;
 }
 
 function extractApiError(err: unknown): { status: number; message: string } {
@@ -2519,6 +2594,7 @@ async function startServer() {
           isAssembly,
           isWelded: Boolean(activeWelding),
           weldingStandard: activeWelding?.standard ?? null,
+          usage: createEmptyAuditUsage(),
         });
         return;
       }
@@ -2561,12 +2637,19 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
       const thinkingLevel =
         body.reasoningDepth === 'standard' ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH;
 
+      const callStartedAt = Date.now();
       const response = await generateAuditWithRetry(
         ai,
         parts,
         thinkingLevel,
         effectiveSystemInstruction,
       );
+      const usage = extractAndLogUsageMetadata(response, {
+        route: '/api/audit',
+        fileName,
+        sheet: sheetNumber ?? 1,
+        durationMs: Date.now() - callStartedAt,
+      });
       gotGeminiResponse = true;
       if (activeSession) {
         activeSession.hasGeminiResponse = true;
@@ -2670,6 +2753,7 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         isAssembly,
         isWelded: Boolean(activeWelding),
         weldingStandard: activeWelding?.standard ?? null,
+        usage,
       });
     } catch (err) {
       if (!gotGeminiResponse) {
@@ -2747,7 +2831,7 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
 
       if (cachedSummaryText) {
         if (isDevMockReplayEnabled(body.mockReplay)) {
-          res.json({ summaryText: cachedSummaryText });
+          res.json({ summaryText: cachedSummaryText, usage: createEmptyAuditUsage() });
           return;
         }
         const userKey = getClientIp(req);
@@ -2763,6 +2847,7 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         res.json({
           summaryText: cachedSummaryText,
           auditSessionToken,
+          usage: createEmptyAuditUsage(),
         });
         return;
       }
@@ -2792,6 +2877,7 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
           generalNotes,
           defaultTolerances,
           summaryText,
+          usage: createEmptyAuditUsage(),
         });
         return;
       }
@@ -2826,6 +2912,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
       });
 
       const ai = getGeminiClient();
+      const callStartedAt = Date.now();
       const response = await generateStructuredJsonWithRetry(
         ai,
         parts,
@@ -2833,6 +2920,12 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
         'You are a Senior Mechanical Engineer extracting governing drawing metadata from Sheet 1 of a multi-sheet engineering drawing so continuation sheets can be audited accurately without false missing-context findings.',
         SHEET1_SUMMARY_SCHEMA,
       );
+      const usage = extractAndLogUsageMetadata(response, {
+        route: '/api/audit/sheet1-summary',
+        fileName,
+        sheet: 1,
+        durationMs: Date.now() - callStartedAt,
+      });
       sheet1GotGeminiResponse = true;
       sheet1Session.hasGeminiResponse = true;
 
@@ -2868,6 +2961,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
         defaultTolerances,
         summaryText,
         auditSessionToken,
+        usage,
       });
     } catch (err) {
       if (!sheet1GotGeminiResponse) {
@@ -2966,6 +3060,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
             deterministicOnlyFindings,
             activeWeldingStandard,
           ),
+          usage: createEmptyAuditUsage(),
         });
         return;
       }
@@ -3070,6 +3165,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
           findings: checkedReplayFindings,
           executive_summary: executiveSummary,
           markdown,
+          usage: createEmptyAuditUsage(),
         });
         return;
       }
@@ -3078,6 +3174,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
       const thinkingLevel =
         body.reasoningDepth === 'standard' ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH;
 
+      const callStartedAt = Date.now();
       const response = await generateStructuredJsonWithRetry(
         ai,
         [
@@ -3101,6 +3198,15 @@ Tasks:
         'You are a meticulous Senior Mechanical Engineer reconciling multi-sheet drawing audit findings to eliminate duplicates and contradictions while preserving every genuine unique engineering finding.',
         RECONCILE_FINDINGS_SCHEMA,
       );
+      const usage = extractAndLogUsageMetadata(response, {
+        route: '/api/audit/reconcile',
+        fileName:
+          typeof body.fileName === 'string' && body.fileName.trim()
+            ? body.fileName.trim()
+            : drawingName,
+        sheet: 'all',
+        durationMs: Date.now() - callStartedAt,
+      });
       reconcileGotGeminiResponse = true;
       if (reconcileSession) {
         reconcileSession.hasGeminiResponse = true;
@@ -3243,6 +3349,7 @@ Tasks:
         findings: finalReconciledFindings,
         executive_summary: executiveSummary,
         markdown,
+        usage,
       });
     } catch (err) {
       if (!reconcileGotGeminiResponse) {
@@ -3441,6 +3548,7 @@ Tasks:
             : '',
         decisionCounts,
         findings: sanitizedFindings,
+        ...(sanitizeUsageSummary(body.usage) ? { usage: sanitizeUsageSummary(body.usage) } : {}),
       };
 
       fs.writeFileSync(outputPath, `${JSON.stringify(record, null, 2)}\n`, 'utf-8');

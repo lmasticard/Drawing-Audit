@@ -2,11 +2,14 @@ import {
   AUDIT_STANDARDS,
   PRIORITY_ORDER,
   WELDING_STANDARDS,
+  addAuditUsage,
+  createEmptyAuditUsage,
   formatAuditReportToMarkdown,
   normalizeExecutiveSummary,
   type AuditFinding,
   type AuditProgress,
   type AuditStandard,
+  type AuditUsageSummary,
   type DefinedDatumInfo,
   type DrawingAuditReport,
   type FeatureControlFrameInfo,
@@ -108,6 +111,7 @@ interface ReconcileFindingsResponse {
   findings: AuditFinding[];
   executive_summary: string;
   markdown: string;
+  usage?: AuditUsageSummary;
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
@@ -489,7 +493,7 @@ async function postAuditRequest(
 async function postSheet1SummaryRequest(
   payload: Sheet1SummaryRequestPayload,
   signal?: AbortSignal,
-): Promise<{ summaryText: string; auditSessionToken?: string }> {
+): Promise<{ summaryText: string; auditSessionToken?: string; usage?: AuditUsageSummary }> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -508,6 +512,7 @@ async function postSheet1SummaryRequest(
   const data = (await response.json().catch(() => ({}))) as {
     summaryText?: string;
     auditSessionToken?: string;
+    usage?: AuditUsageSummary;
     error?: string;
     accessKeyRequired?: boolean;
   };
@@ -528,6 +533,7 @@ async function postSheet1SummaryRequest(
       typeof data.auditSessionToken === 'string' && data.auditSessionToken.trim()
         ? data.auditSessionToken.trim()
         : undefined,
+    usage: data.usage,
   };
 }
 
@@ -577,6 +583,7 @@ async function postReconcileFindingsRequest(
     findings: data.findings,
     executive_summary: normalizeExecutiveSummary(data.executive_summary || ''),
     markdown: data.markdown,
+    usage: data.usage,
   };
 }
 
@@ -776,6 +783,7 @@ export async function analyzeDrawingPdf(
         definedDatums: retainedDatums,
         featureControlFrames: retainedFcfs,
         sheet1Summary: previousRevision.report.sheet1Summary,
+        usage: createEmptyAuditUsage(),
       });
     }
 
@@ -851,7 +859,10 @@ export async function analyzeDrawingPdf(
         statusText: 'Completed sheet 1 of 1',
       });
 
-      return attachRevisionDiff(report);
+      return attachRevisionDiff({
+        ...report,
+        usage: addAuditUsage(createEmptyAuditUsage(), report.usage),
+      });
     }
 
     // Multi-page engineering drawing (totalPages > 1):
@@ -899,6 +910,7 @@ export async function analyzeDrawingPdf(
     let sheet1RenderedPage: { pageNumber: number; mimeType: string; data: string } | null = null;
     let sheet1Summary = '';
     let auditSessionToken: string | undefined;
+    let aggregatedUsage = createEmptyAuditUsage();
 
     if (canReuseSheet1Summary && previousRevision?.report.sheet1Summary) {
       emitProgress({
@@ -920,6 +932,7 @@ export async function analyzeDrawingPdf(
       );
       sheet1Summary = cachedResult.summaryText;
       auditSessionToken = cachedResult.auditSessionToken;
+      aggregatedUsage = addAuditUsage(aggregatedUsage, cachedResult.usage);
     } else {
       emitProgress({
         totalPages,
@@ -955,6 +968,7 @@ export async function analyzeDrawingPdf(
       );
       sheet1Summary = sheet1SummaryResult.summaryText;
       auditSessionToken = sheet1SummaryResult.auditSessionToken;
+      aggregatedUsage = addAuditUsage(aggregatedUsage, sheet1SummaryResult.usage);
     }
     throwIfAborted(signal);
 
@@ -1092,6 +1106,7 @@ export async function analyzeDrawingPdf(
       modelUsed = sheetReport.modelUsed || modelUsed;
       ruleCount = sheetReport.ruleCount || ruleCount;
       rulebookVersion = sheetReport.rulebookVersion || rulebookVersion;
+      aggregatedUsage = addAuditUsage(aggregatedUsage, sheetReport.usage);
 
       sheetReport.findings.forEach((finding, idx) => {
         allFindings.push({
@@ -1184,6 +1199,7 @@ export async function analyzeDrawingPdf(
         auditSessionToken,
       );
 
+      aggregatedUsage = addAuditUsage(aggregatedUsage, reconciled.usage);
       finalFindings = reconciled.findings;
       executiveSummary =
         reconciled.executive_summary ||
@@ -1224,6 +1240,7 @@ export async function analyzeDrawingPdf(
       definedDatums: allDefinedDatums,
       featureControlFrames: allFeatureControlFrames,
       sheet1Summary,
+      usage: aggregatedUsage,
     });
   } finally {
     await loadingTask.destroy();

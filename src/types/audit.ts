@@ -194,6 +194,43 @@ export interface RevisionDiffSummary {
   resolvedFindings: AuditFinding[];
 }
 
+export interface AuditUsageSummary {
+  promptTokens: number;
+  cachedTokens: number;
+  thoughtsTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  calls: number;
+}
+
+export function createEmptyAuditUsage(): AuditUsageSummary {
+  return {
+    promptTokens: 0,
+    cachedTokens: 0,
+    thoughtsTokens: 0,
+    outputTokens: 0,
+    totalTokens: 0,
+    calls: 0,
+  };
+}
+
+export function addAuditUsage(
+  base: AuditUsageSummary,
+  addition?: Partial<AuditUsageSummary> | null,
+): AuditUsageSummary {
+  if (!addition) return base;
+  const toNonNegInt = (v: unknown): number =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  return {
+    promptTokens: base.promptTokens + toNonNegInt(addition.promptTokens),
+    cachedTokens: base.cachedTokens + toNonNegInt(addition.cachedTokens),
+    thoughtsTokens: base.thoughtsTokens + toNonNegInt(addition.thoughtsTokens),
+    outputTokens: base.outputTokens + toNonNegInt(addition.outputTokens),
+    totalTokens: base.totalTokens + toNonNegInt(addition.totalTokens),
+    calls: base.calls + toNonNegInt(addition.calls),
+  };
+}
+
 export interface DrawingAuditReport {
   drawingName: string;
   executive_summary: string;
@@ -213,6 +250,7 @@ export interface DrawingAuditReport {
   sheetFingerprints?: string[];
   sheet1Summary?: string;
   revisionDiff?: RevisionDiffSummary;
+  usage?: AuditUsageSummary;
 }
 
 export interface ExecutiveVerdict {
@@ -239,6 +277,7 @@ export interface BenchmarkDrawingRecord {
   executive_summary: string;
   decisionCounts: FindingDecisionCounts;
   findings: AuditFinding[];
+  usage?: AuditUsageSummary;
 }
 
 export function getExecutiveVerdict(

@@ -15,7 +15,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { PreviousRevisionContext } from '../services/drawingAudit';
-import type { AuditRunState, AuditStandard, WeldingStandard } from '../types/audit';
+import {
+  addAuditUsage,
+  createEmptyAuditUsage,
+  type AuditRunState,
+  type AuditStandard,
+  type WeldingStandard,
+} from '../types/audit';
 import { exportAuditReportToPdf } from '../utils/exportAuditPdf';
 import {
   formatFileSize,
@@ -104,7 +110,7 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
       ? Math.min(100, Math.round(((finishedCount + activeFraction) / totalCount) * 100))
       : 0;
 
-  // Aggregate P0–P3 counts across all completed drawings
+  // Aggregate P0–P3 counts and token usage across all completed drawings
   const totals = completedItems.reduce(
     (acc, item) => {
       if (item.auditState.status === 'complete') {
@@ -115,6 +121,16 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
       return acc;
     },
     { P0: 0, P1: 0, P2: 0, P3: 0 },
+  );
+
+  const batchUsage = completedItems.reduce((acc, item) => {
+    if (item.auditState.status === 'complete' && item.auditState.report.usage) {
+      return addAuditUsage(acc, item.auditState.report.usage);
+    }
+    return acc;
+  }, createEmptyAuditUsage());
+  const hasBatchUsage = completedItems.some(
+    (item) => item.auditState.status === 'complete' && Boolean(item.auditState.report.usage),
   );
 
   const currentConfigLabel = formatBatchConfigLabel(currentConfig);
@@ -214,6 +230,17 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
               <span className="text-slate-600 dark:text-slate-300 font-semibold">
                 P3 {totals.P3}
               </span>
+              {hasBatchUsage && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span
+                    className="text-slate-600 dark:text-slate-300"
+                    title={`Prompt: ${batchUsage.promptTokens.toLocaleString()} · Cached: ${batchUsage.cachedTokens.toLocaleString()} · Thoughts: ${batchUsage.thoughtsTokens.toLocaleString()} · Output: ${batchUsage.outputTokens.toLocaleString()} · Calls: ${batchUsage.calls}`}
+                  >
+                    {batchUsage.totalTokens.toLocaleString()} tokens
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -392,6 +419,19 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
                           <span className="text-slate-600 dark:text-slate-300 font-semibold">
                             P3 {report.findings.filter((f) => f.priority === 'P3').length}
                           </span>
+                          {report.usage && (
+                            <>
+                              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                                ·
+                              </span>
+                              <span
+                                className="text-slate-500 dark:text-slate-400"
+                                title={`Prompt: ${report.usage.promptTokens.toLocaleString()} · Cached: ${report.usage.cachedTokens.toLocaleString()} · Thoughts: ${report.usage.thoughtsTokens.toLocaleString()} · Output: ${report.usage.outputTokens.toLocaleString()} · Calls: ${report.usage.calls}`}
+                              >
+                                {report.usage.totalTokens.toLocaleString()} tokens
+                              </span>
+                            </>
+                          )}
                         </div>
                       )}
 

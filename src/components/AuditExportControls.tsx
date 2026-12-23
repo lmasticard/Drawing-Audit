@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
-import { BookmarkCheck, BookmarkPlus, Check, Copy, Download, FileDown } from 'lucide-react';
-import type { DrawingAuditReport } from '../types/audit';
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  Check,
+  Copy,
+  Download,
+  FileDown,
+  FileJson,
+} from 'lucide-react';
+import {
+  getExecutiveVerdict,
+  getFindingDecisionCounts,
+  type DrawingAuditReport,
+} from '../types/audit';
 import { exportAuditReportToPdf } from '../utils/exportAuditPdf';
 
 export type BenchmarkSaveState =
@@ -53,6 +65,27 @@ export const AuditExportControls: React.FC<AuditExportControlsProps> = ({
     const link = document.createElement('a');
     link.href = url;
     link.download = `${baseName}_design_review.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadJson = () => {
+    const baseName = fileName.replace(/\.pdf$/i, '');
+    const exportPayload = {
+      fileName,
+      verdict: getExecutiveVerdict(report.findings),
+      decisionCounts: getFindingDecisionCounts(report.findings),
+      ...report,
+    };
+    const blob = new Blob([`${JSON.stringify(exportPayload, null, 2)}\n`], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${baseName}_design_review.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -132,6 +165,16 @@ export const AuditExportControls: React.FC<AuditExportControlsProps> = ({
         className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <Download className="w-3.5 h-3.5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleDownloadJson}
+        title="Download JSON report (.json)"
+        aria-label="Download JSON report"
+        className="p-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+      >
+        <FileJson className="w-3.5 h-3.5" />
       </button>
     </div>
   );

@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addAuditUsage,
+  createEmptyAuditUsage,
   formatAuditReportToMarkdown,
   formatFindingLine,
   getExecutiveVerdict,
@@ -702,6 +704,39 @@ describe('reconcile guard', () => {
     );
   });
 });
+
+describe('audit usage aggregation', () => {
+  it('sums prompt, cached, thoughts, output, total tokens, and call counts across calls', () => {
+    let usage = createEmptyAuditUsage();
+    usage = addAuditUsage(usage, {
+      promptTokens: 1200,
+      cachedTokens: 300,
+      thoughtsTokens: 450,
+      outputTokens: 250,
+      totalTokens: 1900,
+      calls: 1,
+    });
+    usage = addAuditUsage(usage, {
+      promptTokens: 2400,
+      cachedTokens: 1000,
+      thoughtsTokens: 900,
+      outputTokens: 600,
+      totalTokens: 3900,
+      calls: 1,
+    });
+    usage = addAuditUsage(usage, undefined);
+
+    assert.deepEqual(usage, {
+      promptTokens: 3600,
+      cachedTokens: 1300,
+      thoughtsTokens: 1350,
+      outputTokens: 850,
+      totalTokens: 5800,
+      calls: 2,
+    });
+  });
+});
+
 
 
 
