@@ -479,7 +479,7 @@ export function isCodeGeneratedFindingId(id: string): boolean {
   );
 }
 
-export interface ReconcileGuardResult<T extends { id: string }> {
+export interface ReconcileGuardResult<T extends { id: string; source?: string }> {
   findings: T[];
   restoredIds: string[];
   inputCount: number;
@@ -489,7 +489,7 @@ export interface ReconcileGuardResult<T extends { id: string }> {
   summaryNote: string | null;
 }
 
-export function applyReconcileGuard<T extends { id: string }>(
+export function applyReconcileGuard<T extends { id: string; source?: string }>(
   inputFindings: T[],
   modelKeptFindings: T[],
 ): ReconcileGuardResult<T> {
@@ -501,7 +501,7 @@ export function applyReconcileGuard<T extends { id: string }>(
 
   for (const original of inputFindings) {
     if (!original?.id || keptIds.has(original.id)) continue;
-    if (isCodeGeneratedFindingId(original.id)) {
+    if (isCodeGeneratedFindingId(original.id) || original.source === 'text-layer') {
       keptIds.add(original.id);
       findings.push(original);
       restoredIds.push(original.id);

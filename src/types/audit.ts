@@ -1,3 +1,6 @@
+import type { SheetFacts } from '../lib/sheetFacts.ts';
+import type { SuppressedFinding } from '../lib/findingPolicy.ts';
+
 export type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 
 export type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -109,6 +112,9 @@ export interface AuditFinding {
   recommendedFix: string;
   asmeCitation?: string;
   unverifiedCitation?: boolean;
+  citationStatus?: 'valid' | 'unknown' | 'none';
+  source?: 'model' | 'text-layer';
+  policyNote?: string;
   costImpact: boolean;
   category: string;
   auditScope?: AuditFindingScope;
@@ -254,6 +260,8 @@ export interface DrawingAuditReport {
   revisionDiff?: RevisionDiffSummary;
   reasoningDepth?: AuditReasoningDepth;
   usage?: AuditUsageSummary;
+  sheetFacts?: SheetFacts[];
+  suppressedFindings?: SuppressedFinding<AuditFinding>[];
 }
 
 export interface ExecutiveVerdict {

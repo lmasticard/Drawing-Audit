@@ -24,6 +24,13 @@ import {
   computeRevisionFindingsDiff,
   type SheetComparisonResult,
 } from '../utils/revisionDiff';
+import {
+  applyDocumentLevelFacts,
+  extractSheetFacts,
+  type SheetFacts,
+  type SheetTextInput,
+} from '../lib/sheetFacts';
+import type { SuppressedFinding } from '../lib/findingPolicy';
 
 const DIRECT_PDF_MAX_BYTES = 14 * 1024 * 1024; // 14 MB direct PDF threshold (only single-page PDFs under 14 MB are sent as-is)
 const MIN_RENDER_DPI = 300;
@@ -76,6 +83,8 @@ interface AuditRequestPayload {
   sheet1Summary?: string;
   pageText?: string;
   titleBlockText?: string;
+  sheetInput?: SheetTextInput;
+  allSheetInputs?: SheetTextInput[];
   pdfBase64?: string;
   pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
   reasoningDepth: 'standard' | 'deep';
@@ -102,6 +111,7 @@ interface ReconcileFindingsRequestPayload {
   weldingStandard?: WeldingStandard | null;
   sheet1Summary?: string;
   findings: AuditFinding[];
+  suppressedFindings?: SuppressedFinding<AuditFinding>[];
   definedDatums?: DefinedDatumInfo[];
   featureControlFrames?: FeatureControlFrameInfo[];
   reasoningDepth: 'standard' | 'deep';
@@ -110,6 +120,7 @@ interface ReconcileFindingsRequestPayload {
 
 interface ReconcileFindingsResponse {
   findings: AuditFinding[];
+  suppressedFindings?: SuppressedFinding<AuditFinding>[];
   executive_summary: string;
   markdown: string;
   usage?: AuditUsageSummary;
@@ -139,6 +150,7 @@ async function fileToBase64(file: File): Promise<string> {
 interface ExtractedPageText {
   fullText: string;
   titleBlockText: string;
+  sheetInput: SheetTextInput;
 }
 
 async function extractPageTextLayer(
@@ -157,9 +169,11 @@ async function extractPageTextLayer(
       h: number;
     }
 
+    const rawItems: string[] = [];
     const positioned: PositionedText[] = [];
     for (const rawItem of textContent.items) {
       if (!('str' in rawItem) || typeof rawItem.str !== 'string') continue;
+      rawItems.push(rawItem.str);
       const trimmed = rawItem.str.trim();
       if (!trimmed) continue;
 
@@ -177,8 +191,15 @@ async function extractPageTextLayer(
       positioned.push({ str: trimmed, x, y, h });
     }
 
+    const sheetInput: SheetTextInput = {
+      pageNumber,
+      widthPt: viewport.width,
+      heightPt: viewport.height,
+      items: rawItems,
+    };
+
     if (positioned.length === 0) {
-      return { fullText: '', titleBlockText: '' };
+      return { fullText: '', titleBlockText: '', sheetInput };
     }
 
     const formatLines = (items: PositionedText[]): string => {
@@ -213,9 +234,13 @@ async function extractPageTextLayer(
     const titleBlockItems = positioned.filter((it) => it.y >= bottomThreshold);
     const titleBlockText = formatLines(titleBlockItems);
 
-    return { fullText, titleBlockText };
+    return { fullText, titleBlockText, sheetInput };
   } catch {
-    return { fullText: '', titleBlockText: '' };
+    return {
+      fullText: '',
+      titleBlockText: '',
+      sheetInput: { pageNumber, widthPt: 0, heightPt: 0, items: [] },
+    };
   }
 }
 
@@ -773,6 +798,13 @@ export async function analyzeDrawingPdf(
         statusText: 'No sheets changed — reused prior audit findings',
       });
 
+      const retainedSheetFacts = previousRevision.report.sheetFacts?.filter(
+        (s) => s.pageNumber <= totalPages,
+      );
+      const retainedSuppressed = previousRevision.report.suppressedFindings?.filter(
+        (s) => s.finding.pageNumber <= totalPages,
+      );
+
       return attachRevisionDiff({
         ...previousRevision.report,
         drawingName,
@@ -786,6 +818,8 @@ export async function analyzeDrawingPdf(
         sheet1Summary: previousRevision.report.sheet1Summary,
         reasoningDepth: previousRevision.report.reasoningDepth ?? reasoningDepth,
         usage: createEmptyAuditUsage(),
+        ...(retainedSheetFacts ? { sheetFacts: retainedSheetFacts } : {}),
+        ...(retainedSuppressed ? { suppressedFindings: retainedSuppressed } : {}),
       });
     }
 
@@ -844,6 +878,7 @@ export async function analyzeDrawingPdf(
           weldingStandard,
           ...(page1TextLayer.fullText ? { pageText: page1TextLayer.fullText } : {}),
           ...(page1TextLayer.titleBlockText ? { titleBlockText: page1TextLayer.titleBlockText } : {}),
+          sheetInput: page1TextLayer.sheetInput,
           ...singlePageAttachment,
           reasoningDepth,
           ...(mockReplay ? { mockReplay: true } : {}),
@@ -861,8 +896,16 @@ export async function analyzeDrawingPdf(
         statusText: 'Completed sheet 1 of 1',
       });
 
+      const normalizedSheetFacts = Array.isArray(report.sheetFacts)
+        ? report.sheetFacts
+        : report.sheetFacts
+          ? [report.sheetFacts as unknown as SheetFacts]
+          : [extractSheetFacts(page1TextLayer.sheetInput)];
+
       return attachRevisionDiff({
         ...report,
+        sheetFacts: normalizedSheetFacts,
+        suppressedFindings: report.suppressedFindings ?? [],
         reasoningDepth: report.reasoningDepth ?? reasoningDepth,
         usage: addAuditUsage(createEmptyAuditUsage(), report.usage),
       });
@@ -878,6 +921,8 @@ export async function analyzeDrawingPdf(
     const isPartialRevisionAudit = Boolean(previousRevision && unchangedSet.size > 0);
 
     const allFindings: AuditFinding[] = [];
+    const allSuppressedFindings: SuppressedFinding<AuditFinding>[] = [];
+    const sheetFactsByPage = new Map<number, SheetFacts>();
     const allDefinedDatums: DefinedDatumInfo[] = [];
     const allFeatureControlFrames: FeatureControlFrameInfo[] = [];
     const sheetAssessments: string[] = [];
@@ -902,13 +947,23 @@ export async function analyzeDrawingPdf(
 
     throwIfAborted(signal);
 
+    const pageTextLayers = new Map<number, ExtractedPageText>();
+    for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
+      throwIfAborted(signal);
+      pageTextLayers.set(pageNum, await extractPageTextLayer(pdf, pageNum));
+    }
+    const allSheetInputs: SheetTextInput[] = Array.from(
+      { length: totalPages },
+      (_, idx) => pageTextLayers.get(idx + 1)!.sheetInput,
+    );
+
     const canReuseSheet1Summary = Boolean(
       isPartialRevisionAudit &&
         unchangedSet.has(1) &&
         previousRevision?.report.sheet1Summary?.trim(),
     );
 
-    let sheet1TextLayer: ExtractedPageText | null = null;
+    let sheet1TextLayer: ExtractedPageText | null = pageTextLayers.get(1) ?? null;
     let sheet1PdfBase64: string | null = null;
     let sheet1RenderedPage: { pageNumber: number; mimeType: string; data: string } | null = null;
     let sheet1Summary = '';
@@ -948,7 +1003,7 @@ export async function analyzeDrawingPdf(
           : 'Extracting Sheet 1 summary (title block, datums, notes, tolerances)...',
       });
 
-      sheet1TextLayer = await extractPageTextLayer(pdf, 1);
+      sheet1TextLayer = sheet1TextLayer ?? (await extractPageTextLayer(pdf, 1));
       throwIfAborted(signal);
 
       sheet1PdfBase64 = sourcePdfDoc ? await extractSinglePdfPageBase64(sourcePdfDoc, 1) : null;
@@ -991,6 +1046,19 @@ export async function analyzeDrawingPdf(
             pageNumber: pageNum,
           });
         });
+        if (Array.isArray(previousRevision.report.suppressedFindings)) {
+          for (const suppressed of previousRevision.report.suppressedFindings) {
+            if (suppressed.finding.pageNumber === pageNum) {
+              allSuppressedFindings.push(suppressed);
+            }
+          }
+        }
+        const carriedSheetFacts = previousRevision.report.sheetFacts?.find(
+          (s) => s.pageNumber === pageNum,
+        );
+        if (carriedSheetFacts) {
+          sheetFactsByPage.set(pageNum, carriedSheetFacts);
+        }
         if (Array.isArray(previousRevision.report.definedDatums)) {
           for (const datum of previousRevision.report.definedDatums) {
             if (datum.pageNumber === pageNum) {
@@ -1034,9 +1102,10 @@ export async function analyzeDrawingPdf(
       });
 
       const pageTextLayer =
-        pageNum === 1 && sheet1TextLayer
+        pageTextLayers.get(pageNum) ??
+        (pageNum === 1 && sheet1TextLayer
           ? sheet1TextLayer
-          : await extractPageTextLayer(pdf, pageNum);
+          : await extractPageTextLayer(pdf, pageNum));
       throwIfAborted(signal);
 
       const pagePdfBase64 =
@@ -1085,6 +1154,8 @@ export async function analyzeDrawingPdf(
           ...(pageNum === 1 && pageTextLayer.titleBlockText
             ? { titleBlockText: pageTextLayer.titleBlockText }
             : {}),
+          sheetInput: pageTextLayer.sheetInput,
+          ...(pageNum === 1 ? { allSheetInputs } : {}),
           ...(pagePdfBase64
             ? { pdfBase64: pagePdfBase64 }
             : { pageImages: renderedPage ? [renderedPage] : undefined }),
@@ -1112,12 +1183,36 @@ export async function analyzeDrawingPdf(
       aggregatedUsage = addAuditUsage(aggregatedUsage, sheetReport.usage);
 
       sheetReport.findings.forEach((finding, idx) => {
+        const preserveId =
+          finding.source === 'text-layer' ||
+          (typeof finding.id === 'string' &&
+            (finding.id.startsWith('text-') ||
+              finding.id.startsWith('finding-p1-tb-') ||
+              finding.id.includes('-undef-datum-') ||
+              finding.id.includes('-drf-constraint-')));
         allFindings.push({
           ...finding,
-          id: `finding-p${pageNum}-${finding.priority.toLowerCase()}-${idx + 1}`,
+          id: preserveId
+            ? finding.id
+            : `finding-p${pageNum}-${finding.priority.toLowerCase()}-${idx + 1}`,
           pageNumber: pageNum,
         });
       });
+      if (Array.isArray(sheetReport.suppressedFindings)) {
+        for (const suppressed of sheetReport.suppressedFindings) {
+          allSuppressedFindings.push(suppressed);
+        }
+      }
+      if (Array.isArray(sheetReport.sheetFacts)) {
+        for (const sf of sheetReport.sheetFacts) {
+          if (sf && typeof sf.pageNumber === 'number') {
+            sheetFactsByPage.set(sf.pageNumber, sf);
+          }
+        }
+      } else if (sheetReport.sheetFacts) {
+        const sf = sheetReport.sheetFacts as unknown as SheetFacts;
+        sheetFactsByPage.set(sf.pageNumber ?? pageNum, sf);
+      }
       if (Array.isArray(sheetReport.definedDatums)) {
         for (const datum of sheetReport.definedDatums) {
           allDefinedDatums.push({
@@ -1149,11 +1244,19 @@ export async function analyzeDrawingPdf(
       });
     }
 
+    const finalSheetFacts = applyDocumentLevelFacts(
+      Array.from({ length: totalPages }, (_, idx) => {
+        const p = idx + 1;
+        return sheetFactsByPage.get(p) ?? extractSheetFacts(allSheetInputs[idx]);
+      }),
+    );
+
     let finalFindings = allFindings.sort((a, b) => {
       const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
       if (priorityDelta !== 0) return priorityDelta;
       return a.pageNumber - b.pageNumber;
     });
+    let finalSuppressedFindings = allSuppressedFindings;
 
     let executiveSummary = buildMultiPageAssessment(
       totalPages,
@@ -1191,6 +1294,9 @@ export async function analyzeDrawingPdf(
           weldingStandard,
           ...(sheet1Summary ? { sheet1Summary } : {}),
           findings: finalFindings,
+          ...(allSuppressedFindings.length > 0
+            ? { suppressedFindings: allSuppressedFindings }
+            : {}),
           ...(allDefinedDatums.length > 0 ? { definedDatums: allDefinedDatums } : {}),
           ...(allFeatureControlFrames.length > 0
             ? { featureControlFrames: allFeatureControlFrames }
@@ -1204,6 +1310,9 @@ export async function analyzeDrawingPdf(
 
       aggregatedUsage = addAuditUsage(aggregatedUsage, reconciled.usage);
       finalFindings = reconciled.findings;
+      if (Array.isArray(reconciled.suppressedFindings)) {
+        finalSuppressedFindings = reconciled.suppressedFindings;
+      }
       executiveSummary =
         reconciled.executive_summary ||
         buildMultiPageAssessment(totalPages, finalFindings, sheetAssessments, rulebookVersion);
@@ -1243,6 +1352,8 @@ export async function analyzeDrawingPdf(
       definedDatums: allDefinedDatums,
       featureControlFrames: allFeatureControlFrames,
       sheet1Summary,
+      sheetFacts: finalSheetFacts,
+      suppressedFindings: finalSuppressedFindings,
       reasoningDepth,
       usage: aggregatedUsage,
     });

@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, CheckCircle2, Crosshair, Flag, GitCompareArrows, Search, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Crosshair,
+  Flag,
+  GitCompareArrows,
+  Search,
+  X,
+} from 'lucide-react';
 import {
   FINDING_REVIEW_DECISION_LABELS,
   PRIORITY_META,
@@ -409,6 +418,11 @@ export const FindingsList: React.FC<FindingsListProps> = ({
                               </span>
                               {finding.recommendedFix}
                             </p>
+                            {finding.policyNote && (
+                              <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                                {finding.policyNote}
+                              </p>
+                            )}
                           </div>
                         </button>
 
@@ -485,6 +499,77 @@ export const FindingsList: React.FC<FindingsListProps> = ({
   };
 
   const baseStandardTitle = report.rulebookVersion.split(' + ')[0] || selectedStandard;
+  const suppressedFindings = report.suppressedFindings ?? [];
+
+  const renderSuppressedSection = () => {
+    if (suppressedFindings.length === 0) return null;
+    return (
+      <section
+        aria-label="Removed by text-layer check"
+        className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40"
+      >
+        <details className="group">
+          <summary className="px-6 py-3 cursor-pointer select-none list-none flex items-center justify-between gap-3 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors">
+            <span className="inline-flex items-center gap-2">
+              <ChevronDown
+                className="w-3.5 h-3.5 text-slate-400 transition-transform -rotate-90 group-open:rotate-0 shrink-0"
+                aria-hidden="true"
+              />
+              <span>Removed by text-layer check ({suppressedFindings.length})</span>
+            </span>
+            <span className="font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+              {suppressedFindings.length}
+            </span>
+          </summary>
+          <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-t border-slate-200/70 dark:border-slate-800/80">
+            {suppressedFindings.map((item, idx) => (
+              <li
+                key={`suppressed-${item.finding.id}-${idx}`}
+                className="px-6 py-3 space-y-1"
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                  <span
+                    className={`font-mono font-semibold ${PRIORITY_TEXT_STYLE[item.finding.priority]}`}
+                  >
+                    {item.finding.priority}
+                  </span>
+                  <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                    {item.finding.location}
+                  </span>
+                  <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-mono text-slate-500 dark:text-slate-400">
+                    Sheet {item.finding.pageNumber}
+                  </span>
+                  {item.finding.asmeCitation && (
+                    <>
+                      <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="font-mono text-slate-500 dark:text-slate-400">
+                        {item.finding.asmeCitation}
+                      </span>
+                    </>
+                  )}
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {item.finding.description}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                  <span className="font-medium text-slate-600 dark:text-slate-300">Reason: </span>
+                  {item.reason}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+    );
+  };
 
   const renderResolvedSection = () => {
     if (!revisionDiff || filteredResolvedFindings.length === 0) return null;
@@ -698,39 +783,43 @@ export const FindingsList: React.FC<FindingsListProps> = ({
       {/* Scrollable P0–P3 Findings Stream */}
       <div className="flex-1 overflow-y-auto">
         {filteredFindings.length === 0 && filteredResolvedFindings.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-              {diffFilter === 'resolved'
-                ? 'No findings were resolved in this revision.'
-                : diffFilter === 'new'
-                  ? 'No new findings introduced in this revision.'
-                  : diffFilter === 'unchanged'
-                    ? 'No unchanged findings from the previous revision.'
-                    : report.findings.length === 0
-                      ? 'No actionable issues identified.'
-                      : 'No findings match the current filter.'}
-            </p>
-            {(priorityFilter !== 'ALL' || diffFilter !== 'ALL' || costImpactOnly || searchQuery) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPriorityFilter('ALL');
-                  setDiffFilter('ALL');
-                  setCostImpactOnly(false);
-                  setSearchQuery('');
-                }}
-                className="mt-3 text-xs font-medium text-blue-700 dark:text-sky-400 hover:underline"
-              >
-                Reset filters
-              </button>
-            )}
-          </div>
+          <>
+            <div className="px-6 py-12 text-center">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                {diffFilter === 'resolved'
+                  ? 'No findings were resolved in this revision.'
+                  : diffFilter === 'new'
+                    ? 'No new findings introduced in this revision.'
+                    : diffFilter === 'unchanged'
+                      ? 'No unchanged findings from the previous revision.'
+                      : report.findings.length === 0
+                        ? 'No actionable issues identified.'
+                        : 'No findings match the current filter.'}
+              </p>
+              {(priorityFilter !== 'ALL' || diffFilter !== 'ALL' || costImpactOnly || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPriorityFilter('ALL');
+                    setDiffFilter('ALL');
+                    setCostImpactOnly(false);
+                    setSearchQuery('');
+                  }}
+                  className="mt-3 text-xs font-medium text-blue-700 dark:text-sky-400 hover:underline"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+            {diffFilter !== 'resolved' && renderSuppressedSection()}
+          </>
         ) : diffFilter === 'resolved' ? (
           renderResolvedSection()
         ) : !showWeldingSection ? (
           <>
             {filteredFindings.length > 0 && renderPriorityList(filteredFindings, 'all')}
             {renderResolvedSection()}
+            {renderSuppressedSection()}
           </>
         ) : (
           <div>
@@ -778,6 +867,7 @@ export const FindingsList: React.FC<FindingsListProps> = ({
               </>
             )}
             {renderResolvedSection()}
+            {renderSuppressedSection()}
           </div>
         )}
       </div>

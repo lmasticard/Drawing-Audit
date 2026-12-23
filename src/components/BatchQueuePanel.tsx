@@ -28,6 +28,7 @@ import {
   formatFileSize,
   type PdfInspectionResult,
 } from '../utils/pdfHelpers';
+import { runBatchChecks, type BatchDrawing } from '../lib/batchChecks';
 
 export interface BatchAuditConfig {
   standard: AuditStandard;
@@ -138,6 +139,27 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
 
   const currentConfigLabel = formatBatchConfigLabel(currentConfig);
 
+  const batchIssues = React.useMemo(() => {
+    if (completedItems.length < 2) return [];
+    const drawings: BatchDrawing[] = completedItems
+      .map((item) => {
+        if (item.auditState.status !== 'complete') return null;
+        const report = item.auditState.report;
+        const sheets = Array.isArray(report.sheetFacts)
+          ? report.sheetFacts
+          : report.sheetFacts
+            ? [report.sheetFacts]
+            : [];
+        return {
+          fileName: item.file.name,
+          pageCount: report.pageCount,
+          sheets,
+        };
+      })
+      .filter((entry): entry is BatchDrawing => entry !== null);
+    return runBatchChecks(drawings);
+  }, [completedItems]);
+
   const handleExportCombinedMarkdown = () => {
     const reports = completedItems
       .map((item) =>
@@ -155,9 +177,21 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
       `- **Drawings Completed:** ${reports.length} of ${totalCount}`,
       `- **Total Findings:** P0 (${totals.P0}) · P1 (${totals.P1}) · P2 (${totals.P2}) · P3 (${totals.P3})`,
       `- **Generated:** ${new Date().toISOString()}`,
-      '',
-      '---',
     ];
+
+    if (batchIssues.length > 0) {
+      sections.push(
+        '',
+        '## Cross-drawing checks',
+        '',
+        ...batchIssues.map(
+          (issue) =>
+            `- **${issue.priority}** (${issue.kind}): ${issue.message} — _Files: ${issue.files.join(', ')}_`,
+        ),
+      );
+    }
+
+    sections.push('', '---');
 
     reports.forEach(({ fileName, report }, idx) => {
       sections.push(
@@ -331,6 +365,47 @@ export const BatchQueuePanel: React.FC<BatchQueuePanelProps> = ({
           />
         </div>
       </div>
+
+      {/* Cross-drawing Checks */}
+      {batchIssues.length > 0 && (
+        <section
+          aria-label="Cross-drawing checks"
+          className="rounded-lg border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30 px-4 py-3 space-y-2"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+              Cross-drawing checks
+            </h3>
+            <span className="text-xs font-mono tabular-nums font-semibold text-amber-800 dark:text-amber-300">
+              {batchIssues.length} {batchIssues.length === 1 ? 'issue' : 'issues'}
+            </span>
+          </div>
+          <ul className="space-y-1.5">
+            {batchIssues.map((issue, idx) => (
+              <li
+                key={`${issue.kind}-${idx}`}
+                className="text-xs leading-relaxed text-slate-800 dark:text-slate-200"
+              >
+                <span
+                  className={`font-mono font-semibold mr-2 ${
+                    issue.priority === 'P1'
+                      ? 'text-orange-700 dark:text-orange-400'
+                      : 'text-amber-700 dark:text-amber-400'
+                  }`}
+                >
+                  {issue.priority}
+                </span>
+                <span>{issue.message}</span>
+                {issue.files.length > 0 && (
+                  <span className="block mt-0.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    Files: {issue.files.join(', ')}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Sequential Drawing Queue Rows */}
       <ul className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900">

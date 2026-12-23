@@ -25,6 +25,19 @@ import {
   parseDatumLettersFromReference,
   parseModelJsonResponse,
 } from './src/utils/auditResponseCleanup.ts';
+import {
+  applyDocumentLevelFacts,
+  extractSheetFacts,
+  formatSheetFactsForPrompt,
+  type SheetFacts,
+  type SheetTextInput,
+} from './src/lib/sheetFacts.ts';
+import {
+  applyFindingPolicy,
+  CitationIndex,
+  textLayerFindings,
+  type SuppressedFinding,
+} from './src/lib/findingPolicy.ts';
 
 type AuditPriority = 'P0' | 'P1' | 'P2' | 'P3';
 type AuditStandard = 'ASME Y14.5-2018' | 'ISO 1101:2017';
@@ -59,6 +72,7 @@ interface RulebookDigest {
   standard: AuditStandard;
   rulebookFile: string;
   ruleCount: number;
+  citationIds: string[];
   validRuleIds: Set<string>;
   digestText: string;
   systemInstruction: string;
@@ -105,6 +119,8 @@ interface AuditRequestBody {
   sheet1Summary?: string;
   pageText?: string;
   titleBlockText?: string;
+  sheetInput?: SheetTextInput;
+  allSheetInputs?: SheetTextInput[];
   mockReplay?: boolean;
 }
 
@@ -209,6 +225,9 @@ interface ReconcileFindingInput {
   recommendedFix: string;
   asmeCitation?: string;
   unverifiedCitation?: boolean;
+  citationStatus?: 'valid' | 'unknown' | 'none';
+  source?: 'model' | 'text-layer';
+  policyNote?: string;
   costImpact: boolean;
   category: string;
   auditScope?: AuditFindingScope;
@@ -225,6 +244,7 @@ interface ReconcileFindingsRequestBody {
   weldingStandard?: string | null;
   sheet1Summary?: string;
   findings?: ReconcileFindingInput[];
+  suppressedFindings?: SuppressedFinding<ReconcileFindingInput>[];
   definedDatums?: DefinedDatumInfo[];
   featureControlFrames?: FeatureControlFrameInfo[];
   reasoningDepth?: 'standard' | 'deep';
@@ -667,6 +687,7 @@ function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
     standard,
     rulebookFile,
     ruleCount: allRules.length,
+    citationIds: allRules.map((r) => r.citation_id),
     validRuleIds: buildValidRuleIdSet(allRules),
     digestText,
     systemInstruction: buildSystemInstruction(standard, allRules.length, digestText),
@@ -682,6 +703,7 @@ interface WeldingRulebookDigest {
   standard: WeldingStandard;
   rulebookFile: string;
   ruleCount: number;
+  citationIds: string[];
   validRuleIds: Set<string>;
   digestText: string;
 }
@@ -704,6 +726,7 @@ function loadWeldingRulebookDigest(standard: WeldingStandard): WeldingRulebookDi
     standard,
     rulebookFile: file,
     ruleCount: rules.length,
+    citationIds: rules.map((r) => r.citation_id),
     validRuleIds: buildValidRuleIdSet(rules),
     digestText: compactLines.join('\n'),
   };
@@ -713,6 +736,53 @@ const WELDING_RULEBOOKS: Record<WeldingStandard, WeldingRulebookDigest> = {
   'AWS A2.4:2007': loadWeldingRulebookDigest('AWS A2.4:2007'),
   'ISO 2553:2019': loadWeldingRulebookDigest('ISO 2553:2019'),
 };
+
+function sanitizeSheetTextInput(raw: unknown, fallbackPageNumber: number): SheetTextInput | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.items)) return null;
+  const pageNumber =
+    typeof obj.pageNumber === 'number' && Number.isFinite(obj.pageNumber) && obj.pageNumber >= 1
+      ? Math.floor(obj.pageNumber)
+      : fallbackPageNumber;
+  const widthPt =
+    typeof obj.widthPt === 'number' && Number.isFinite(obj.widthPt) && obj.widthPt >= 0
+      ? obj.widthPt
+      : 0;
+  const heightPt =
+    typeof obj.heightPt === 'number' && Number.isFinite(obj.heightPt) && obj.heightPt >= 0
+      ? obj.heightPt
+      : 0;
+  const items = obj.items.filter((item): item is string => typeof item === 'string');
+  return { pageNumber, widthPt, heightPt, items };
+}
+
+function resolveRequestSheetFacts(
+  body: AuditRequestBody,
+  sheetNumber: number | undefined,
+  totalPages: number,
+): { facts: SheetFacts | null; allFacts: SheetFacts[] | null } {
+  const sanitizedInput = sanitizeSheetTextInput(body.sheetInput, sheetNumber ?? 1);
+  if (!sanitizedInput) {
+    return { facts: null, allFacts: null };
+  }
+  const sanitizedAll = Array.isArray(body.allSheetInputs)
+    ? body.allSheetInputs
+        .map((item, idx) => sanitizeSheetTextInput(item, idx + 1))
+        .filter((item): item is SheetTextInput => item !== null)
+    : [];
+
+  if (totalPages > 1 && sanitizedAll.length > 0) {
+    const merged = applyDocumentLevelFacts(sanitizedAll.map((input) => extractSheetFacts(input)));
+    const current =
+      merged.find((p) => p.pageNumber === sanitizedInput.pageNumber) ??
+      extractSheetFacts(sanitizedInput);
+    return { facts: current, allFacts: merged };
+  }
+
+  const single = extractSheetFacts(sanitizedInput);
+  return { facts: single, allFacts: [single] };
+}
 
 const ASSEMBLY_BOM_AUDIT_INSTRUCTIONS = `=== ASSEMBLY DRAWING & BOM-TO-BALLOON VERIFICATION (ACTIVE) ===
 The user indicated that this drawing represents an ASSEMBLY. In addition to the base GD&T/GPS audit, you MUST thoroughly verify:
@@ -2560,6 +2630,16 @@ async function startServer() {
         return;
       }
 
+      const { facts: sheetFacts, allFacts: allSheetFacts } = resolveRequestSheetFacts(
+        body,
+        sheetNumber,
+        totalPages,
+      );
+      const citationIndex = new CitationIndex([
+        ...activeRulebook.citationIds,
+        ...(activeWelding?.citationIds ?? []),
+      ]);
+
       if (isDevMockReplayEnabled(body.mockReplay)) {
         const targetSheet = sheetNumber ?? 1;
         const saved = findSavedReplayReport(fileName);
@@ -2588,12 +2668,28 @@ async function startServer() {
 
         const extractedPageText = sanitizeExtractedPageText(body.pageText);
         const extractedTitleBlockText = sanitizeExtractedPageText(body.titleBlockText);
-        const finalReplayFindings = appendMissingTitleBlockFindings(
+        const tbReplayFindings = appendMissingTitleBlockFindings(
           normalizedReplayFindings,
           extractedPageText,
           extractedTitleBlockText || undefined,
           sheetNumber,
           activeRulebook.standard,
+        );
+        const replayPolicyResult = applyFindingPolicy(tbReplayFindings, sheetFacts, citationIndex);
+        const replayTextFindings = sheetFacts
+          ? textLayerFindings({
+              facts: sheetFacts,
+              totalPagesInFile: totalPages,
+              includeDocumentLevel: !sheetNumber || sheetNumber === 1,
+            })
+          : [];
+        const finalReplayFindings = [...replayPolicyResult.findings, ...replayTextFindings].sort(
+          (a, b) => {
+            const priorityDelta =
+              PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+            if (priorityDelta !== 0) return priorityDelta;
+            return a.pageNumber - b.pageNumber;
+          },
         );
 
         const replayModeTag = saved && savedFindingsForRequest.length > 0 ? 'dev-replay' : 'dev-mock';
@@ -2614,6 +2710,8 @@ async function startServer() {
           executive_summary: executiveSummary,
           generalAssessment: executiveSummary,
           findings: finalReplayFindings,
+          ...(allSheetFacts ? { sheetFacts: allSheetFacts } : {}),
+          suppressedFindings: replayPolicyResult.suppressed,
           markdown,
           analyzedAt: new Date().toISOString(),
           rulebookVersion: effectiveRulebookVersion,
@@ -2654,8 +2752,12 @@ async function startServer() {
         ? `\n\n=== EXTRACTED PDF TEXT LAYER (SHEET ${sheetNumber ?? 1}) ===\nThe text below was extracted directly from the PDF text layer via pdf.js. Trust this extracted text for exact numbers, dimensions, tolerances, part numbers, revisions, and notes whenever present; use the drawing image/PDF for geometry, views, symbols, leader attachments, and spatial layout.\n${extractedPageText}\n=== END EXTRACTED PDF TEXT LAYER ===`
         : '';
 
+      const sheetFactsBlock = sheetFacts
+        ? `\n\n${formatSheetFactsForPrompt(sheetFacts, totalPages)}`
+        : '';
+
       parts.push({
-        text: `${documentScopePrompt}${sheet1ContextText}${extractedTextBlock}
+        text: `${documentScopePrompt}${sheet1ContextText}${extractedTextBlock}${sheetFactsBlock}
 
 Evaluate all visible views, sections, dimensions, tolerance indicators / feature control frames, datum references, general notes, tolerances, material/finish callouts, and title block information against the ${effectiveRulebookVersion} rulebook and practical manufacturing / cost-driver best practices. Explicitly verify that every datum referenced in any feature control frame is defined on the drawing (or Sheet 1 Context) and that every Position and Profile callout references enough datums to constrain the feature.
 ${assemblyScopeLine}
@@ -2761,10 +2863,25 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
             )
           : titleBlockCheckedFindings;
 
+      const policyResult = applyFindingPolicy(checkedFindings, sheetFacts, citationIndex);
+      const deterministicTextFindings = sheetFacts
+        ? textLayerFindings({
+            facts: sheetFacts,
+            totalPagesInFile: totalPages,
+            includeDocumentLevel: !sheetNumber || sheetNumber === 1,
+          })
+        : [];
+      const finalFindings = [...policyResult.findings, ...deterministicTextFindings].sort((a, b) => {
+        const priorityDelta =
+          PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+        if (priorityDelta !== 0) return priorityDelta;
+        return a.pageNumber - b.pageNumber;
+      });
+
       const markdown = formatMarkdownReport(
         drawingName,
         executiveSummary,
-        checkedFindings,
+        finalFindings,
         activeWelding?.standard ?? null,
       );
 
@@ -2772,7 +2889,9 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         drawingName,
         executive_summary: executiveSummary,
         generalAssessment: executiveSummary,
-        findings: checkedFindings,
+        findings: finalFindings,
+        ...(allSheetFacts ? { sheetFacts: allSheetFacts } : {}),
+        suppressedFindings: policyResult.suppressed,
         definedDatums: normalizedDefinedDatums,
         featureControlFrames: normalizedFeatureControlFrames,
         markdown,
@@ -3061,6 +3180,9 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
           ? Math.floor(body.totalPages)
           : 2;
       const inputFindings = Array.isArray(body.findings) ? body.findings : [];
+      const suppressedFindings = Array.isArray(body.suppressedFindings)
+        ? body.suppressedFindings
+        : [];
       const normalizedDefinedDatums = normalizeDefinedDatums(body.definedDatums, 1, totalPages);
       const normalizedFeatureControlFrames = normalizeFeatureControlFrames(
         body.featureControlFrames,
@@ -3085,6 +3207,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
             : `Completed ${selectedStandard} review across all ${totalPages} drawing sheets with no actionable issues identified.`;
         res.json({
           findings: deterministicOnlyFindings,
+          suppressedFindings,
           executive_summary: summary,
           markdown: formatMarkdownReport(
             drawingName,
@@ -3168,14 +3291,15 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
           });
         }
 
-        dedupedFindings.sort((a, b) => {
+        const guardedReplayFindings = applyReconcileGuard(inputFindings, dedupedFindings).findings;
+        guardedReplayFindings.sort((a, b) => {
           const priorityDelta = PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
           if (priorityDelta !== 0) return priorityDelta;
           return a.pageNumber - b.pageNumber;
         });
 
         const checkedReplayFindings = appendDatumAndFcfConstraintFindings(
-          dedupedFindings,
+          guardedReplayFindings,
           normalizedDefinedDatums,
           normalizedFeatureControlFrames,
           selectedStandard,
@@ -3195,6 +3319,7 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
 
         res.json({
           findings: checkedReplayFindings,
+          suppressedFindings,
           executive_summary: executiveSummary,
           markdown,
           usage: createEmptyAuditUsage(),
@@ -3380,6 +3505,7 @@ Tasks:
 
       res.json({
         findings: finalReconciledFindings,
+        suppressedFindings,
         executive_summary: executiveSummary,
         markdown,
         usage,
