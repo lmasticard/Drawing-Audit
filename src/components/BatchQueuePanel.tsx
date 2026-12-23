@@ -18,6 +18,7 @@ import type { PreviousRevisionContext } from '../services/drawingAudit';
 import {
   addAuditUsage,
   createEmptyAuditUsage,
+  type AuditReasoningDepth,
   type AuditRunState,
   type AuditStandard,
   type WeldingStandard,
@@ -33,6 +34,7 @@ export interface BatchAuditConfig {
   isAssembly: boolean;
   isWelded: boolean;
   weldingStandard: WeldingStandard | null;
+  reasoningDepth: AuditReasoningDepth;
 }
 
 export type BatchItemStatus = 'queued' | 'analyzing' | 'complete' | 'error' | 'cancelled';
@@ -51,13 +53,14 @@ export interface BatchAuditItem {
 }
 
 export function formatBatchConfigLabel(config: BatchAuditConfig): string {
+  const depthLabel = config.reasoningDepth === 'deep' ? 'Deep' : 'Standard';
   if (config.isAssembly && config.isWelded && config.weldingStandard) {
-    return `${config.standard} + ${config.weldingStandard}`;
+    return `${config.standard} + ${config.weldingStandard} · ${depthLabel}`;
   }
   if (config.isAssembly) {
-    return `${config.standard} (Assembly)`;
+    return `${config.standard} (Assembly) · ${depthLabel}`;
   }
-  return config.standard;
+  return `${config.standard} · ${depthLabel}`;
 }
 
 interface BatchQueuePanelProps {

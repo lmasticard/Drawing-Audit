@@ -59,6 +59,8 @@ export const WELDING_STANDARDS: Record<
 
 export type AuditFindingScope = 'gdt' | 'welding';
 
+export type AuditReasoningDepth = 'standard' | 'deep';
+
 export type FindingReviewDecision = 'accepted' | 'rejected' | 'false_positive';
 
 export const FINDING_REVIEW_DECISION_LABELS: Record<FindingReviewDecision, string> = {
@@ -250,6 +252,7 @@ export interface DrawingAuditReport {
   sheetFingerprints?: string[];
   sheet1Summary?: string;
   revisionDiff?: RevisionDiffSummary;
+  reasoningDepth?: AuditReasoningDepth;
   usage?: AuditUsageSummary;
 }
 
@@ -277,6 +280,7 @@ export interface BenchmarkDrawingRecord {
   executive_summary: string;
   decisionCounts: FindingDecisionCounts;
   findings: AuditFinding[];
+  reasoningDepth?: AuditReasoningDepth;
   usage?: AuditUsageSummary;
 }
 

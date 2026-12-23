@@ -23,8 +23,8 @@
   },
   "summary": {
     "total_rules": 36,
-    "mandatory_rules": 25,
-    "recommended_rules": 7,
+    "mandatory_rules": 24,
+    "recommended_rules": 8,
     "default_interpretation_rules": 4,
     "forbidden_or_deprecated_rules": 4,
     "sections_covered": [
@@ -50,8 +50,8 @@
         "section_code": "TH",
         "title": "Section 3: Thread Callouts (ASME Y14.6 / ASME B1.1 / ISO 6410-1 / ISO 965-1)",
         "rule_count": 12,
-        "mandatory_count": 8,
-        "recommended_count": 3,
+        "mandatory_count": 7,
+        "recommended_count": 4,
         "default_interpretation_count": 1,
         "forbidden_or_deprecated_count": 0
       }
@@ -464,15 +464,15 @@
       "section": "Section 3: Thread Callouts (ASME Y14.6 / ASME B1.1 / ISO 6410-1 / ISO 965-1)",
       "category": "ISO Metric Thread Designation",
       "title": "Complete ISO Metric Thread Designation (M, Size, Pitch, and Tolerance Class)",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "enforcement_level": "SHOULD_RECOMMENDED",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": false,
       "applies_to": ["2D_ORTHOGRAPHIC", "3D_MBD"],
       "visual_syntax_triggers": ["M3 THREADED", "M4 THREADED", "M6", "M8", "6H", "6g"],
-      "audit_check": "Per ISO 965-1 Clause 11 (and ASME B1.13M), ISO metric screw thread callouts SHALL specify the 'M' prefix, nominal diameter, pitch (mandatory for fine pitch; recommended for coarse pitch), and tolerance class (e.g., '6H' for internal threads, '6g' for external threads), such as 'M4 x 0.7 - 6H'. Bare callouts like 'M4 THREADED' or 'M8 TAP' omit pitch and tolerance class, creating inspection ambiguity.",
-      "pass_condition": "Metric thread callout includes full designation with pitch and tolerance class (e.g., M4 x 0.7 - 6H or M4-6H for standard coarse pitch with general note).",
-      "fail_condition": "Drawing uses bare informal callouts like 'M4 THREADED', 'M3 TAP', or 'M8' without specifying pitch (when fine or ambiguous) or tolerance class (e.g., 6H/6g).",
-      "remediation": "Specify the full ISO metric thread designation including pitch and tolerance class (e.g., M4 x 0.7 - 6H for internal or M4 x 0.7 - 6g for external threads)."
+      "audit_check": "Per ISO 965-1:2013 Clause 11 (and ISO 261), an ISO metric screw thread designation specifies the 'M' prefix, nominal diameter, pitch (mandatory for fine-pitch threads; conventionally omitted for standard coarse-pitch threads), and tolerance class. When the tolerance class is omitted, ISO 965-1 specifies medium tolerance quality by default (6H for internal threads >= M1.6 and 6g for external threads >= M1.6; 5H/6h for <= M1.4) with normal engagement length. A missing pitch on a fine-pitch thread is a compliance finding, whereas an omitted tolerance class on a standard thread is only a suggestion (P3) to state 6H/6g explicitly for shop-floor clarity.",
+      "pass_condition": "Fine-pitch metric threads explicitly specify the pitch (e.g., 'M10 x 1.25 - 6H'), and metric threads state the tolerance class explicitly (e.g., 'M4 - 6H' or 'M4 x 0.7 - 6H') or intentionally rely on the ISO 965-1 medium default (6H internal / 6g external) for standard coarse threads.",
+      "fail_condition": "A fine-pitch metric thread omits its pitch (report as a finding), or a standard metric thread omits its tolerance class where explicitly adding 6H/6g (or a general thread note) is warranted as a suggestion (P3).",
+      "remediation": "Always specify 'x pitch' on fine-pitch metric threads (e.g., M10 x 1.25 - 6H), and consider stating the tolerance class explicitly (e.g., 6H internal or 6g external) when relying on the ISO 965-1 medium default."
     },
     {
       "rule_id": "TH-03-003",

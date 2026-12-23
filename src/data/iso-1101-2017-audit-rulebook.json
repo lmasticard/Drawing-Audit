@@ -22,19 +22,19 @@
     }
   },
   "summary": {
-    "total_rules": 163,
-    "mandatory_rules": 120,
+    "total_rules": 161,
+    "mandatory_rules": 119,
     "recommended_rules": 14,
-    "default_interpretation_rules": 29,
+    "default_interpretation_rules": 28,
     "forbidden_or_deprecated_rules": 46,
     "sections_covered": [
       {
         "section_code": "01",
         "title": "Foreword, Introduction, and Clauses 1–3: Scope, ISO GPS Principles, and Definitions",
-        "rule_count": 13,
-        "mandatory_count": 6,
+        "rule_count": 11,
+        "mandatory_count": 5,
         "recommended_count": 2,
-        "default_interpretation_count": 5,
+        "default_interpretation_count": 4,
         "forbidden_or_deprecated_count": 1
       },
       {
@@ -139,29 +139,6 @@
     ]
   },
   "rules": [
-    {
-      "rule_id": "ISO1101-01-001",
-      "citation_id": "ISO-1101-2017 Foreword",
-      "section": "Foreword, Introduction, and Clauses 1–3: Scope, ISO GPS Principles, and Definitions",
-      "category": "Standard Edition & Revision",
-      "title": "Fourth Edition Supersedes ISO 1101:2012 and Cor.1:2013",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": false,
-      "applies_to": [
-        "TITLE_BLOCK",
-        "GENERAL_NOTES"
-      ],
-      "visual_syntax_triggers": [
-        "Title Block",
-        "ISO 1101 Reference",
-        "ISO 8015 Reference"
-      ],
-      "audit_check": "When ISO 1101:2017 is invoked, drawings SHALL comply with the fourth-edition rules (including mandatory direction features for conical roundness, explicit SZ/CZ/UF with all-around/all-over, replacement of 'from-to' by 'between', and standardized filtering/association/constraint syntax) rather than superseded ISO 1101:2012 conventions.",
-      "pass_condition": "Title block or general notes cite ISO 1101:2017 (or ISO 8015 with 2017-compliant indications) and all tolerances follow fourth-edition syntax.",
-      "fail_condition": "Drawing invokes ISO 1101:2017 (or undated ISO GPS) yet uses superseded 2012/1983 syntax or conflicting edition references.",
-      "remediation": "Update drawing annotations to ISO 1101:2017 rules and explicitly state the governing ISO GPS standard edition in the title block."
-    },
     {
       "rule_id": "ISO1101-01-002",
       "citation_id": "ISO-1101-2017 Introduction",
@@ -325,29 +302,6 @@
       "pass_condition": "All drawing views use standard ISO 128 line conventions consistently.",
       "fail_condition": "Non-standard or ambiguous line styles are used for outlines, hidden features, restricted areas, or projected features.",
       "remediation": "Apply ISO 128-24 standardized line types across all orthographic views."
-    },
-    {
-      "rule_id": "ISO1101-01-009",
-      "citation_id": "ISO-1101-2017 1",
-      "section": "Foreword, Introduction, and Clauses 1–3: Scope, ISO GPS Principles, and Definitions",
-      "category": "Scope & Projection Neutrality",
-      "title": "Projection Method and Unit Independence",
-      "enforcement_level": "DEFAULT_INTERPRETATION",
-      "default_audit_severity": "question",
-      "is_forbidden_or_deprecated": false,
-      "applies_to": [
-        "TITLE_BLOCK",
-        "2D_ORTHOGRAPHIC"
-      ],
-      "visual_syntax_triggers": [
-        "Projection Symbol",
-        "Unit Declaration",
-        "Title Block"
-      ],
-      "audit_check": "ISO 1101:2017 principles apply equally to first-angle or third-angle projection and any linear measurement unit, so the drawing MUST unambiguously declare its projection method and measurement unit in the title block.",
-      "pass_condition": "Title block clearly specifies projection symbol (first-angle or third-angle) and unit (e.g., mm).",
-      "fail_condition": "Projection symbol or linear unit is missing from the title block, creating view-orientation or scale ambiguity.",
-      "remediation": "Add the ISO projection method symbol and primary measurement unit to the title block."
     },
     {
       "rule_id": "ISO1101-01-010",
@@ -3378,7 +3332,7 @@
       "category": "Deprecated Practice (ISO 1101:2012)",
       "title": "Deprecated: Obsolete 'LE' (Line Element) Modifier",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": true,
       "applies_to": [
         "2D_ORTHOGRAPHIC",

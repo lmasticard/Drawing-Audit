@@ -41,10 +41,10 @@
   },
   "summary": {
     "total_rules": 74,
-    "mandatory_rules": 55,
-    "recommended_rules": 15,
+    "mandatory_rules": 52,
+    "recommended_rules": 18,
     "default_interpretation_rules": 4,
-    "forbidden_or_deprecated_rules": 12,
+    "forbidden_or_deprecated_rules": 5,
     "system_breakdown": {
       "both_systems": 65,
       "system_a_only": 5,
@@ -64,8 +64,8 @@
         "section_code": "03",
         "title": "Clause 3: Terms, Definitions, and Deprecated Terminology",
         "rule_count": 6,
-        "mandatory_count": 4,
-        "recommended_count": 0,
+        "mandatory_count": 1,
+        "recommended_count": 3,
         "default_interpretation_count": 2,
         "forbidden_or_deprecated_count": 3
       },
@@ -76,7 +76,7 @@
         "mandatory_count": 22,
         "recommended_count": 8,
         "default_interpretation_count": 1,
-        "forbidden_or_deprecated_count": 4
+        "forbidden_or_deprecated_count": 2
       },
       {
         "section_code": "05",
@@ -85,7 +85,7 @@
         "mandatory_count": 20,
         "recommended_count": 0,
         "default_interpretation_count": 1,
-        "forbidden_or_deprecated_count": 5
+        "forbidden_or_deprecated_count": 0
       },
       {
         "section_code": "06",
@@ -348,7 +348,7 @@
     },
     {
       "rule_id": "ISO2553-01-002",
-      "citation_id": "ISO-2553-2019 1",
+      "citation_id": "ISO-2553-2019 4.3",
       "section": "Foreword, Introduction & Clauses 1–2: Scope, System Segregation, and Normative References",
       "category": "Scope & System Suffix Interpretation",
       "title": "Strict Applicability of System A (Dual Reference Line) vs. System B (Single Reference Line) Rules",
@@ -429,8 +429,8 @@
       "category": "Deprecated Terminology",
       "title": "Prohibition of Deprecated Term 'Sealing Run' (Use 'Back Run')",
       "system_applicability": "BOTH_SYSTEMS",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "enforcement_level": "SHOULD_RECOMMENDED",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": true,
       "applies_to": [
         "GENERAL_NOTES",
@@ -525,8 +525,8 @@
       "category": "Deprecated Terminology",
       "title": "Prohibition of Deprecated Term 'Weld Metal Thickness' (Use 'Penetration Depth' / 'Deposit Thickness')",
       "system_applicability": "BOTH_SYSTEMS",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "enforcement_level": "SHOULD_RECOMMENDED",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": true,
       "applies_to": [
         "GENERAL_NOTES",
@@ -549,8 +549,8 @@
       "category": "Stake Weld Applicability",
       "title": "Stake Weld Restricted to Laser or Electron Beam T-Joints Irradiated Through Horizontal Flange",
       "system_applicability": "BOTH_SYSTEMS",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "enforcement_level": "SHOULD_RECOMMENDED",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -916,7 +916,7 @@
       "title": "Standard Supplementary Symbols and Placement Conform to Table 3",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -931,7 +931,7 @@
         "Spacer",
         "Consumable Insert"
       ],
-      "audit_check": "[BOTH SYSTEMS] Supplementary symbols (flat/flush, convex, concave contour, toes blended smoothly, permanent backing strip 'M', removable backing strip 'MR', consumable insert, spacer, back run/backing weld, melt-through, weld-all-around, point-to-point, field weld, and staggered intermittent 'Z') SHALL conform strictly to Table 3 shapes and placement.",
+      "audit_check": "[BOTH SYSTEMS] Supplementary symbols (flat/flush, convex, concave contour, toes blended smoothly, permanent backing strip 'M', removable backing strip 'MR', consumable insert, spacer, back run/backing weld, melt-through, weld-all-around, point-to-point, field weld, and staggered intermittent 'Z') SHALL conform strictly to Table 3 shapes and placement. (Unverified against the full standard; report as a question.)",
       "pass_condition": "All supplementary glyphs match ISO 2553 Table 3 forms and positions relative to the elementary symbol and reference line.",
       "fail_condition": "Non-standard shapes or free-text substitutions are used in place of Table 3 supplementary symbols, or permanent/removable backing strips omit the required 'M'/'MR' distinction.",
       "remediation": "Replace non-standard glyphs with the exact ISO 2553 Table 3 supplementary symbols and specify 'M' (permanent) or 'MR' (removable) on backing strips."
@@ -944,7 +944,7 @@
       "title": "Contour Symbols and Smooth Toe Blending Combined with Surface Finish Symbols",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -956,7 +956,7 @@
         "Toes Blended Smoothly",
         "ISO 1302"
       ],
-      "audit_check": "[BOTH SYSTEMS] Where a required weld face contour (flat/flush, convex, concave) or smooth weld-toe blending requires specific mechanical finishing or surface roughness, the contour supplementary symbol SHOULD be combined with standard ISO surface texture symbols (ISO 1302 / ISO 21920) or finishing notes in the tail.",
+      "audit_check": "[BOTH SYSTEMS] Where a required weld face contour (flat/flush, convex, concave) or smooth weld-toe blending requires specific mechanical finishing or surface roughness, the contour supplementary symbol SHOULD be combined with standard ISO surface texture symbols (ISO 1302 / ISO 21920) or finishing notes in the tail. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Contour symbols requiring grinding/machining specify the required finishing method or ISO surface texture symbol rather than leaving finishing ambiguous.",
       "fail_condition": "A flush contour symbol is used on a fatigue-critical joint with no indication of whether as-welded flush or ground/machined flush is required.",
       "remediation": "Clarify whether flush/smooth-toe contour is as-welded or postweld finished via an ISO surface texture symbol or explicit tail note."
@@ -969,8 +969,8 @@
       "title": "Weld-All-Around Circle Placement and Continuous Same-Plane/Same-Type Restrictions",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
       ],
@@ -980,7 +980,7 @@
         "Abrupt Geometry Change",
         "Closed Periphery"
       ],
-      "audit_check": "[BOTH SYSTEMS] The weld-all-around symbol (circle centered at the junction of the arrow line and reference line) SHALL be used ONLY for a continuous closed-loop weld of the SAME weld type and SAME dimensions lying in a continuous periphery; it SHALL NOT be used where weld type or size changes around the perimeter (e.g., rectangular/square HSS tubing mixing fillet and flare-bevel sides), where the weld is intermittent/discontinuous, or in place of double-sided symbols.",
+      "audit_check": "[BOTH SYSTEMS] The weld-all-around symbol (circle centered at the junction of the arrow line and reference line) SHALL be used ONLY for a continuous closed-loop weld of the SAME weld type and SAME dimensions lying in a continuous periphery; it SHALL NOT be used where weld type or size changes around the perimeter (e.g., rectangular/square HSS tubing mixing fillet and flare-bevel sides), where the weld is intermittent/discontinuous, or in place of double-sided symbols. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Weld-all-around circle sits cleanly at the arrow-reference junction and governs a continuous closed periphery of uniform weld type and size.",
       "fail_condition": "Weld-all-around circle is applied to an open-ended joint, a multi-plane path where weld type changes (e.g., fillet to flare-bevel), or an intermittent weld.",
       "remediation": "Remove the weld-all-around symbol where geometry, weld type, or size changes; use multiple arrows, point-to-point symbols (4.5.3), or separate welding symbols instead."
@@ -993,7 +993,7 @@
       "title": "Welds of the Same Type Made Continuously from Point to Point Between Defined Points",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1005,7 +1005,7 @@
         "Continuous Around Corners",
         "Partial Perimeter"
       ],
-      "audit_check": "[BOTH SYSTEMS] When a weld of the same type and size continues across changes in direction between two specific points without forming a closed loop, the point-to-point supplementary symbol (or explicit point designators, e.g., A to B, shown both on the drawing and in the welding symbol) SHALL unambiguously identify the start and termination points.",
+      "audit_check": "[BOTH SYSTEMS] When a weld of the same type and size continues across changes in direction between two specific points without forming a closed loop, the point-to-point supplementary symbol (or explicit point designators, e.g., A to B, shown both on the drawing and in the welding symbol) SHALL unambiguously identify the start and termination points. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Start and end points (e.g., A and B) are clearly labeled on the drawing geometry and matched in the welding symbol callout.",
       "fail_condition": "A continuous partial-perimeter weld wrapping around corners uses either an invalid weld-all-around circle or a single arrow without defining the start and stop points.",
       "remediation": "Mark the exact start and termination points on the drawing (e.g., A and B) and apply the ISO 2553 Clause 4.5.3 point-to-point notation."
@@ -1018,7 +1018,7 @@
       "title": "Field Weld Flag Placed at Junction of Arrow Line and Reference Line",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1028,7 +1028,7 @@
         "Site Weld",
         "Arrow-Reference Junction"
       ],
-      "audit_check": "[BOTH SYSTEMS] Welds to be made outside workshops at the place of final installation (field/site welds, Clause 3.22) SHALL be designated by placing the filled field weld flag perpendicular to the reference line at the junction of the arrow line and the reference line.",
+      "audit_check": "[BOTH SYSTEMS] Welds to be made outside workshops at the place of final installation (field/site welds, Clause 3.22) SHALL be designated by placing the filled field weld flag perpendicular to the reference line at the junction of the arrow line and the reference line. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Filled field weld flag is positioned precisely at the junction of the arrow line and reference line.",
       "fail_condition": "Field weld flag is drawn hollow/unfilled, placed at the tail or mid-span of the reference line, or omitted while notes call for site welding.",
       "remediation": "Place the standard filled field weld flag at the junction of the arrow line and reference line."
@@ -1041,7 +1041,7 @@
       "title": "Root Reinforcement (Melt-Through) Placed Opposite Elementary Butt Symbol for One-Sided Welds",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1052,7 +1052,7 @@
         "Root Reinforcement",
         "One-Sided Butt Weld"
       ],
-      "audit_check": "[BOTH SYSTEMS] When complete penetration with specified root reinforcement (melt-through) is required on a butt weld made from one side, the melt-through supplementary symbol SHALL be placed on the opposite side of the reference line from the elementary weld symbol (dashed line side in System A; opposite side in System B).",
+      "audit_check": "[BOTH SYSTEMS] When complete penetration with specified root reinforcement (melt-through) is required on a butt weld made from one side, the melt-through supplementary symbol SHALL be placed on the opposite side of the reference line from the elementary weld symbol (dashed line side in System A; opposite side in System B). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Melt-through semicircular symbol sits directly opposite the elementary butt weld symbol across the reference line (with optional contour/height if specified).",
       "fail_condition": "Melt-through symbol is placed on the same side as the butt weld symbol or applied simultaneously with a double-sided groove weld symbol.",
       "remediation": "Place the melt-through supplementary symbol opposite the elementary weld symbol on single-sided butt welds."
@@ -1065,7 +1065,7 @@
       "title": "Distinction Between Complete-Penetration and Partial-Penetration Flanged Butt and Flanged Corner Welds (Tables 4 & 5)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1079,7 +1079,7 @@
         "Table 5",
         "Edge Weld"
       ],
-      "audit_check": "[BOTH SYSTEMS] Per Clause 4.5.6 and Tables 4 & 5, complete-penetration welds on flanged butt joints SHALL be represented by the flanged butt symbol (Table 1 No. 20.1) or edge weld symbol with melt-through (per System A/B Table 4–5 conventions), whereas partial-penetration welds on flanged butt or flanged corner joints SHALL use the edge weld symbol (No. 19) with specified penetration depth 's' (and flange dimensions drawn on the part view, not inside the welding symbol).",
+      "audit_check": "[BOTH SYSTEMS] Per Clause 4.5.6 and Tables 4 & 5, complete-penetration welds on flanged butt joints SHALL be represented by the flanged butt symbol (Table 1 No. 20.1) or edge weld symbol with melt-through (per System A/B Table 4–5 conventions), whereas partial-penetration welds on flanged butt or flanged corner joints SHALL use the edge weld symbol (No. 19) with specified penetration depth 's' (and flange dimensions drawn on the part view, not inside the welding symbol). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Flanged butt and flanged corner welds match Table 4 and Table 5 conventions for complete vs. partial penetration, with bend radii and flange heights dimensioned on the drawing.",
       "fail_condition": "A partial-penetration flanged joint uses a flanged butt symbol with no penetration depth, or double-edge symbols are erroneously applied to a flanged joint instead of edge + flare-groove.",
       "remediation": "Apply ISO 2553 Tables 4 and 5 symbols for flanged butt and flanged corner joints, specifying 's' for partial penetration and dimensioning flange geometry on the drawing."
@@ -1092,7 +1092,7 @@
       "title": "Arrow Line Angle, Joint Contact, and Prohibition of Ambiguous Horizontal Arrow",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1102,7 +1102,7 @@
         "135 Degrees",
         "Joint Line Contact"
       ],
-      "audit_check": "[BOTH SYSTEMS] The arrow line SHALL terminate in an arrowhead touching a continuous visible line representing the joint (avoiding hidden lines where possible), SHALL connect to either end of the continuous reference line at an angle (generally 135°), and SHALL NOT be a horizontal extension parallel to the reference line.",
+      "audit_check": "[BOTH SYSTEMS] The arrow line SHALL terminate in an arrowhead touching a continuous visible line representing the joint (avoiding hidden lines where possible), SHALL connect to either end of the continuous reference line at an angle (generally 135°), and SHALL NOT be a horizontal extension parallel to the reference line. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Arrow line meets one end of the continuous reference line at an obvious angle (typically ~135°/45°) and its arrowhead touches the visible joint line unambiguously.",
       "fail_condition": "Arrow line runs collinear/parallel with the reference line, stops short of the joint line, or points to an ambiguous hidden line when a visible view is available.",
       "remediation": "Angle the arrow line clearly (~135°) from one end of the continuous reference line and terminate the arrowhead directly on the visible joint line."
@@ -1115,7 +1115,7 @@
       "title": "Multiple Arrow Lines Permitted Only for Identical Welds",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1125,7 +1125,7 @@
         "Identical Welds",
         "Shared Reference Line"
       ],
-      "audit_check": "[BOTH SYSTEMS] Two or more arrow lines MAY be connected to a single reference line ONLY when all pointed-to joints require identical welds (same weld type, size, length, side significance, and complementary info).",
+      "audit_check": "[BOTH SYSTEMS] Two or more arrow lines MAY be connected to a single reference line ONLY when all pointed-to joints require identical welds (same weld type, size, length, side significance, and complementary info). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every arrow line originating from the shared reference line points to a joint requiring the exact same weld specification.",
       "fail_condition": "Multiple arrow lines from a single welding symbol point to joints having different plate thicknesses, different weld types, or conflicting arrow-side/other-side orientations.",
       "remediation": "Split non-identical joints into separate welding symbols so multiple arrows reference only truly identical welds."
@@ -1138,7 +1138,7 @@
       "title": "Broken Arrow Line Mandatory to Identify Prepared Member in Asymmetrical Butt Joints",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1151,7 +1151,7 @@
         "Steep-Flanked Bevel",
         "Prepared Member"
       ],
-      "audit_check": "[BOTH SYSTEMS] For asymmetrical butt welds where only one member receives edge preparation (single-bevel, single-bevel with broad root face, single-J, steep-flanked single-bevel, and flare-bevel where ambiguous), a BROKEN (kinked) arrow line SHALL be used pointing directly toward the specific joint member to be prepared (the break may be omitted ONLY when it is completely obvious which member must be prepared, e.g., the web of a T-joint).",
+      "audit_check": "[BOTH SYSTEMS] For asymmetrical butt welds where only one member receives edge preparation (single-bevel, single-bevel with broad root face, single-J, steep-flanked single-bevel, and flare-bevel where ambiguous), a BROKEN (kinked) arrow line SHALL be used pointing directly toward the specific joint member to be prepared (the break may be omitted ONLY when it is completely obvious which member must be prepared, e.g., the web of a T-joint). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Asymmetrical single-bevel/single-J butt joints use a clearly kinked broken arrow pointing at the exact member to be beveled/grooved.",
       "fail_condition": "A straight (unbroken) arrow points to a butt or corner joint with a single-bevel or single-J symbol where either of the two plates could be beveled.",
       "remediation": "Replace the straight arrow with a broken (kinked) arrow pointing decisively toward the specific member requiring edge preparation."
@@ -1164,7 +1164,7 @@
       "title": "Reference Line Should Preferably Be Drawn Parallel to Bottom Edge of Drawing",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1174,7 +1174,7 @@
         "Vertical Reference Line",
         "Tilted Reference Line"
       ],
-      "audit_check": "[BOTH SYSTEMS] The reference line SHOULD preferably be drawn parallel to the bottom edge of the drawing (horizontal); if drawing space prevents horizontal placement, it may be drawn perpendicular to the bottom edge (vertical, readable from the right per ISO 129-1), and SHALL NOT be drawn at arbitrary oblique angles.",
+      "audit_check": "[BOTH SYSTEMS] The reference line SHOULD preferably be drawn parallel to the bottom edge of the drawing (horizontal); if drawing space prevents horizontal placement, it may be drawn perpendicular to the bottom edge (vertical, readable from the right per ISO 129-1), and SHALL NOT be drawn at arbitrary oblique angles. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Reference lines are drawn horizontally (or vertically readable from the right when space-constrained), never at arbitrary tilted angles.",
       "fail_condition": "A welding symbol reference line is tilted at an oblique angle parallel to an inclined beam or flange.",
       "remediation": "Reorient tilted reference lines horizontally parallel to the bottom edge of the drawing."
@@ -1187,7 +1187,7 @@
       "title": "System A Dual Reference Line Consists of Continuous Line Plus Parallel Dashed Identification Line",
       "system_applicability": "SYSTEM_A",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1197,7 +1197,7 @@
         "Dual Reference Line",
         "Dashed Identification Line"
       ],
-      "audit_check": "[SYSTEM A] In System A, the reference line SHALL consist of TWO parallel lines of equal length: one continuous (solid) line and one dashed (identification) line; the dashed line may be placed either below (preferable) or above the continuous line, and its relative position SHOULD be kept consistent throughout a drawing (omitted only for symmetrical double-sided welds per 4.4.3, basic symbols per 4.2, or centered welds with no side significance).",
+      "audit_check": "[SYSTEM A] In System A, the reference line SHALL consist of TWO parallel lines of equal length: one continuous (solid) line and one dashed (identification) line; the dashed line may be placed either below (preferable) or above the continuous line, and its relative position SHOULD be kept consistent throughout a drawing (omitted only for symmetrical double-sided welds per 4.4.3, basic symbols per 4.2, or centered welds with no side significance). (Unverified against the full standard; report as a question.)",
       "pass_condition": "All non-symmetrical System A welding symbols display both a continuous line and a parallel dashed line of matching length in a consistent orientation.",
       "fail_condition": "A single-sided or asymmetrical weld on a System A drawing omits the dashed identification line, or flips the dashed line erratically above and below on the same sheet.",
       "remediation": "Draw the System A dual reference line (continuous + parallel dashed line, consistently positioned) on all non-symmetrical welding symbols."
@@ -1210,8 +1210,8 @@
       "title": "System B Reference Line Consists Strictly of a Single Continuous Line",
       "system_applicability": "SYSTEM_B",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
       ],
@@ -1220,7 +1220,7 @@
         "Single Reference Line",
         "Stray Dashed Line"
       ],
-      "audit_check": "[SYSTEM B] In System B, the reference line SHALL consist strictly of a single continuous horizontal line; a dashed identification line SHALL NOT be drawn in System B.",
+      "audit_check": "[SYSTEM B] In System B, the reference line SHALL consist strictly of a single continuous horizontal line; a dashed identification line SHALL NOT be drawn in System B. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every welding symbol on a System B drawing uses a single continuous reference line with zero dashed identification lines.",
       "fail_condition": "A welding symbol on a System B drawing includes a dashed identification line.",
       "remediation": "Remove the dashed identification line so all System B symbols use a single continuous reference line."
@@ -1233,7 +1233,7 @@
       "title": "System A: Arrow-Side Symbol on Continuous Line; Other-Side Symbol on Dashed Line",
       "system_applicability": "SYSTEM_A",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1243,7 +1243,7 @@
         "Continuous Line = Arrow Side",
         "Dashed Line = Other Side"
       ],
-      "audit_check": "[SYSTEM A] In System A, elementary symbols SHALL be placed on the CONTINUOUS line if the weld is on the arrow side of the joint, and on the DASHED identification line if the weld is on the other side of the joint (regardless of whether the dashed line sits below or above the continuous line).",
+      "audit_check": "[SYSTEM A] In System A, elementary symbols SHALL be placed on the CONTINUOUS line if the weld is on the arrow side of the joint, and on the DASHED identification line if the weld is on the other side of the joint (regardless of whether the dashed line sits below or above the continuous line). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Arrow-side welds sit on the continuous line and other-side welds sit on the dashed line across all System A symbols.",
       "fail_condition": "A System A drawing places an arrow-side weld on the dashed line (mistaking System B 'below = arrow side' when the dashed line is below the continuous line) or vice versa.",
       "remediation": "Place arrow-side elementary symbols strictly on the continuous line and other-side symbols strictly on the dashed identification line in System A."
@@ -1256,7 +1256,7 @@
       "title": "System B: Arrow-Side Symbol Below Reference Line; Other-Side Symbol Above Reference Line",
       "system_applicability": "SYSTEM_B",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1266,7 +1266,7 @@
         "Below = Arrow Side",
         "Above = Other Side"
       ],
-      "audit_check": "[SYSTEM B] In System B, elementary symbols SHALL be placed BELOW the single reference line if the weld is on the arrow side of the joint, ABOVE the single reference line if the weld is on the other side, and on BOTH sides for double-sided welds (or centered on the reference line when no side significance exists, such as resistance spot/seam).",
+      "audit_check": "[SYSTEM B] In System B, elementary symbols SHALL be placed BELOW the single reference line if the weld is on the arrow side of the joint, ABOVE the single reference line if the weld is on the other side, and on BOTH sides for double-sided welds (or centered on the reference line when no side significance exists, such as resistance spot/seam). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Arrow-side welds sit below the single reference line, other-side welds sit above, and double-sided welds sit on both sides in System B.",
       "fail_condition": "A System B drawing places an arrow-side weld above the single reference line (importing System A habit) or an other-side weld below.",
       "remediation": "Place arrow-side symbols below and other-side symbols above the single reference line in System B."
@@ -1279,7 +1279,7 @@
       "title": "Multiple Reference Lines Read Sequentially from Nearest-the-Arrow Outward",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1289,7 +1289,7 @@
         "Operation Sequence",
         "Nearest Arrow First"
       ],
-      "audit_check": "[BOTH SYSTEMS] When two or more reference lines are used on one arrow to specify a sequence of operations (e.g., first weld followed by back run, overlay, or NDT), the FIRST operation SHALL be placed on the reference line nearest the arrowhead, with subsequent operations on successive reference lines progressively farther away from the arrow.",
+      "audit_check": "[BOTH SYSTEMS] When two or more reference lines are used on one arrow to specify a sequence of operations (e.g., first weld followed by back run, overlay, or NDT), the FIRST operation SHALL be placed on the reference line nearest the arrowhead, with subsequent operations on successive reference lines progressively farther away from the arrow. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Stacked reference lines order physical operations chronologically from nearest-the-arrow (1st operation) outward (2nd, 3rd operations).",
       "fail_condition": "A backing weld, root pass, or primary groove weld is placed farther from the arrow than a subsequent back run, overlay, or postweld NDT symbol.",
       "remediation": "Reorder stacked reference lines so the first chronological operation lies on the reference line closest to the arrowhead."
@@ -1302,7 +1302,7 @@
       "title": "Ordered Slash-Separated Sequence of Complementary Information in Tail (Open vs. Closed Tail)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1315,7 +1315,7 @@
         "ISO 6947",
         "Slash Separator"
       ],
-      "audit_check": "[BOTH SYSTEMS] The tail is omitted when no complementary information is needed; when used, complementary items SHOULD be separated by solidi ('/') in the ISO 2553 Clause 4.8 preferred sequence: (1) quality level (e.g., ISO 5817-B/C/D), (2) welding process reference number per ISO 4063 (e.g., 111, 135, 141), (3) filler material, (4) welding position (e.g., PA, PB per ISO 6947), and (5) supplementary info (WPS/NDT); a CLOSED tail box SHOULD be used specifically when referencing a documented instruction/WPS/note.",
+      "audit_check": "[BOTH SYSTEMS] The tail is omitted when no complementary information is needed; when used, complementary items SHOULD be separated by solidi ('/') in the ISO 2553 Clause 4.8 preferred sequence: (1) quality level (e.g., ISO 5817-B/C/D), (2) welding process reference number per ISO 4063 (e.g., 111, 135, 141), (3) filler material, (4) welding position (e.g., PA, PB per ISO 6947), and (5) supplementary info (WPS/NDT); a CLOSED tail box SHOULD be used specifically when referencing a documented instruction/WPS/note. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Tail is clean, omitted when unused, separates multiple entries with '/', uses valid ISO 4063 numeric process codes (or agreed abbreviations), and uses a closed tail box when pointing to a specific WPS/note reference.",
       "fail_condition": "Empty V-tail hangs off a symbol with an elementary weld glyph (not a 4.2 basic symbol), or tail mixes unseparated ambiguous codes.",
       "remediation": "Omit unused tails on detailed welding symbols, separate multiple tail entries with '/' in Clause 4.8 order, and use a closed tail for specific instruction/WPS references."
@@ -1328,7 +1328,7 @@
       "title": "Weld Dimensions Placed on Same Side as Associated Elementary Symbol Using ISO 129-1 Units",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1338,7 +1338,7 @@
         "ISO 129-1",
         "Dual Units"
       ],
-      "audit_check": "[BOTH SYSTEMS] Weld dimensions SHALL be placed on the same side of the reference line as their associated elementary symbol (in System A: continuous line side vs. dashed line side; in System B: below vs. above) and SHALL use the drawing's ISO 129-1 measurement units without mixing dual unit systems inside the welding symbol.",
+      "audit_check": "[BOTH SYSTEMS] Weld dimensions SHALL be placed on the same side of the reference line as their associated elementary symbol (in System A: continuous line side vs. dashed line side; in System B: below vs. above) and SHALL use the drawing's ISO 129-1 measurement units without mixing dual unit systems inside the welding symbol. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every weld dimension sits on the same side of the reference line as its elementary symbol and uses a single consistent unit system matching the title block.",
       "fail_condition": "Dimensions appear on the opposite side of the reference line from their elementary symbol, or dual inch/mm values appear inside the welding symbol.",
       "remediation": "Move all weld dimensions to the same side as their elementary symbol and express them exclusively in the drawing's ISO 129-1 unit system."
@@ -1351,7 +1351,7 @@
       "title": "Main Cross-Sectional Dimensions Placed Strictly to the Left of Elementary Symbol",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -1361,7 +1361,7 @@
         "Cross-Sectional Dimension",
         "a z s d c"
       ],
-      "audit_check": "[BOTH SYSTEMS] Main cross-sectional dimensions (throat thickness 'a', leg length 'z', penetration depth 's', weld diameter 'd', weld width 'c') SHALL be placed to the LEFT of the elementary symbol regardless of whether the arrow connects to the left or right end of the reference line.",
+      "audit_check": "[BOTH SYSTEMS] Main cross-sectional dimensions (throat thickness 'a', leg length 'z', penetration depth 's', weld diameter 'd', weld width 'c') SHALL be placed to the LEFT of the elementary symbol regardless of whether the arrow connects to the left or right end of the reference line. (Unverified against the full standard; report as a question.)",
       "pass_condition": "All cross-sectional weld sizes appear immediately to the left of the elementary symbol.",
       "fail_condition": "Cross-sectional weld size (e.g., a5, z6, s8) is placed to the right of the elementary symbol or mirrored when the arrow points right.",
       "remediation": "Relocate all cross-sectional weld dimensions to the left of the elementary symbol."
@@ -1385,7 +1385,7 @@
         "Full Length Default",
         "Abrupt Direction Change"
       ],
-      "audit_check": "[BOTH SYSTEMS] Longitudinal weld length dimensions ('l') SHALL be placed to the RIGHT of the elementary symbol; in the absence of a length dimension to the right of the symbol, the weld is interpreted by default as CONTINUOUS over the entire length of the joint between abrupt changes in direction.",
+      "audit_check": "[BOTH SYSTEMS] Longitudinal weld length dimensions ('l') SHALL be placed to the RIGHT of the elementary symbol; in the absence of a length dimension to the right of the symbol, the weld is interpreted by default as CONTINUOUS over the entire length of the joint between abrupt changes in direction. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Partial-length welds show 'l' to the right of the symbol (and locate extent on the drawing where non-obvious); omitted length genuinely corresponds to continuous full-length welding.",
       "fail_condition": "Length 'l' is placed to the left of the symbol, or length is omitted when only a partial segment of the joint is meant to be welded.",
       "remediation": "Place weld length 'l' to the right of the elementary symbol (with drawing location dimensions if partial), or confirm continuous full-length welding is intended."
@@ -1398,7 +1398,7 @@
       "title": "System A Intermittent Weld Format: n × l (e) Where (e) Is Clear Spacing Between Elements",
       "system_applicability": "SYSTEM_A",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1410,7 +1410,7 @@
         "Clear Space in Parentheses",
         "System A Intermittent"
       ],
-      "audit_check": "[SYSTEM A] In System A, intermittent welds SHALL be designated to the right of the elementary symbol as 'n × l (e)' (or 'l (e)' if number of elements is omitted), where 'n' is the number of weld elements, 'l' is the nominal length of each element, and '(e)' enclosed in parentheses is the CLEAR DISTANCE BETWEEN adjacent weld elements (NOT center-to-center pitch).",
+      "audit_check": "[SYSTEM A] In System A, intermittent welds SHALL be designated to the right of the elementary symbol as 'n × l (e)' (or 'l (e)' if number of elements is omitted), where 'n' is the number of weld elements, 'l' is the nominal length of each element, and '(e)' enclosed in parentheses is the CLEAR DISTANCE BETWEEN adjacent weld elements (NOT center-to-center pitch). (Unverified against the full standard; report as a question.)",
       "pass_condition": "System A intermittent weld uses 'n × l (e)' (e.g., 4 × 50 (100)) with clear spacing in parentheses and physically fits within the joint length.",
       "fail_condition": "System A intermittent weld uses a hyphen pitch format (e.g., 50-150) instead of parentheses, omits '×', or puts center-to-center pitch inside parentheses where clear space '(e)' is expected.",
       "remediation": "Format System A intermittent welds as 'n × l (e)' to the right of the symbol, verifying 'e' is the clear gap between weld elements."
@@ -1423,7 +1423,7 @@
       "title": "System B Intermittent Weld Format: Length and Pitch Separated by Hyphen (l - p or n × l - p)",
       "system_applicability": "SYSTEM_B",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1436,7 +1436,7 @@
         "Hyphen Pitch",
         "System B Intermittent"
       ],
-      "audit_check": "[SYSTEM B] In System B, intermittent welds SHALL be designated to the right of the elementary symbol using length and center-to-center pitch separated by a hyphen ('l - p' or 'n × l - p', with pitch strictly greater than element length: p > l); System A parenthesized clear-space syntax '(e)' SHALL NOT be mixed into a System B drawing.",
+      "audit_check": "[SYSTEM B] In System B, intermittent welds SHALL be designated to the right of the elementary symbol using length and center-to-center pitch separated by a hyphen ('l - p' or 'n × l - p', with pitch strictly greater than element length: p > l); System A parenthesized clear-space syntax '(e)' SHALL NOT be mixed into a System B drawing. (Unverified against the full standard; report as a question.)",
       "pass_condition": "System B intermittent weld shows element length and center-to-center pitch separated by a hyphen (e.g., 50-150 or 4 × 50-150) with p > l.",
       "fail_condition": "System B intermittent weld uses System A '(e)' clear-space parentheses, lists pitch p <= l (impossible overlap), or uses an invalid separator such as '/' or '@'.",
       "remediation": "Format System B intermittent welds to the right of the symbol as 'l - p' (or 'n × l - p') with center-to-center pitch p > l."
@@ -1449,7 +1449,7 @@
       "title": "Chain Intermittent Welds Shown Directly Opposite on Both Sides of Reference Line",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1460,7 +1460,7 @@
         "Aligned Opposite Symbols",
         "Both Sides"
       ],
-      "audit_check": "[BOTH SYSTEMS] Chain intermittent welds (weld elements lying directly opposite one another on each side of the joint, Clause 3.11.1) SHALL be represented by placing the elementary symbols directly opposite each other across the reference line with intermittent dimensions on both sides (deleting the dashed line in System A when symmetrical).",
+      "audit_check": "[BOTH SYSTEMS] Chain intermittent welds (weld elements lying directly opposite one another on each side of the joint, Clause 3.11.1) SHALL be represented by placing the elementary symbols directly opposite each other across the reference line with intermittent dimensions on both sides (deleting the dashed line in System A when symmetrical). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Chain intermittent symbols align vertically opposite each other with complete intermittent dimensions shown on both sides.",
       "fail_condition": "Chain intermittent weld omits dimensions on one side or accidentally adds a staggered 'Z' or horizontal offset.",
       "remediation": "Align arrow-side and other-side elementary symbols vertically opposite each other and specify intermittent dimensions on both sides."
@@ -1473,7 +1473,7 @@
       "title": "Staggered Intermittent Welds: 'Z' Across Reference Line (System A) vs. Offset Symbols (System B)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1484,7 +1484,7 @@
         "Z Across Reference Line",
         "Offset Fillet Symbols"
       ],
-      "audit_check": "[BOTH SYSTEMS] Staggered intermittent welds (Clause 3.11.2) SHALL be indicated in System A by placing the staggered symbol 'Z' across the reference line (with elementary symbols opposite or staggered and dimensions on both sides), and in System B by offsetting the arrow-side and other-side elementary symbols horizontally relative to each other across the reference line with dimensions on both sides.",
+      "audit_check": "[BOTH SYSTEMS] Staggered intermittent welds (Clause 3.11.2) SHALL be indicated in System A by placing the staggered symbol 'Z' across the reference line (with elementary symbols opposite or staggered and dimensions on both sides), and in System B by offsetting the arrow-side and other-side elementary symbols horizontally relative to each other across the reference line with dimensions on both sides. (Unverified against the full standard; report as a question.)",
       "pass_condition": "System A staggered intermittent welds clearly display the 'Z' symbol across the reference line; System B staggered intermittent welds clearly offset the upper and lower elementary symbols horizontally.",
       "fail_condition": "Staggered intermittent welds align symbols directly opposite with no 'Z' (relying only on a text note 'STAGGERED'), or omit dimensions on one side.",
       "remediation": "Use the 'Z' across the reference line in System A or horizontally offset the opposite-side symbols in System B, with dimensions on both sides."
@@ -1497,7 +1497,7 @@
       "title": "Partial-Penetration Butt Welds Require Penetration Depth 's' to the Left of Symbol",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1509,7 +1509,7 @@
         "Partial Penetration Butt Weld",
         "Table 6 No. 1.1"
       ],
-      "audit_check": "[BOTH SYSTEMS] For partial-penetration butt welds, the required penetration depth SHALL be indicated to the left of the elementary symbol preceded by the letter 's' (e.g., s8); in the absence of 's' (or WPS reference), the butt weld is full penetration (Table 1 Note b).",
+      "audit_check": "[BOTH SYSTEMS] For partial-penetration butt welds, the required penetration depth SHALL be indicated to the left of the elementary symbol preceded by the letter 's' (e.g., s8); in the absence of 's' (or WPS reference), the butt weld is full penetration (Table 1 Note b). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every partial-penetration butt weld displays 's<value>' immediately to the left of the elementary butt weld symbol, with 's' physically less than the base-metal thickness.",
       "fail_condition": "Partial-penetration butt weld omits prefix 's' (leaving an ambiguous bare number), places 's' to the right, or specifies 's' greater than or equal to plate thickness.",
       "remediation": "Specify partial-penetration butt weld depth to the left of the symbol preceded by 's' (e.g., s6) and verify 's' is physically compatible with base plate thickness."
@@ -1522,7 +1522,7 @@
       "title": "Independent Dimensioning of Both Sides on Double-Sided Butt Welds",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1533,7 +1533,7 @@
         "s1 / s2",
         "Asymmetrical Penetration"
       ],
-      "audit_check": "[BOTH SYSTEMS] For double-sided partial-penetration butt welds, penetration depth 's' SHALL be indicated independently on EACH side of the reference line (Table 6 No. 1.2); the sum of arrow-side and other-side penetration depths SHALL be consistent with joint thickness (leaving an intended root land for partial penetration, or omitting 's' on both sides for full penetration).",
+      "audit_check": "[BOTH SYSTEMS] For double-sided partial-penetration butt welds, penetration depth 's' SHALL be indicated independently on EACH side of the reference line (Table 6 No. 1.2); the sum of arrow-side and other-side penetration depths SHALL be consistent with joint thickness (leaving an intended root land for partial penetration, or omitting 's' on both sides for full penetration). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Double-sided partial-penetration butt welds show 's' on both sides of the reference line with physically valid combined penetration depth.",
       "fail_condition": "A double-sided partial-penetration butt weld specifies 's' on only one side, leaving the opposite side defaulting to full penetration and contradicting the joint design.",
       "remediation": "Specify penetration depth 's' on both sides of the reference line for double-sided partial-penetration butt welds."
@@ -1546,7 +1546,7 @@
       "title": "Flanged Butt Weld Dimensioning (Penetration Depth 's' Left of Symbol)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1557,7 +1557,7 @@
         "Table 6 No. 1.5",
         "s"
       ],
-      "audit_check": "[BOTH SYSTEMS] For flanged butt welds where minimum penetration depth / weld thickness is required (Table 6 No. 1.5), penetration depth 's' SHALL be shown to the left of the elementary symbol, while flange heights and bend radii SHALL be dimensioned on the drawing view.",
+      "audit_check": "[BOTH SYSTEMS] For flanged butt welds where minimum penetration depth / weld thickness is required (Table 6 No. 1.5), penetration depth 's' SHALL be shown to the left of the elementary symbol, while flange heights and bend radii SHALL be dimensioned on the drawing view. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Flanged butt weld shows 's' to the left when required and dimensions flange geometry directly on the part drawing.",
       "fail_condition": "Flange height or bend radius is placed inside the welding symbol, or 's' is omitted on a partial-penetration flanged butt joint.",
       "remediation": "Place required penetration depth 's' to the left of the symbol and dimension all flange radii/heights on the drawing."
@@ -1570,7 +1570,7 @@
       "title": "Flare-Bevel and Flare-V Butt Welds Always Require Penetration Depth 's'",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1583,7 +1583,7 @@
         "Table 6 No. 1.6",
         "Table 6 No. 1.7"
       ],
-      "audit_check": "[BOTH SYSTEMS] Flare-V butt welds (Table 6 No. 1.6) and flare-bevel butt welds (Table 6 No. 1.7) SHALL always be dimensioned by specifying the required penetration depth 's' to the left of the elementary symbol (measured from the tangent surface of the curved member), because full penetration is generally not attainable along curved flare surfaces.",
+      "audit_check": "[BOTH SYSTEMS] Flare-V butt welds (Table 6 No. 1.6) and flare-bevel butt welds (Table 6 No. 1.7) SHALL always be dimensioned by specifying the required penetration depth 's' to the left of the elementary symbol (measured from the tangent surface of the curved member), because full penetration is generally not attainable along curved flare surfaces. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every flare-V and flare-bevel weld specifies a physically realistic penetration depth 's' (less than the curved member's outer bend radius) to the left of the symbol.",
       "fail_condition": "A flare-V or flare-bevel weld omits 's' (implying unattainable full penetration) or specifies 's' larger than the physical bend radius of the hollow section/round bar.",
       "remediation": "Specify a realistic penetration depth 's' to the left of every flare-V and flare-bevel butt weld symbol."
@@ -1596,8 +1596,8 @@
       "title": "Fillet Weld Size Must Be Preceded by 'a' (Throat) or 'z' (Leg); Unequal Legs Must Use 'z1 × z2'",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
         "FILLET_WELD"
@@ -1609,7 +1609,7 @@
         "Bare Fillet Size",
         "Table 6 Nos. 2.1 & 2.3"
       ],
-      "audit_check": "[BOTH SYSTEMS] The cross-sectional size of a fillet weld placed to the left of the fillet weld symbol SHALL be preceded by either 'a' (nominal throat thickness, e.g., a5) or 'z' (leg length, e.g., z7) — bare unprefixed numbers SHALL NOT be used on ISO 2553 fillet welds; for UNEQUAL-LEG fillet welds, leg lengths SHALL be specified as 'z1 × z2' (e.g., z4 × 6) with leg orientation clearly indicated on the drawing, and prefix 'a' SHALL NOT be used.",
+      "audit_check": "[BOTH SYSTEMS] The cross-sectional size of a fillet weld placed to the left of the fillet weld symbol SHALL be preceded by either 'a' (nominal throat thickness, e.g., a5) or 'z' (leg length, e.g., z7) — bare unprefixed numbers SHALL NOT be used on ISO 2553 fillet welds; for UNEQUAL-LEG fillet welds, leg lengths SHALL be specified as 'z1 × z2' (e.g., z4 × 6) with leg orientation clearly indicated on the drawing, and prefix 'a' SHALL NOT be used. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Equal-leg fillet welds carry an explicit 'a' or 'z' prefix (never both inconsistently on the same weld without reason); unequal-leg fillet welds use 'z1 × z2' and unambiguously show which leg lies on which member.",
       "fail_condition": "Fillet weld size has no 'a'/'z' prefix (AWS-style bare number like '6' on an ISO 2553 drawing), uses 'a' on an unequal-leg fillet weld, or specifies 'z4 × 6' without indicating leg orientation.",
       "remediation": "Prefix equal-leg fillet weld sizes with 'a' or 'z', and specify unequal-leg fillet welds as 'z1 × z2' with an orientation sketch/note on the drawing."
@@ -1622,7 +1622,7 @@
       "title": "Deep Penetration Fillet Welds Must Specify Both 's' (Deep Throat) and 'a' (Nominal Throat)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1634,7 +1634,7 @@
         "Deep Penetration Fillet",
         "Table 6 No. 2.2"
       ],
-      "audit_check": "[BOTH SYSTEMS] For deep penetration fillet welds (Clause 3.19, Table 6 No. 2.2), the deep penetration throat thickness SHALL be preceded by the letter 's' placed ahead of the nominal throat thickness 'a' to the left of the fillet weld symbol (e.g., s8 a6), with s > a.",
+      "audit_check": "[BOTH SYSTEMS] For deep penetration fillet welds (Clause 3.19, Table 6 No. 2.2), the deep penetration throat thickness SHALL be preceded by the letter 's' placed ahead of the nominal throat thickness 'a' to the left of the fillet weld symbol (e.g., s8 a6), with s > a. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Deep penetration fillet weld shows both 's' and 'a' to the left of the fillet symbol (e.g., s8 a6) with s > a.",
       "fail_condition": "Deep penetration fillet weld omits 's' or 'a', reverses values so s <= a, or uses 'z' inconsistently without clarifying deep penetration throat.",
       "remediation": "Specify both deep penetration throat 's' and nominal throat 'a' (with s > a) to the left of the fillet weld symbol (e.g., s8 a6)."
@@ -1647,8 +1647,8 @@
       "title": "Circular Plug Weld Sizing (Ød Left, Partial Depth Inside) and Prohibition for Fillet Welds in Holes",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
         "PLUG_WELD",
@@ -1661,7 +1661,7 @@
         "Fillet Weld in Hole",
         "Table 6 No. 3.1"
       ],
-      "audit_check": "[BOTH SYSTEMS] Plug welds in circular holes (Table 6 No. 3.1) SHALL indicate hole diameter at the faying surface preceded by 'Ø' (Ød) to the left of the plug symbol, partial depth of filling inside the symbol (omission = complete fill), and spacing/pitch to the right; the plug weld symbol SHALL NOT be used to designate perimeter fillet welds inside circular holes (use the fillet weld symbol with weld-all-around instead).",
+      "audit_check": "[BOTH SYSTEMS] Plug welds in circular holes (Table 6 No. 3.1) SHALL indicate hole diameter at the faying surface preceded by 'Ø' (Ød) to the left of the plug symbol, partial depth of filling inside the symbol (omission = complete fill), and spacing/pitch to the right; the plug weld symbol SHALL NOT be used to designate perimeter fillet welds inside circular holes (use the fillet weld symbol with weld-all-around instead). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Circular plug weld displays Ød to the left, partial fill depth inside if < full thickness, spacing to the right, and is used only for true plug welds (never perimeter fillets in holes).",
       "fail_condition": "Plug weld omits 'Ø' before diameter, places fill depth outside the symbol, or misuses the plug symbol for a perimeter fillet weld inside a circular hole.",
       "remediation": "Prefix circular plug diameter with 'Ø' to the left, place any partial fill depth inside the symbol, and replace misused plug symbols with fillet weld symbols for perimeter-welded holes."
@@ -1674,8 +1674,8 @@
       "title": "Slot Plug Weld Sizing (Width c Left Without Ø, Length Right) and Prohibition for Fillet Welds in Slots",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
         "SLOT_WELD",
@@ -1688,7 +1688,7 @@
         "No Ø",
         "Table 6 No. 3.2"
       ],
-      "audit_check": "[BOTH SYSTEMS] Plug welds in elongated holes/slots (Table 6 No. 3.2, clarified in ISO 2553:2019) SHALL show slot width 'c' (at faying surface, WITHOUT 'Ø') to the left of the plug symbol, slot length 'l' (or intermittent count/spacing) to the right, partial fill depth inside (omission = complete fill), and slot position/orientation on the drawing; the plug symbol SHALL NOT be used to represent fillet welds around the inside perimeter of a slot.",
+      "audit_check": "[BOTH SYSTEMS] Plug welds in elongated holes/slots (Table 6 No. 3.2, clarified in ISO 2553:2019) SHALL show slot width 'c' (at faying surface, WITHOUT 'Ø') to the left of the plug symbol, slot length 'l' (or intermittent count/spacing) to the right, partial fill depth inside (omission = complete fill), and slot position/orientation on the drawing; the plug symbol SHALL NOT be used to represent fillet welds around the inside perimeter of a slot. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Slot plug weld shows width 'c' (no Ø) on left, length 'l' on right, optional partial fill depth inside, explicit orientation on drawing, and is not used for perimeter fillet welds in slots.",
       "fail_condition": "Slot plug weld erroneously prefixes width with 'Ø', omits length or drawing orientation, or misuses the plug symbol for a fillet weld in a slot.",
       "remediation": "Specify slot width (without Ø) on the left, slot length on the right, orient/locate slots on the drawing, and use a fillet weld symbol if perimeter fillet welding is intended."
@@ -1701,7 +1701,7 @@
       "title": "Spot Weld Dimensioning (Diameter d Left, Count/Spacing Right, Process in Tail)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1714,7 +1714,7 @@
         "n - p",
         "Table 6 Nos. 4.1 & 4.2"
       ],
-      "audit_check": "[BOTH SYSTEMS] Spot welds (resistance spot, projection, and fusion spot — Table 6 Nos. 4.1 & 4.2) SHALL specify weld nugget diameter 'd' at the faying surface (or minimum shear strength if specified) to the left of the symbol, number and spacing/pitch ('n × (e)' in System A; 'n - p' or pitch in System B) to the right, and the welding process (e.g., ISO 4063 21, 23, 141) in the tail.",
+      "audit_check": "[BOTH SYSTEMS] Spot welds (resistance spot, projection, and fusion spot — Table 6 Nos. 4.1 & 4.2) SHALL specify weld nugget diameter 'd' at the faying surface (or minimum shear strength if specified) to the left of the symbol, number and spacing/pitch ('n × (e)' in System A; 'n - p' or pitch in System B) to the right, and the welding process (e.g., ISO 4063 21, 23, 141) in the tail. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Spot weld shows diameter 'd' on left, spacing/count on right in the active system's syntax, and process designation in the tail (or general notes).",
       "fail_condition": "Spot weld omits nugget diameter/strength, omits process identification, or mixes System A/B spacing syntax.",
       "remediation": "Specify spot diameter 'd' to the left, count/spacing to the right per the active system, and the ISO 4063 process code in the tail."
@@ -1727,7 +1727,7 @@
       "title": "Seam Weld Dimensioning (Width c Left, Length/Intermittent Right, Process in Tail)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1738,7 +1738,7 @@
         "Width c",
         "Table 6 No. 5"
       ],
-      "audit_check": "[BOTH SYSTEMS] Seam welds (resistance seam and fusion seam — Table 6 No. 5) SHALL show weld width 'c' at the faying surface to the left of the seam weld symbol, length or intermittent dimensions to the right (omitted = full continuous length), and the welding process (e.g., ISO 4063 22, 52, 141) in the tail.",
+      "audit_check": "[BOTH SYSTEMS] Seam welds (resistance seam and fusion seam — Table 6 No. 5) SHALL show weld width 'c' at the faying surface to the left of the seam weld symbol, length or intermittent dimensions to the right (omitted = full continuous length), and the welding process (e.g., ISO 4063 22, 52, 141) in the tail. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Seam weld specifies faying-surface width 'c' on the left, appropriate length/intermittent format on the right, and process in the tail.",
       "fail_condition": "Seam weld places width to the right, omits process reference, or fails to dimension partial seam extent on the drawing.",
       "remediation": "Place seam width 'c' to the left of the seam symbol, length/intermittent spacing to the right, and the process code in the tail."
@@ -1751,7 +1751,7 @@
       "title": "Edge Weld Dimensioning (Weld Thickness / Penetration Depth 's' Left, Length Right)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1762,7 +1762,7 @@
         "s",
         "Table 6 No. 6"
       ],
-      "audit_check": "[BOTH SYSTEMS] Edge welds (Table 6 No. 6) SHALL indicate weld thickness / penetration depth preceded by 's' to the left of the edge weld symbol and weld length (or intermittent dimensions) to the right.",
+      "audit_check": "[BOTH SYSTEMS] Edge welds (Table 6 No. 6) SHALL indicate weld thickness / penetration depth preceded by 's' to the left of the edge weld symbol and weld length (or intermittent dimensions) to the right. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Edge weld displays 's<value>' to the left of the symbol and length/intermittent notation to the right when not continuous full length.",
       "fail_condition": "Edge weld omits 's' prefix or places weld thickness to the right of the edge weld symbol.",
       "remediation": "Specify edge weld penetration depth 's' to the left of the edge weld symbol and any length/intermittent specs to the right."
@@ -1775,8 +1775,8 @@
       "title": "Stud Weld Dimensioning (Diameter d Left, Count/Spacing Right, Arrow-Side Only)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
         "STUD_WELD"
@@ -1787,7 +1787,7 @@
         "Arrow Side Only",
         "Table 6 No. 7"
       ],
-      "audit_check": "[BOTH SYSTEMS] Stud welds (Table 6 No. 7) have arrow-side significance ONLY (continuous line in System A; below reference line in System B), SHALL specify stud diameter 'd' to the left of the symbol, count and spacing/pitch to the right, and exact first/last stud locations on the drawing.",
+      "audit_check": "[BOTH SYSTEMS] Stud welds (Table 6 No. 7) have arrow-side significance ONLY (continuous line in System A; below reference line in System B), SHALL specify stud diameter 'd' to the left of the symbol, count and spacing/pitch to the right, and exact first/last stud locations on the drawing. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Stud weld symbol sits on the arrow side with stud diameter 'd' left, count/spacing right, and start/end stud locations dimensioned on the drawing.",
       "fail_condition": "Stud weld symbol is placed on the other side of the reference line, omits diameter 'd', or fails to locate the stud row on the drawing.",
       "remediation": "Place the stud weld symbol strictly on the arrow side, show diameter 'd' on the left, spacing/count on the right, and dimension stud locations on the drawing."
@@ -1800,8 +1800,8 @@
       "title": "Overlay Weld Dimensioning (Deposit Thickness Left, Arrow-Side Only, Extent on Drawing)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
         "SURFACING_WELD"
@@ -1812,7 +1812,7 @@
         "Arrow Side Only",
         "Table 6 No. 8"
       ],
-      "audit_check": "[BOTH SYSTEMS] Overlay (surfacing) welds (Table 6 No. 8) have arrow-side significance ONLY (continuous line in System A; below reference line in System B), SHALL show minimum deposit thickness (e.g., 's' or thickness dimension per Table 6 No. 8) to the left of the overlay symbol, and SHALL dimension partial overlay area extent and required weld direction on the drawing or tail.",
+      "audit_check": "[BOTH SYSTEMS] Overlay (surfacing) welds (Table 6 No. 8) have arrow-side significance ONLY (continuous line in System A; below reference line in System B), SHALL show minimum deposit thickness (e.g., 's' or thickness dimension per Table 6 No. 8) to the left of the overlay symbol, and SHALL dimension partial overlay area extent and required weld direction on the drawing or tail. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Overlay weld symbol sits on the arrow side with minimum thickness to the left and partial surfaced zone clearly bounded and dimensioned on the drawing.",
       "fail_condition": "Overlay symbol is placed on the other side of the reference line or points to a partial face without boundary dimensions.",
       "remediation": "Place the overlay weld symbol on the arrow side, specify minimum thickness to the left, and bound/dimension any partial overlay area on the drawing."
@@ -1825,7 +1825,7 @@
       "title": "Stake Weld Dimensioning (Interface Width c Left, Length Right, Laser/EB Process in Tail)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1838,7 +1838,7 @@
         "Electron Beam 51",
         "Table 6 No. 9"
       ],
-      "audit_check": "[BOTH SYSTEMS] Stake welds (Table 6 No. 9) SHALL indicate required weld width 'c' at the flange-to-web interface to the left of the stake weld symbol, length or intermittent dimensions to the right, and the laser (52) or electron beam (51) process in the tail, with the arrow pointing to the irradiated flange side.",
+      "audit_check": "[BOTH SYSTEMS] Stake welds (Table 6 No. 9) SHALL indicate required weld width 'c' at the flange-to-web interface to the left of the stake weld symbol, length or intermittent dimensions to the right, and the laser (52) or electron beam (51) process in the tail, with the arrow pointing to the irradiated flange side. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Stake weld shows interface width 'c' left, length/intermittent specs right, laser/EB process in tail, and arrow contacting the irradiated flange surface.",
       "fail_condition": "Stake weld omits interface width 'c', omits process code, or points to the underside of the web instead of the irradiated flange face.",
       "remediation": "Specify interface width 'c' to the left, length/spacing to the right, process 51 or 52 in the tail, and point the arrow to the irradiated flange surface."
@@ -1851,7 +1851,7 @@
       "title": "Joint Preparation Dimensions on Welding Symbol Harmonized with Pacific Rim / System B Practices",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1862,7 +1862,7 @@
         "ISO 9692",
         "Clause 6"
       ],
-      "audit_check": "[BOTH SYSTEMS] Joint preparation dimensions (root gap b, included angle α, depth of preparation h, countersink angle β) MAY be shown on the welding symbol per Clause 6 (revised in 2019 to harmonize System B/Pacific Rim practices) or referenced via WPS / ISO 9692; when included on the symbol, they SHALL occupy exact Clause 6 locations without colliding with weld size dimensions.",
+      "audit_check": "[BOTH SYSTEMS] Joint preparation dimensions (root gap b, included angle α, depth of preparation h, countersink angle β) MAY be shown on the welding symbol per Clause 6 (revised in 2019 to harmonize System B/Pacific Rim practices) or referenced via WPS / ISO 9692; when included on the symbol, they SHALL occupy exact Clause 6 locations without colliding with weld size dimensions. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Joint preparation dimensions either appear cleanly in exact Clause 6 symbol positions or are cleanly delegated to a referenced ISO 9692 / WPS specification.",
       "fail_condition": "Joint preparation dimensions are placed arbitrarily around the symbol where they can be confused with weld penetration depth 's' or weld length 'l'.",
       "remediation": "Place joint preparation dimensions strictly in Clause 6 standard positions or reference an ISO 9692 joint preparation / WPS in the tail."
@@ -1875,7 +1875,7 @@
       "title": "Root Gap 'b' Placed Inside Elementary Symbol (One Side Only for Double-Sided Joints)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1886,7 +1886,7 @@
         "Inside Symbol",
         "Double-Sided Root Gap"
       ],
-      "audit_check": "[BOTH SYSTEMS] When specified on the welding symbol, the root gap 'b' SHALL be placed INSIDE the elementary symbol (between the parallel lines of a square butt or at the root vertex of V/bevel/U/J symbols); for double-sided butt welds, the root gap SHALL be shown on ONE side only (never duplicated on both sides).",
+      "audit_check": "[BOTH SYSTEMS] When specified on the welding symbol, the root gap 'b' SHALL be placed INSIDE the elementary symbol (between the parallel lines of a square butt or at the root vertex of V/bevel/U/J symbols); for double-sided butt welds, the root gap SHALL be shown on ONE side only (never duplicated on both sides). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Root gap 'b' is clearly placed inside the elementary symbol, appearing on only one side for double-sided butt welds.",
       "fail_condition": "Root gap is placed outside the elementary symbol (e.g., to the left where it mimics penetration depth) or repeated on both sides of a double-V/double-bevel symbol.",
       "remediation": "Place root gap 'b' cleanly inside the elementary symbol, and on one side only for double-sided butt welds."
@@ -1899,7 +1899,7 @@
       "title": "Included Angle 'α' Placed Above or Below Elementary Symbol (Opening Side)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1911,7 +1911,7 @@
         "Bevel Angle",
         "Degree Symbol"
       ],
-      "audit_check": "[BOTH SYSTEMS] When specified on the welding symbol, the included groove angle 'α' (or bevel angle for single-bevel/single-J) SHALL be placed directly above or below (in the open mouth of) the elementary symbol on the same side of the reference line, with the degree symbol (°).",
+      "audit_check": "[BOTH SYSTEMS] When specified on the welding symbol, the included groove angle 'α' (or bevel angle for single-bevel/single-J) SHALL be placed directly above or below (in the open mouth of) the elementary symbol on the same side of the reference line, with the degree symbol (°). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Included groove angle (e.g., 60°, 45°) is placed cleanly inside/outside the open flare of the V/bevel/U/J symbol with a degree sign.",
       "fail_condition": "Groove angle is placed to the left or right of the symbol, omits the degree symbol, or states a single-wall half-angle on a symmetrical V-groove without clarification.",
       "remediation": "Place the included groove angle 'α' (with '°') directly in/at the opening of the elementary symbol on the same side of the reference line."
@@ -1924,7 +1924,7 @@
       "title": "Root Radius 'R' and Depth of Root Face 'c' for U and J Butt Joints Specified via Cross-Section or WPS",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1938,7 +1938,7 @@
         "J-Butt",
         "Cross-Section"
       ],
-      "audit_check": "[BOTH SYSTEMS] Root radius 'R' and depth of root face 'c' for single- or double-U and J butt joints SHALL NOT be crammed ambiguously into the welding symbol; they SHALL be specified via a detailed cross-section drawing of the joint preparation or by reference to a governing standard (e.g., ISO 9692) / WPS in the tail.",
+      "audit_check": "[BOTH SYSTEMS] Root radius 'R' and depth of root face 'c' for single- or double-U and J butt joints SHALL NOT be crammed ambiguously into the welding symbol; they SHALL be specified via a detailed cross-section drawing of the joint preparation or by reference to a governing standard (e.g., ISO 9692) / WPS in the tail. (Unverified against the full standard; report as a question.)",
       "pass_condition": "U- and J-butt joint root radius 'R' and root face 'c' are clearly defined in a cross-section view or referenced ISO 9692 / WPS document.",
       "fail_condition": "U- or J-butt welding symbol omits root radius and root face everywhere on the drawing and has no ISO 9692 or WPS reference, or clutters the symbol with non-standard 'R'/'c' annotations.",
       "remediation": "Provide a dimensioned cross-section detail view showing root radius 'R' and root face 'c', or reference an ISO 9692 / WPS joint preparation in the tail."
@@ -1951,7 +1951,7 @@
       "title": "Depth of Joint Preparation 'h' vs. Penetration Depth 's' (Parenthesized Distinction)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1963,7 +1963,7 @@
         "Parentheses",
         "System B Pacific Rim"
       ],
-      "audit_check": "[BOTH SYSTEMS] When depth of joint preparation 'h' is specified on the welding symbol (Clause 6.5, harmonized with System B / Pacific Rim conventions), it SHALL be placed to the left of the elementary symbol, and whenever BOTH depth of preparation and effective penetration depth are specified together, penetration depth SHALL be enclosed in parentheses immediately following depth of preparation (e.g., '10(12)' in System B, or clearly prefixed with 's' vs. 'h' so bevel depth and effective weld penetration cannot be confused).",
+      "audit_check": "[BOTH SYSTEMS] When depth of joint preparation 'h' is specified on the welding symbol (Clause 6.5, harmonized with System B / Pacific Rim conventions), it SHALL be placed to the left of the elementary symbol, and whenever BOTH depth of preparation and effective penetration depth are specified together, penetration depth SHALL be enclosed in parentheses immediately following depth of preparation (e.g., '10(12)' in System B, or clearly prefixed with 's' vs. 'h' so bevel depth and effective weld penetration cannot be confused). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Depth of preparation and effective weld penetration depth are unambiguously distinguished via parentheses or explicit prefixes/cross-section detail.",
       "fail_condition": "A bare unprefixed number to the left of a groove symbol creates ambiguity between bevel depth 'h' and effective penetration depth 's'.",
       "remediation": "Distinguish bevel preparation depth from penetration depth using Clause 6.5 syntax (depth outside parentheses, effective penetration inside parentheses, or explicit 's' prefix / detail view)."
@@ -1976,7 +1976,7 @@
       "title": "Countersink Included Angle 'β' Placed Above or Below Plug Weld Symbol",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -1988,7 +1988,7 @@
         "Plug Countersink",
         "Degree Symbol"
       ],
-      "audit_check": "[BOTH SYSTEMS] When circular or elongated-hole (slot) plug welds have countersunk sides, the included countersink angle 'β' (with '°') SHALL be placed directly above or below the plug weld symbol on the same side of the reference line.",
+      "audit_check": "[BOTH SYSTEMS] When circular or elongated-hole (slot) plug welds have countersunk sides, the included countersink angle 'β' (with '°') SHALL be placed directly above or below the plug weld symbol on the same side of the reference line. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Included countersink angle (e.g., 45°, 60°) sits cleanly above/below the plug weld symbol on the same side of the reference line.",
       "fail_condition": "Countersink angle is placed inside the plug symbol (conflicting with fill depth) or omitted when a section view shows a tapered hole.",
       "remediation": "Place the included countersink angle 'β' (with '°') directly above or below the plug weld symbol on the same side of the reference line."
@@ -2001,7 +2001,7 @@
       "title": "Alternative Butt Weld Designation Specifies Essential Design Info (Dimensions & Quality Level) Leaving Prep to Production",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -2016,7 +2016,7 @@
         "ISO 10042",
         "Table 7"
       ],
-      "audit_check": "[BOTH SYSTEMS] When the Clause 7 alternative butt weld designation method (Table 7) is used to leave joint preparation geometry and welding process to the production unit, the welding symbol SHALL explicitly specify all essential design requirements: the required penetration (full penetration by default or 's' for partial), contour/supplementary requirements if needed, and the required weld quality level (e.g., ISO 5817-B, C, or D for steel; ISO 10042 for aluminium) in the tail or general notes.",
+      "audit_check": "[BOTH SYSTEMS] When the Clause 7 alternative butt weld designation method (Table 7) is used to leave joint preparation geometry and welding process to the production unit, the welding symbol SHALL explicitly specify all essential design requirements: the required penetration (full penetration by default or 's' for partial), contour/supplementary requirements if needed, and the required weld quality level (e.g., ISO 5817-B, C, or D for steel; ISO 10042 for aluminium) in the tail or general notes. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Alternative butt weld callout includes the required penetration/dimensions AND explicitly cites a weld quality standard and level (e.g., ISO 5817-C) in the tail or general drawing notes.",
       "fail_condition": "Drawing omits butt joint preparation geometry under Clause 7 without specifying any weld quality level (ISO 5817 / ISO 10042) or penetration requirement.",
       "remediation": "Specify the required weld quality level (e.g., ISO 5817-B/C/D) in the tail or general notes whenever using the Clause 7 alternative butt weld designation."
@@ -2029,7 +2029,7 @@
       "title": "Proper Syntax for Alternative Butt Weld Symbol in System A vs. System B (Table 7)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -2040,7 +2040,7 @@
         "Square Butt / General Butt",
         "Quality Level in Tail"
       ],
-      "audit_check": "[BOTH SYSTEMS] Per Clause 7.2 and Table 7, alternative butt weld symbols SHOULD follow the active system's reference line convention (System A or System B) and avoid simultaneously prescribing a conflicting specific bevel/U/J joint preparation when the intent is to allow production-selected preparation.",
+      "audit_check": "[BOTH SYSTEMS] Per Clause 7.2 and Table 7, alternative butt weld symbols SHOULD follow the active system's reference line convention (System A or System B) and avoid simultaneously prescribing a conflicting specific bevel/U/J joint preparation when the intent is to allow production-selected preparation. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Alternative butt weld callout cleanly conveys design requirements (penetration, contour, quality level) without contradicting itself with arbitrary edge-prep dimensions.",
       "fail_condition": "Welding symbol mixes Clause 7 'production choice' notes with rigid, contradictory bevel/root-gap dimensions.",
       "remediation": "Either specify complete joint preparation per Clause 6 OR use the clean Clause 7 quality-level designation without conflicting edge-prep dimensions."
@@ -2053,7 +2053,7 @@
       "title": "Strict Adherence to Figure A.1 Comprehensive Welding Symbol Element Location Map",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL"
@@ -2064,7 +2064,7 @@
         "System A Layout",
         "System B Layout"
       ],
-      "audit_check": "[BOTH SYSTEMS] All elements of a comprehensive welding symbol (cross-sectional size left, elementary symbol center, length/intermittent right, contour/angle above or below, all-around/field flag at arrow-reference junction, complementary info in tail) SHALL match the exact Figure A.1 layout for the active system (System A dual reference line vs. System B single reference line).",
+      "audit_check": "[BOTH SYSTEMS] All elements of a comprehensive welding symbol (cross-sectional size left, elementary symbol center, length/intermittent right, contour/angle above or below, all-around/field flag at arrow-reference junction, complementary info in tail) SHALL match the exact Figure A.1 layout for the active system (System A dual reference line vs. System B single reference line). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Every element of complex welding symbols occupies its exact Figure A.1 slot for the active system.",
       "fail_condition": "Elements are transposed (e.g., length on left, size on right, field flag at tail, or contour symbol detached from the elementary symbol).",
       "remediation": "Relocate all welding symbol elements to match ISO 2553 Figure A.1 for the drawing's declared system."
@@ -2077,7 +2077,7 @@
       "title": "Angular Transition Points Between Butt Welds, Edge Welds, and Fillet Welds (Table B.1)",
       "system_applicability": "BOTH_SYSTEMS",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -2092,7 +2092,7 @@
         "60° to 120°",
         "Obtuse/Acute Joint"
       ],
-      "audit_check": "[BOTH SYSTEMS] Per Annex B Table B.1, drawings SHOULD respect standard angular transition boundaries between weld types: butt welds apply to aligned/near-aligned members (typically ≤ 5° angular deviation), edge welds apply to parallel/near-parallel edge members (typically ≤ 5°), and standard fillet welds apply to T-/corner/lap angles between 60° and 120° (dihedral angles < 60° or > 120° require skewed-joint cross-sections, groove-weld treatment, or explicit throat/Z-factor clarification).",
+      "audit_check": "[BOTH SYSTEMS] Per Annex B Table B.1, drawings SHOULD respect standard angular transition boundaries between weld types: butt welds apply to aligned/near-aligned members (typically ≤ 5° angular deviation), edge welds apply to parallel/near-parallel edge members (typically ≤ 5°), and standard fillet welds apply to T-/corner/lap angles between 60° and 120° (dihedral angles < 60° or > 120° require skewed-joint cross-sections, groove-weld treatment, or explicit throat/Z-factor clarification). (Unverified against the full standard; report as a question.)",
       "pass_condition": "Standard fillet weld symbols are applied to 60°–120° dihedral joints; skewed joints (< 60° or > 120°) include cross-sectional weld details or explicit throat/bevel clarification.",
       "fail_condition": "A standard 'a5' fillet weld symbol is applied to an acute (< 60°) or highly obtuse (> 120°) skewed joint without a cross-section detail or effective throat verification.",
       "remediation": "For joints outside the Table B.1 standard transition angles (e.g., dihedral angle < 60° or > 120°), add a dimensioned cross-section view or redesign as a partial/full penetration bevel groove weld."
@@ -2105,7 +2105,7 @@
       "title": "System A Alternative Intermittent Designations (Continuous Ends, Pitch Spec, and Staggered Offset — Table C.1)",
       "system_applicability": "SYSTEM_A",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -2118,7 +2118,7 @@
         "Intermittent End Segments",
         "System A"
       ],
-      "audit_check": "[SYSTEM A] Per Annex C (Clause C.2 & Table C.1 Nos. 1–3), when intermittent butt or fillet welds in System A require specific start/end offsets, explicit staggered offset distance (Clause 3.12), or combined continuous end welds, those boundary dimensions SHOULD be explicitly shown via Annex C notation or dimension lines on the drawing.",
+      "audit_check": "[SYSTEM A] Per Annex C (Clause C.2 & Table C.1 Nos. 1–3), when intermittent butt or fillet welds in System A require specific start/end offsets, explicit staggered offset distance (Clause 3.12), or combined continuous end welds, those boundary dimensions SHOULD be explicitly shown via Annex C notation or dimension lines on the drawing. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Non-standard intermittent start/end segments or staggered offsets in System A are explicitly dimensioned per Table C.1.",
       "fail_condition": "A staggered or end-constrained intermittent weld in System A leaves the starting offset or continuous end segment undimensioned.",
       "remediation": "Add explicit offset and end-segment dimensions on the drawing in accordance with ISO 2553 Annex C Table C.1."
@@ -2131,7 +2131,7 @@
       "title": "System B Alternative Intermittent Designations (Count, Pitch, and Staggered Offset — Table C.2)",
       "system_applicability": "SYSTEM_B",
       "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
+      "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
       "applies_to": [
         "WELDING_SYMBOL",
@@ -2144,7 +2144,7 @@
         "Pitch",
         "System B"
       ],
-      "audit_check": "[SYSTEM B] Per Annex C (Clause C.3 & Table C.2 Nos. 1–3), when intermittent butt or fillet welds in System B require specific element counts, start/end weld segments, or explicit staggered offset distances (Clause 3.12), the exact geometry SHOULD be indicated per Table C.2 or dimensioned directly on the drawing.",
+      "audit_check": "[SYSTEM B] Per Annex C (Clause C.3 & Table C.2 Nos. 1–3), when intermittent butt or fillet welds in System B require specific element counts, start/end weld segments, or explicit staggered offset distances (Clause 3.12), the exact geometry SHOULD be indicated per Table C.2 or dimensioned directly on the drawing. (Unverified against the full standard; report as a question.)",
       "pass_condition": "Intermittent end conditions and staggered offsets in System B are clearly dimensioned per Table C.2.",
       "fail_condition": "Staggered or interrupted intermittent welds in System B leave start/end offsets ambiguous around cutouts or plate ends.",
       "remediation": "Specify explicit start/end segment lengths and staggered offsets per ISO 2553 Annex C Table C.2."

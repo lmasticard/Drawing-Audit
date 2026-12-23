@@ -22,18 +22,18 @@
     }
   },
   "summary": {
-    "total_rules": 191,
-    "mandatory_rules": 127,
-    "recommended_rules": 29,
-    "default_interpretation_rules": 35,
-    "forbidden_or_deprecated_rules": 41,
+    "total_rules": 190,
+    "mandatory_rules": 126,
+    "recommended_rules": 28,
+    "default_interpretation_rules": 36,
+    "forbidden_or_deprecated_rules": 40,
     "sections_covered": [
       {
         "section_code": "01",
         "title": "Foreword & Section 1: Scope, Conventions, and Standard Invocation",
-        "rule_count": 8,
+        "rule_count": 7,
         "mandatory_count": 5,
-        "recommended_count": 1,
+        "recommended_count": 0,
         "default_interpretation_count": 2,
         "forbidden_or_deprecated_count": 1
       },
@@ -95,10 +95,10 @@
         "section_code": "10",
         "title": "Section 10: Tolerances of Position",
         "rule_count": 13,
-        "mandatory_count": 10,
+        "mandatory_count": 9,
         "recommended_count": 1,
-        "default_interpretation_count": 2,
-        "forbidden_or_deprecated_count": 5
+        "default_interpretation_count": 3,
+        "forbidden_or_deprecated_count": 4
       },
       {
         "section_code": "11",
@@ -199,35 +199,11 @@
       "remediation": "Verify whether the Section 2 revision year is intended or explicitly specify the required revision year."
     },
     {
-      "rule_id": "Y145-01-004",
-      "citation_id": "ASME-Y14.5-2018 1.4.5",
-      "section": "Foreword & Section 1: Scope, Conventions, and Standard Invocation",
-      "category": "General Notes",
-      "title": "Uppercase Convention for Drawing Notes",
-      "enforcement_level": "SHOULD_RECOMMENDED",
-      "default_audit_severity": "minor",
-      "is_forbidden_or_deprecated": false,
-      "applies_to": [
-        "GENERAL_NOTES",
-        "2D_ORTHOGRAPHIC",
-        "3D_MBD"
-      ],
-      "visual_syntax_triggers": [
-        "General Notes",
-        "Local Notes",
-        "Flag Notes"
-      ],
-      "audit_check": "Literal drawing and model note entries (e.g., UOS notes, statistical tolerancing notes, restraint notes) should be presented in ALL UPPERCASE lettering per ASME Y14.2 and Y14.5 conventions.",
-      "pass_condition": "Drawing and model notes use consistent uppercase lettering (except standardized lowercase symbols such as 'mm').",
-      "fail_condition": "Drawing notes mix lowercase prose arbitrarily with uppercase entries (excluding lowercase unit symbols like 'mm' or DOF letters [x,y,z,u,v,w]).",
-      "remediation": "Format literal drawing notes in ALL UPPERCASE lettering while preserving standardized lowercase symbols."
-    },
-    {
       "rule_id": "Y145-01-005",
       "citation_id": "ASME-Y14.5-2018 1.4.8",
       "section": "Foreword & Section 1: Scope, Conventions, and Standard Invocation",
-      "category": "3D MBD & Projection",
-      "title": "Third Angle Projection & Queried Basic Dimensions in 3D Models",
+      "category": "3D MBD",
+      "title": "Queried Basic Dimensions in 3D Models",
       "enforcement_level": "DEFAULT_INTERPRETATION",
       "default_audit_severity": "question",
       "is_forbidden_or_deprecated": false,
@@ -236,14 +212,14 @@
         "3D_MBD"
       ],
       "visual_syntax_triggers": [
-        "Projection Symbol",
-        "Orthographic Views",
-        "3D MBD Model"
+        "3D MBD Model",
+        "Omitted Basic Dimensions",
+        "Authoritative CAD Model"
       ],
-      "audit_check": "Multiview orthographic drawings under ASME Y14.5-2018 use third-angle projection by default; in 3D MBD datasets, omitted locating/orienting dimensions are considered basic and SHALL be queried from model geometry.",
-      "pass_condition": "Drawing uses third-angle projection (or explicitly notes first-angle if deviating) and 3D MBD models clearly specify CAD querying authority.",
-      "fail_condition": "Projection angle is contradictory between views or 2D orthographic views omit locating dimensions without referencing an authoritative 3D CAD model.",
-      "remediation": "Confirm third-angle projection symbol in the title block and explicitly cite the authoritative CAD model if dimensions are omitted on 2D views."
+      "audit_check": "In 3D MBD datasets under ASME Y14.5-2018, omitted locating/orienting dimensions are considered basic and SHALL be queried from model geometry.",
+      "pass_condition": "3D MBD models clearly specify CAD querying authority for omitted locating/orienting basic dimensions.",
+      "fail_condition": "2D orthographic or 3D MBD views omit locating/orienting dimensions without referencing an authoritative 3D CAD model.",
+      "remediation": "Explicitly cite the authoritative 3D CAD model and revision when locating/orienting dimensions are omitted and intended to be queried from model geometry."
     },
     {
       "rule_id": "Y145-01-006",
@@ -3738,10 +3714,10 @@
       "citation_id": "ASME-Y14.5-2018 10.3.1",
       "section": "Section 10: Tolerances of Position",
       "category": "Position",
-      "title": "Zero Positional Tolerance Requires MMC (Ⓜ) or LMC (Ⓛ) Modifier (10.3.4, 10.3.5.3)",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
-      "is_forbidden_or_deprecated": true,
+      "title": "Zero Positional Tolerance at RFS (Unusual — Confirm Design Intent) (10.3.1, 10.3.4, 10.3.5.3)",
+      "enforcement_level": "DEFAULT_INTERPRETATION",
+      "default_audit_severity": "question",
+      "is_forbidden_or_deprecated": false,
       "applies_to": [
         "2D_ORTHOGRAPHIC",
         "3D_MBD"
@@ -3751,10 +3727,10 @@
         "Zero Tolerance Value (0 / Ø0)",
         "Ⓜ / Ⓛ"
       ],
-      "audit_check": "Positional tolerances apply RFS (default), Ⓜ, or Ⓛ. A zero positional tolerance value (0 or Ø0) is ONLY valid when modified by Ⓜ (10.3.4) or Ⓛ (10.3.5.3); a bare zero positional tolerance at RFS is physically unmanufacturable and invalid.",
-      "pass_condition": "Every zero positional tolerance carries Ⓜ or Ⓛ (e.g., '|⌖|Ø0Ⓜ|A|B|C|').",
-      "fail_condition": "Position FCF states '0' or 'Ø0' with no Ⓜ or Ⓛ modifier.",
-      "remediation": "Add Ⓜ (or Ⓛ) to the zero positional tolerance, or enter a nonzero RFS tolerance value."
+      "audit_check": "Positional tolerances apply RFS (default), Ⓜ, or Ⓛ. Zero positional tolerance is commonly paired with Ⓜ (10.3.4) or Ⓛ (10.3.5.3) so bonus tolerance is available as the feature departs from MMC/LMC. A zero positional tolerance at RFS is not forbidden by ASME Y14.5-2018, but it is unusual and worth confirming whether Ⓜ/Ⓛ or a nonzero tolerance value was intended.",
+      "pass_condition": "Zero positional tolerances carry Ⓜ or Ⓛ (e.g., '|⌖|Ø0Ⓜ|A|B|C|'), or a zero RFS tolerance has been intentionally confirmed.",
+      "fail_condition": "Position FCF states '0' or 'Ø0' with no Ⓜ or Ⓛ modifier (unusual at RFS; worth confirming design intent).",
+      "remediation": "Confirm whether Ⓜ (or Ⓛ) was unintentionally omitted from the zero positional tolerance, or whether a nonzero RFS tolerance value was intended."
     },
     {
       "rule_id": "Y145-10-004",

@@ -42,6 +42,7 @@ interface RulebookRule {
   is_forbidden_or_deprecated?: boolean;
   visual_syntax_triggers?: string[];
   audit_check: string;
+  pass_condition?: string;
   fail_condition?: string;
   remediation?: string;
 }
@@ -574,6 +575,7 @@ Priority Definitions (classify every finding strictly by these definitions):
 - P1 (Major): Functional risks. GD&T / ISO GPS errors, ${p1StandardDetails}.
 - P2 (Minor / Clarity): Confusing layouts, overlapping lines, poor dimension placement, SHOULD_RECOMMENDED drafting gaps, or missing non-blocking title block info.
 - P3 (Suggestion): Best practice improvements, drafting standards cleanup, DFM cost-reduction suggestions, or aesthetic cleanup.
+Use a rule's default severity unless the drawing shows a concrete reason to raise or lower it. When a PASS condition is met, do not report the rule.
 
 Finding Structure Requirements:
 - Every finding MUST provide:
@@ -614,23 +616,49 @@ function loadSupplementaryRules(): RulebookRule[] {
 
 const SUPPLEMENTARY_RULES: RulebookRule[] = loadSupplementaryRules();
 
-// Load and compact both audit rulebooks (plus supplementary surface texture, general tolerance, and thread rules) once at server startup
+function filterSupplementaryRulesForStandard(
+  standard: AuditStandard,
+  rules: RulebookRule[],
+): RulebookRule[] {
+  if (standard === 'ISO 1101:2017') {
+    return rules.filter((r) => r.citation_id.startsWith('ISO-'));
+  }
+  return rules.filter(
+    (r) =>
+      r.citation_id.startsWith('ASME-') ||
+      r.citation_id.startsWith('ISO-965-1') ||
+      r.citation_id === 'ISO-2768-1-1989 1',
+  );
+}
+
+function formatRuleDecisionFields(r: RulebookRule): string {
+  const passCondition = r.pass_condition ? ` | PASS if: ${r.pass_condition}` : '';
+  const failCondition = r.fail_condition ? ` | FAIL if: ${r.fail_condition}` : '';
+  const defaultSeverity = r.default_audit_severity
+    ? ` | Default severity: ${r.default_audit_severity}`
+    : '';
+  return `${passCondition}${failCondition}${defaultSeverity}`;
+}
+
+// Load and compact both audit rulebooks (plus standard-filtered supplementary surface texture, general tolerance, and thread rules) once at server startup
 function loadRulebookDigest(standard: AuditStandard): RulebookDigest {
   const rulebookFile = RULEBOOK_FILES[standard];
   const rulebookPath = path.resolve(process.cwd(), rulebookFile);
   const raw = fs.readFileSync(rulebookPath, 'utf-8');
   const parsed = JSON.parse(raw) as RulebookDocument;
   const baseRules = Array.isArray(parsed.rules) ? parsed.rules : [];
-  const allRules = [...baseRules, ...SUPPLEMENTARY_RULES];
+  const filteredSupplementary = filterSupplementaryRulesForStandard(standard, SUPPLEMENTARY_RULES);
+  const allRules = [...baseRules, ...filteredSupplementary];
 
   const compactLines = allRules.map((r) => {
     const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
+    const decisionFields = formatRuleDecisionFields(r);
     const triggers =
       Array.isArray(r.visual_syntax_triggers) && r.visual_syntax_triggers.length > 0
         ? ` | Triggers: ${r.visual_syntax_triggers.join(', ')}`
         : '';
     const remediation = r.remediation ? ` | Fix: ${r.remediation}` : '';
-    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${triggers}${remediation}`;
+    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${decisionFields}${triggers}${remediation}`;
   });
 
   const digestText = compactLines.join('\n');
@@ -667,8 +695,9 @@ function loadWeldingRulebookDigest(standard: WeldingStandard): WeldingRulebookDi
 
   const compactLines = rules.map((r) => {
     const forbiddenTag = r.is_forbidden_or_deprecated ? ' [FORBIDDEN/DEPRECATED]' : '';
+    const decisionFields = formatRuleDecisionFields(r);
     const remediation = r.remediation ? ` | Fix: ${r.remediation}` : '';
-    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${remediation}`;
+    return `[${r.citation_id}] (${r.enforcement_level}${forbiddenTag}) ${r.title}: ${r.audit_check}${decisionFields}${remediation}`;
   });
 
   return {
@@ -2594,6 +2623,7 @@ async function startServer() {
           isAssembly,
           isWelded: Boolean(activeWelding),
           weldingStandard: activeWelding?.standard ?? null,
+          reasoningDepth: body.reasoningDepth === 'deep' ? 'deep' : 'standard',
           usage: createEmptyAuditUsage(),
         });
         return;
@@ -2634,8 +2664,9 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
       });
 
       const ai = getGeminiClient();
+      const resolvedReasoningDepth = body.reasoningDepth === 'deep' ? 'deep' : 'standard';
       const thinkingLevel =
-        body.reasoningDepth === 'standard' ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH;
+        resolvedReasoningDepth === 'deep' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM;
 
       const callStartedAt = Date.now();
       const response = await generateAuditWithRetry(
@@ -2753,6 +2784,7 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         isAssembly,
         isWelded: Boolean(activeWelding),
         weldingStandard: activeWelding?.standard ?? null,
+        reasoningDepth: resolvedReasoningDepth,
         usage,
       });
     } catch (err) {
@@ -3171,8 +3203,9 @@ Do not invent anything not visible on Sheet 1. If a section is absent on Sheet 1
       }
 
       const ai = getGeminiClient();
+      const resolvedReasoningDepth = body.reasoningDepth === 'deep' ? 'deep' : 'standard';
       const thinkingLevel =
-        body.reasoningDepth === 'standard' ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH;
+        resolvedReasoningDepth === 'deep' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM;
 
       const callStartedAt = Date.now();
       const response = await generateStructuredJsonWithRetry(
@@ -3548,6 +3581,9 @@ Tasks:
             : '',
         decisionCounts,
         findings: sanitizedFindings,
+        ...(body.reasoningDepth === 'standard' || body.reasoningDepth === 'deep'
+          ? { reasoningDepth: body.reasoningDepth }
+          : {}),
         ...(sanitizeUsageSummary(body.usage) ? { usage: sanitizeUsageSummary(body.usage) } : {}),
       };
 
@@ -3606,6 +3642,16 @@ Tasks:
     console.log(
       `Drawing Audit server running on http://0.0.0.0:${port} (model=${MODEL_NAME}, rateLimit=${AUDIT_RATE_LIMIT_MAX}/${Math.round(AUDIT_RATE_LIMIT_WINDOW_MS / 1000)}s, maxConcurrent=${MAX_CONCURRENT_AUDITS})`,
     );
+    for (const digest of Object.values(RULEBOOKS)) {
+      console.log(
+        `[rulebook] standard="${digest.standard}" rules=${digest.ruleCount} systemInstructionChars=${digest.systemInstruction.length}`,
+      );
+    }
+    for (const welding of Object.values(WELDING_RULEBOOKS)) {
+      console.log(
+        `[rulebook] weldingStandard="${welding.standard}" rules=${welding.ruleCount} digestChars=${welding.digestText.length}`,
+      );
+    }
   });
 
   const shutdown = (signal: string) => {

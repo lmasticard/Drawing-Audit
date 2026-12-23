@@ -51,6 +51,7 @@ import {
   updateFindingDecisionInReport,
 } from './services/reviewPersistence';
 import {
+  type AuditReasoningDepth,
   type AuditRunState,
   type AuditStandard,
   type FindingReviewDecision,
@@ -67,7 +68,20 @@ const AUDIT_STANDARD_STORAGE_KEY = 'drawing_audit_standard_v1';
 const ASSEMBLY_MODE_STORAGE_KEY = 'drawing_audit_is_assembly_v1';
 const WELDED_ASSEMBLY_STORAGE_KEY = 'drawing_audit_is_welded_v1';
 const WELDING_STANDARD_STORAGE_KEY = 'drawing_audit_welding_standard_v1';
+const REASONING_DEPTH_STORAGE_KEY = 'drawing_audit_reasoning_depth_v1';
 const THEME_STORAGE_KEY = 'drawing_audit_theme_v1';
+
+function loadSavedReasoningDepth(): AuditReasoningDepth {
+  try {
+    const raw = window.localStorage.getItem(REASONING_DEPTH_STORAGE_KEY);
+    if (raw === 'deep' || raw === 'standard') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return 'standard';
+}
 
 function loadSavedTheme(): InterfaceTheme {
   try {
@@ -211,6 +225,9 @@ export default function App() {
   const [weldingStandard, setWeldingStandard] = useState<WeldingStandard | null>(
     initialAssemblyConfig.weldingStandard,
   );
+  const [reasoningDepth, setReasoningDepth] = useState<AuditReasoningDepth>(() =>
+    loadSavedReasoningDepth(),
+  );
 
   // Dev-only mock/replay toggle (completely disabled and stripped in production builds)
   const [devMockReplay, setDevMockReplay] = useState<boolean>(() => {
@@ -284,8 +301,9 @@ export default function App() {
           ? (weldingStandard ??
             (selectedStandard === 'ISO 1101:2017' ? 'ISO 2553:2019' : 'AWS A2.4:2007'))
           : null,
+      reasoningDepth,
     }),
-    [selectedStandard, isAssembly, isWelded, weldingStandard],
+    [selectedStandard, isAssembly, isWelded, weldingStandard, reasoningDepth],
   );
 
   const activeItem = useMemo<BatchAuditItem | null>(
@@ -375,6 +393,15 @@ export default function App() {
       // Ignore storage write errors
     }
   }, [isAssembly, isWelded, weldingStandard]);
+
+  // Persist selected analysis depth preference
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(REASONING_DEPTH_STORAGE_KEY, reasoningDepth);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [reasoningDepth]);
 
   // Step 1 handler: setting Assembly = No automatically resets & hides Steps 2 and 3
   const handleSetIsAssembly = useCallback((value: boolean) => {
@@ -613,7 +640,7 @@ export default function App() {
             isAssembly: config.isAssembly,
             isWelded: config.isWelded,
             weldingStandard: config.weldingStandard,
-            reasoningDepth: 'deep',
+            reasoningDepth: config.reasoningDepth,
             mockReplay: import.meta.env.DEV ? devMockReplayRef.current : false,
             previousRevision: currentTarget.previousRevision ?? null,
             signal: controller.signal,
@@ -1589,6 +1616,8 @@ export default function App() {
           onSetIsWelded={handleSetIsWelded}
           weldingStandard={weldingStandard}
           onSetWeldingStandard={setWeldingStandard}
+          reasoningDepth={reasoningDepth}
+          onSetReasoningDepth={setReasoningDepth}
           errorMessage={errorMessage}
           onDismissError={() => setErrorMessage(null)}
           noticeMessage={noticeMessage}

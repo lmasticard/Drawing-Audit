@@ -427,6 +427,7 @@ export async function saveReviewedDrawingToBenchmark(params: {
     executive_summary: report.executive_summary || report.generalAssessment,
     decisionCounts,
     findings: report.findings,
+    ...(report.reasoningDepth ? { reasoningDepth: report.reasoningDepth } : {}),
     ...(report.usage ? { usage: report.usage } : {}),
   };
 

@@ -8,6 +8,7 @@ import {
   normalizeExecutiveSummary,
   type AuditFinding,
   type AuditProgress,
+  type AuditReasoningDepth,
   type AuditStandard,
   type AuditUsageSummary,
   type DefinedDatumInfo,
@@ -629,7 +630,7 @@ export async function analyzeDrawingPdf(
     isAssembly?: boolean;
     isWelded?: boolean;
     weldingStandard?: WeldingStandard | null;
-    reasoningDepth?: 'standard' | 'deep';
+    reasoningDepth?: AuditReasoningDepth;
     mockReplay?: boolean;
     previousRevision?: PreviousRevisionContext | null;
     signal?: AbortSignal;
@@ -646,7 +647,7 @@ export async function analyzeDrawingPdf(
     : isAssembly
       ? `${standard} (Assembly & BOM)`
       : standard;
-  const reasoningDepth = options?.reasoningDepth ?? 'deep';
+  const reasoningDepth: AuditReasoningDepth = options?.reasoningDepth ?? 'standard';
   const mockReplay = Boolean(import.meta.env.DEV && options?.mockReplay);
   const previousRevision = options?.previousRevision ?? null;
   const signal = options?.signal;
@@ -783,6 +784,7 @@ export async function analyzeDrawingPdf(
         definedDatums: retainedDatums,
         featureControlFrames: retainedFcfs,
         sheet1Summary: previousRevision.report.sheet1Summary,
+        reasoningDepth: previousRevision.report.reasoningDepth ?? reasoningDepth,
         usage: createEmptyAuditUsage(),
       });
     }
@@ -861,6 +863,7 @@ export async function analyzeDrawingPdf(
 
       return attachRevisionDiff({
         ...report,
+        reasoningDepth: report.reasoningDepth ?? reasoningDepth,
         usage: addAuditUsage(createEmptyAuditUsage(), report.usage),
       });
     }
@@ -1240,6 +1243,7 @@ export async function analyzeDrawingPdf(
       definedDatums: allDefinedDatums,
       featureControlFrames: allFeatureControlFrames,
       sheet1Summary,
+      reasoningDepth,
       usage: aggregatedUsage,
     });
   } finally {

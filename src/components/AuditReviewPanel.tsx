@@ -526,19 +526,27 @@ export const AuditReviewPanel: React.FC<AuditReviewPanelProps> = ({
             />
           )}
 
-          {report.usage && (
+          {(report.usage || report.reasoningDepth) && (
             <footer
               aria-label="Audit usage summary"
               className="px-6 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0"
             >
-              <span
-                title={`Prompt: ${report.usage.promptTokens.toLocaleString()} · Cached: ${report.usage.cachedTokens.toLocaleString()} · Thoughts: ${report.usage.thoughtsTokens.toLocaleString()} · Output: ${report.usage.outputTokens.toLocaleString()} · Calls: ${report.usage.calls}`}
-              >
-                {report.usage.totalTokens.toLocaleString()} tokens
-                {report.usage.calls > 0
-                  ? ` (${report.usage.calls} ${report.usage.calls === 1 ? 'call' : 'calls'})`
-                  : ''}
-              </span>
+              <div className="flex items-center gap-2 min-w-0 truncate">
+                {report.usage && (
+                  <span
+                    title={`Prompt: ${report.usage.promptTokens.toLocaleString()} · Cached: ${report.usage.cachedTokens.toLocaleString()} · Thoughts: ${report.usage.thoughtsTokens.toLocaleString()} · Output: ${report.usage.outputTokens.toLocaleString()} · Calls: ${report.usage.calls}`}
+                  >
+                    {report.usage.totalTokens.toLocaleString()} tokens
+                    {report.usage.calls > 0
+                      ? ` (${report.usage.calls} ${report.usage.calls === 1 ? 'call' : 'calls'})`
+                      : ''}
+                  </span>
+                )}
+                {report.usage && report.reasoningDepth && <span aria-hidden="true">·</span>}
+                {report.reasoningDepth && (
+                  <span>Depth: {report.reasoningDepth === 'deep' ? 'Deep' : 'Standard'}</span>
+                )}
+              </div>
               <span className="truncate">{report.modelUsed}</span>
             </footer>
           )}

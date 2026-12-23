@@ -23,8 +23,8 @@
   },
   "summary": {
     "total_rules": 246,
-    "mandatory_rules": 187,
-    "recommended_rules": 34,
+    "mandatory_rules": 186,
+    "recommended_rules": 35,
     "default_interpretation_rules": 25,
     "forbidden_or_deprecated_rules": 28,
     "sections_covered": [
@@ -131,8 +131,8 @@
         "section_code": "15",
         "title": "Clause 15: Brazing Symbols",
         "rule_count": 4,
-        "mandatory_count": 2,
-        "recommended_count": 2,
+        "mandatory_count": 1,
+        "recommended_count": 3,
         "default_interpretation_count": 0,
         "forbidden_or_deprecated_count": 1
       },
@@ -5071,8 +5071,8 @@
       "section": "Clause 15: Brazing Symbols",
       "category": "Braze Fillet Restrictions",
       "title": "Fillet Symbol for Braze Fillet Restricted Strictly to Flat Horizontal Position",
-      "enforcement_level": "SHALL_MANDATORY",
-      "default_audit_severity": "major",
+      "enforcement_level": "SHOULD_RECOMMENDED",
+      "default_audit_severity": "minor",
       "is_forbidden_or_deprecated": true,
       "applies_to": [
         "BRAZING_SYMBOL",
