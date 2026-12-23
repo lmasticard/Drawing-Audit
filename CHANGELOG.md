@@ -6,6 +6,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased] - 2026-12-23
+
+### Added
+
+- **Deterministic PDF Text-Layer Facts, Finding Policy & Cross-Drawing Batch Checks**
+  - Added pure TypeScript post-processing modules with zero DOM/Node runtime dependencies:
+    - `src/lib/sheetFacts.ts`: Detects ISO `A0`–`A4` and `ANSI A`–`E` physical sheet sizes from PDF page dimensions, extracts title block fields (`SIZE`, `SHEET`, `PART NUMBER`, `TITLE`, `REVISION`, `SCALE`), units notes, tolerancing standard callouts, 3D model authority notes (including referenced model part numbers), and opposite-hand/mirrored notes; propagates document-level fields across multi-sheet sets (`applyDocumentLevelFacts`); and formats an authoritative `TEXT-LAYER FACTS` prompt block (`formatSheetFactsForPrompt`).
+    - `src/lib/findingPolicy.ts`: Adds `CitationIndex` canonical citation matching, deterministic `applyFindingPolicy` (suppressing unit-only `ASME-Y14.5-2018 4.2.3` findings when a units note is present, keeping bundled multi-issue findings with a `policyNote`, and capping `4.1(b)` or opposite-hand `4.1(a)`/`4.1(b)` `P0` findings at `P1` with a `policyNote`), and `textLayerFindings` for incomplete sheet sets, title-block `SIZE` vs. physical page mismatches, and mismatched 3D model part numbers.
+    - `src/lib/batchChecks.ts`: Runs cross-drawing batch checks (`runBatchChecks`) to flag duplicate part number + revision conflicts (`P1` for distinct drawings, `P2` for duplicate uploads), identical titles shared across different part numbers (`P2`), and incomplete sheet sets (`P1`).
+  - Wired untrimmed PDF.js `sheetInput` per sheet (plus `allSheetInputs` on sheet 1 of multi-sheet uploads) from `src/services/drawingAudit.ts` to `POST /api/audit`, injected authoritative sheet facts into the audit prompt, returned `sheetFacts` and `suppressedFindings`, and preserved `source: 'text-layer'` findings and `suppressedFindings` through `POST /api/audit/reconcile`.
+  - Updated `FindingsList` (`src/components/FindingsList.tsx`) to display `finding.policyNote` in muted text beneath adjusted findings and added a collapsed **"Removed by text-layer check (N)"** section listing suppressed findings with their reasons.
+  - Updated `BatchQueuePanel` (`src/components/BatchQueuePanel.tsx`) to run `runBatchChecks` once two or more drawings complete, display a **"Cross-drawing checks"** box above the queue, and include its issues in the combined batch Markdown export.
+
+- **Per-Batch Analysis Depth Control & Token Usage Reporting**
+  - Replaced hardcoded high thinking depth with a per-batch **Analysis depth** toggle (`Standard` [default, `MEDIUM` thinking] vs. `Deep` [`HIGH` thinking]) in `DrawingUploadWorkspace`, persisted in `localStorage`, passed through to `/api/audit` and `/api/audit/reconcile` (with Sheet 1 summary remaining at `MEDIUM`), stored on each report, and displayed in the review panel footer.
+  - Logged per-call Gemini `usageMetadata` (route, file name, sheet, prompt/cached/thoughts/output/total tokens, duration ms) on `server.ts`, aggregated usage across all calls per drawing in `drawingAudit.ts`, surfaced drawing and batch token totals in the review panel footer and `BatchQueuePanel`, and included usage in JSON exports.
+
+- **Supplementary Audit Rulebook & Decision-Field Prompting**
+  - Added `src/data/supplementary-drawing-audit-rulebook.json` (36 rules covering surface texture `ASME Y14.36` / `ISO 21920`, general tolerances `ISO 2768` / `ISO 22081`, and thread callouts `ASME Y14.6` / `B1.1` / `ISO 6410-1` / `ISO 965-1`), filtered by standard family per digest (`ASME Y14.5-2018`: 207 active rules; `ISO 1101:2017`: 182 active rules) with matching `validRuleIds`.
+  - Included each rule's `PASS if`, `FAIL if`, and `Default severity` fields in compact rulebook digests and instructed the model to honor default severities and omit rules whose pass condition is satisfied.
+
+- **Multi-Sheet Context, Cross-Sheet Reconciliation & Incremental Revision Audits**
+  - Added `POST /api/audit/session` (per-drawing quota session), `POST /api/audit/sheet1-summary` (reusable Sheet 1 title block, datum, note, and tolerance summary injected into sheets 2+), and `POST /api/audit/reconcile` (cross-sheet deduplication and contradiction cleanup guarded by `applyReconcileGuard`).
+  - Added structured `definedDatums` and `featureControlFrames` extraction with deterministic undefined-datum checks, Position/Profile DRF constraint checks, title-block completeness checks, and citation validation (`unverifiedCitation`).
+  - Added **Revision Diff & Incremental Re-Audit** (`src/utils/revisionDiff.ts`, **"New Rev"** action): hashes each sheet's rendered pixels and text layer to re-audit only changed sheets, carry forward unchanged sheets' findings and reviewer decisions, and filter findings by `New`, `Resolved`, and `Unchanged`.
+
+- **Finding Triage Decisions, JSON Export & Benchmark Persistence**
+  - Added per-finding **Accept / Reject / False positive** triage buttons in `FindingsList` that dynamically update the Executive Verdict (`REVISE` vs. `PASS`), persist to `localStorage` and Firestore (`src/services/reviewPersistence.ts`, `firestore.rules`, `firebase-blueprint.json`), and appear in Markdown, PDF, and JSON exports.
+  - Added **Export JSON** and **Save to Benchmark** (`GET` / `POST /api/benchmarks` + Firestore) in `AuditExportControls`.
+
+- **Automated Test Suite**
+  - Added `npm test` running `src/utils/auditResponseCleanup.test.ts` and `tests/auditPostProcess.test.ts` (40 tests covering response normalization, citation verification, datum/FCF checks, revision diffs, executive verdicts, reconcile guards, usage aggregation, sheet facts, finding policy, text-layer findings, and cross-drawing batch checks).
+
+### Changed
+
+- **Rulebook Calibration & Cleanup (`src/data/*.json`)**
+  - Removed non-drawing metadata rules (`Y145-01-004`, `ISO1101-01-001`, `ISO1101-01-009`), removed standard-figure projection wording from `Y145-01-005`, recalibrated severity/enforcement on `Y145-10-003`, `ISO1101-AA-002`, `AWSA24-15-002`, `ISO2553-03-001`/`03-005`/`03-006`, and `ISO-965-1-2013 11`, and corrected `ISO2553-01-002` citation ID.
+- **Modularized Review & Upload Components**
+  - Split upload, findings stream, and export controls into dedicated components (`DrawingUploadWorkspace`, `FindingsList`, `AuditExportControls`) and extracted shared server/client cleanup logic into `src/utils/auditResponseCleanup.ts`.
+
+---
+
 ## [Unreleased] - 2026-12-01
 
 ### Added
