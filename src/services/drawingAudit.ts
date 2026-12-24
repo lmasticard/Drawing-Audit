@@ -723,6 +723,9 @@ async function postReconcileFindingsRequest(
 
   return {
     findings: data.findings,
+    ...(Array.isArray(data.suppressedFindings)
+      ? { suppressedFindings: data.suppressedFindings }
+      : {}),
     executive_summary: normalizeExecutiveSummary(data.executive_summary || ''),
     markdown: data.markdown,
     usage: data.usage,

@@ -24,7 +24,7 @@ This guide covers deploying **Drawing Audit** on your own server or cloud platfo
 2. **Edit `.env`** with your server configuration:
    ```env
    GEMINI_API_KEY=your_server_key
-   GEMINI_MODEL=gemini-4-hydrogen
+   GEMINI_MODEL=gemini-helium
    PORT=3000
 
    # Optional access key for /api/audit*, /api/audit/session, and /api/benchmarks (off unless set)

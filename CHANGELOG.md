@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased] - 2026-12-24
+
+### Changed
+
+- Updated `DEFAULT_GEMINI_MODEL` in `src/constants/model.ts` (plus `.env.example` and `SELF_HOSTING.md`) from `gemini-4-hydrogen` to `gemini-helium`.
+
+### Fixed
+
+- Preserved `suppressedFindings` returned by `POST /api/audit/reconcile` in `postReconcileFindingsRequest()` (`src/services/drawingAudit.ts`).
+- Tightened `tileBounds` numeric validation (`xMin`, `yMin`, `xMax`, `yMax`) and corrected the tile-only prompt fallback in `POST /api/audit` (`server.ts`).
+- Added explicit `404` / `NOT_FOUND` handling in `extractApiError()` (`server.ts`) naming the configured model.
+
+---
+
 ## [Unreleased] - 2026-12-23
 
 ### Added

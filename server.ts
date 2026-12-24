@@ -1474,6 +1474,12 @@ function extractApiError(err: unknown): { status: number; message: string } {
       message: `The drawing could not be processed by Gemini: ${rawMessage}`,
     };
   }
+  if (rawStatus === 404 || upper.includes('NOT_FOUND')) {
+    return {
+      status: 404,
+      message: `The configured Gemini model ("${MODEL_NAME}") was not found or is unavailable for this API key.`,
+    };
+  }
   if (rawMessage.includes('GEMINI_API_KEY is not configured')) {
     return { status: 500, message: rawMessage };
   }
@@ -2658,10 +2664,19 @@ async function startServer() {
             pageImg.data.trim().length > 0 &&
             typeof pageImg.mimeType === 'string'
           ) {
+            const bounds = pageImg.tileBounds;
             const isTile =
-              pageImg.tileBounds !== undefined &&
-              pageImg.tileBounds !== null &&
-              typeof pageImg.tileBounds === 'object';
+              bounds !== undefined &&
+              bounds !== null &&
+              typeof bounds === 'object' &&
+              typeof bounds.xMin === 'number' &&
+              Number.isFinite(bounds.xMin) &&
+              typeof bounds.yMin === 'number' &&
+              Number.isFinite(bounds.yMin) &&
+              typeof bounds.xMax === 'number' &&
+              Number.isFinite(bounds.xMax) &&
+              typeof bounds.yMax === 'number' &&
+              Number.isFinite(bounds.yMax);
             if (isTile) {
               tileCount += 1;
               parts.push({
@@ -2833,7 +2848,7 @@ async function startServer() {
             ? '\n\nThe PDF is the whole sheet. The images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
             : overviewImageCount > 0
               ? '\n\nThe first image is the overview of the whole sheet. The remaining images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
-              : '\n\nThe PDF is the whole sheet. The images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
+              : '\n\nThe images are zoomed tiles of the sheet, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
           : '';
 
       parts.push({
