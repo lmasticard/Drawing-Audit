@@ -36,6 +36,7 @@ COPY --from=builder /app/src/data ./src/data
 COPY --from=builder /app/src/constants ./src/constants
 COPY --from=builder /app/src/utils ./src/utils
 COPY --from=builder /app/src/types ./src/types
+COPY --from=builder /app/src/lib ./src/lib
 
 RUN chown -R node:node /app
 USER node

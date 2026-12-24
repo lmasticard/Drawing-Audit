@@ -33,11 +33,15 @@ import {
 import type { SuppressedFinding } from '../lib/findingPolicy';
 
 const DIRECT_PDF_MAX_BYTES = 14 * 1024 * 1024; // 14 MB direct PDF threshold (only single-page PDFs under 14 MB are sent as-is)
-const MIN_RENDER_DPI = 300;
-const MIN_LONG_EDGE_PX = 4000;
+const LARGE_SHEET_LONG_EDGE_PT = 2300; // A1, A0, ANSI D, ANSI E and larger
+const TILE_RENDER_DPI = 150;
+const TILE_GRID_COLS = 3;
+const TILE_GRID_ROWS = 2;
+const TILE_OVERLAP_FRACTION = 0.1;
+const TILE_JPEG_QUALITY = 0.9;
+const OVERVIEW_LONG_EDGE_PX = 3000;
 const MAX_CANVAS_EDGE_PX = 12000;
 const MAX_CANVAS_AREA_PX = 64_000_000;
-const MAX_RENDERED_IMAGE_BASE64_BYTES = 18 * 1024 * 1024; // Keep well under Gemini inline & 45 MB Express JSON limits
 
 export const ACCESS_KEY_STORAGE_KEY = 'drawing_audit_access_key';
 
@@ -71,6 +75,20 @@ export class AccessKeyRequiredError extends Error {
   }
 }
 
+export interface SheetTileBounds {
+  xMin: number;
+  yMin: number;
+  xMax: number;
+  yMax: number;
+}
+
+export interface RenderedSheetImage {
+  pageNumber: number;
+  mimeType: string;
+  data: string;
+  tileBounds?: SheetTileBounds;
+}
+
 interface AuditRequestPayload {
   fileName: string;
   pageCount: number;
@@ -86,7 +104,7 @@ interface AuditRequestPayload {
   sheetInput?: SheetTextInput;
   allSheetInputs?: SheetTextInput[];
   pdfBase64?: string;
-  pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
+  pageImages?: RenderedSheetImage[];
   reasoningDepth: 'standard' | 'deep';
   mockReplay?: boolean;
 }
@@ -97,7 +115,7 @@ interface Sheet1SummaryRequestPayload {
   pageText?: string;
   cachedSummaryText?: string;
   pdfBase64?: string;
-  pageImages?: Array<{ pageNumber: number; mimeType: string; data: string }>;
+  pageImages?: RenderedSheetImage[];
   mockReplay?: boolean;
 }
 
@@ -364,60 +382,158 @@ async function extractSinglePdfPageBase64(
   }
 }
 
-async function renderLoadedPdfPageAsImage(
+function isLargeSheet(widthPt: number, heightPt: number): boolean {
+  return Math.max(widthPt, heightPt) >= LARGE_SHEET_LONG_EDGE_PT;
+}
+
+function computeTileGridBounds(): SheetTileBounds[] {
+  const cellW = 1 / TILE_GRID_COLS;
+  const cellH = 1 / TILE_GRID_ROWS;
+  const halfOverlapX = (cellW * TILE_OVERLAP_FRACTION) / 2;
+  const halfOverlapY = (cellH * TILE_OVERLAP_FRACTION) / 2;
+  const bounds: SheetTileBounds[] = [];
+
+  for (let row = 0; row < TILE_GRID_ROWS; row += 1) {
+    for (let col = 0; col < TILE_GRID_COLS; col += 1) {
+      const xMin = col === 0 ? 0 : Math.max(0, col * cellW - halfOverlapX);
+      const xMax = col === TILE_GRID_COLS - 1 ? 1 : Math.min(1, (col + 1) * cellW + halfOverlapX);
+      const yMin = row === 0 ? 0 : Math.max(0, row * cellH - halfOverlapY);
+      const yMax = row === TILE_GRID_ROWS - 1 ? 1 : Math.min(1, (row + 1) * cellH + halfOverlapY);
+      bounds.push({
+        xMin: Number(xMin.toFixed(4)),
+        yMin: Number(yMin.toFixed(4)),
+        xMax: Number(xMax.toFixed(4)),
+        yMax: Number(yMax.toFixed(4)),
+      });
+    }
+  }
+
+  return bounds;
+}
+
+async function renderSheetTilesAsJpeg(
   pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
   pageNumber: number,
-): Promise<{ pageNumber: number; mimeType: string; data: string }> {
+): Promise<RenderedSheetImage[]> {
   const page = await pdf.getPage(pageNumber);
   const baseViewport = page.getViewport({ scale: 1 });
   const baseWidth = Math.max(baseViewport.width, 1);
   const baseHeight = Math.max(baseViewport.height, 1);
   const longSide = Math.max(baseWidth, baseHeight);
 
-  // Render at least 300 DPI (300 / 72) and at least 4000 px on the long side,
-  // constrained only by browser-safe canvas dimensions/area.
-  const minDpiScale = MIN_RENDER_DPI / 72;
-  const minLongEdgeScale = MIN_LONG_EDGE_PX / longSide;
+  const dpiScale = TILE_RENDER_DPI / 72;
   const maxEdgeScale = MAX_CANVAS_EDGE_PX / longSide;
   const maxAreaScale = Math.sqrt(MAX_CANVAS_AREA_PX / (baseWidth * baseHeight));
-  const maxSafeScale = Math.min(maxEdgeScale, maxAreaScale);
+  const scale = Math.max(0.5, Math.min(dpiScale, maxEdgeScale, maxAreaScale));
 
-  let scale = Math.min(Math.max(minDpiScale, minLongEdgeScale), maxSafeScale);
-  scale = Math.max(scale, 1);
+  const viewport = page.getViewport({ scale });
+  const fullWidth = Math.max(1, Math.floor(viewport.width));
+  const fullHeight = Math.max(1, Math.floor(viewport.height));
 
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.floor(viewport.width));
-    canvas.height = Math.max(1, Math.floor(viewport.height));
+  const fullCanvas = document.createElement('canvas');
+  fullCanvas.width = fullWidth;
+  fullCanvas.height = fullHeight;
 
-    try {
-      await page.render({ canvas, viewport }).promise;
-      const dataUrl = canvas.toDataURL('image/png');
-      const base64 = dataUrl.split(',')[1] ?? '';
-
-      if (base64.length <= MAX_RENDERED_IMAGE_BASE64_BYTES || attempt === 2) {
-        return {
-          pageNumber,
-          mimeType: 'image/png',
-          data: base64,
-        };
-      }
-
-      // Reduce scale only if the PNG exceeds the payload limit, keeping at least MIN_LONG_EDGE_PX when possible
-      const ratio = Math.sqrt(MAX_RENDERED_IMAGE_BASE64_BYTES / base64.length) * 0.92;
-      const nextScale = scale * ratio;
-      scale =
-        attempt === 0
-          ? Math.max(minLongEdgeScale, nextScale)
-          : Math.max(1, nextScale);
-    } finally {
-      canvas.width = 0;
-      canvas.height = 0;
+  try {
+    const fullCtx = fullCanvas.getContext('2d');
+    if (!fullCtx) {
+      throw new Error(`Unable to create canvas context for sheet ${pageNumber} tiles.`);
     }
-  }
+    fullCtx.fillStyle = '#ffffff';
+    fullCtx.fillRect(0, 0, fullWidth, fullHeight);
+    await page.render({ canvas: fullCanvas, viewport }).promise;
 
-  throw new Error(`Unable to render sheet ${pageNumber} within image transfer limits.`);
+    const tileBoundsList = computeTileGridBounds();
+    const tiles: RenderedSheetImage[] = [];
+
+    for (const tileBounds of tileBoundsList) {
+      const sx = Math.max(0, Math.floor(tileBounds.xMin * fullWidth));
+      const sy = Math.max(0, Math.floor(tileBounds.yMin * fullHeight));
+      const ex = Math.min(fullWidth, Math.ceil(tileBounds.xMax * fullWidth));
+      const ey = Math.min(fullHeight, Math.ceil(tileBounds.yMax * fullHeight));
+      const sw = Math.max(1, ex - sx);
+      const sh = Math.max(1, ey - sy);
+
+      const tileCanvas = document.createElement('canvas');
+      tileCanvas.width = sw;
+      tileCanvas.height = sh;
+      try {
+        const tileCtx = tileCanvas.getContext('2d');
+        if (!tileCtx) {
+          throw new Error(`Unable to create tile canvas context for sheet ${pageNumber}.`);
+        }
+        tileCtx.fillStyle = '#ffffff';
+        tileCtx.fillRect(0, 0, sw, sh);
+        tileCtx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        const dataUrl = tileCanvas.toDataURL('image/jpeg', TILE_JPEG_QUALITY);
+        const base64 = dataUrl.split(',')[1] ?? '';
+        tiles.push({
+          pageNumber,
+          mimeType: 'image/jpeg',
+          data: base64,
+          tileBounds,
+        });
+      } finally {
+        tileCanvas.width = 0;
+        tileCanvas.height = 0;
+      }
+    }
+
+    return tiles;
+  } finally {
+    fullCanvas.width = 0;
+    fullCanvas.height = 0;
+  }
+}
+
+async function renderSheetOverviewJpeg(
+  pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
+  pageNumber: number,
+): Promise<RenderedSheetImage> {
+  const page = await pdf.getPage(pageNumber);
+  const baseViewport = page.getViewport({ scale: 1 });
+  const baseWidth = Math.max(baseViewport.width, 1);
+  const baseHeight = Math.max(baseViewport.height, 1);
+  const longSide = Math.max(baseWidth, baseHeight);
+
+  const overviewScale = OVERVIEW_LONG_EDGE_PX / longSide;
+  const maxEdgeScale = MAX_CANVAS_EDGE_PX / longSide;
+  const maxAreaScale = Math.sqrt(MAX_CANVAS_AREA_PX / (baseWidth * baseHeight));
+  const scale = Math.max(0.25, Math.min(overviewScale, maxEdgeScale, maxAreaScale));
+
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(viewport.width));
+  canvas.height = Math.max(1, Math.round(viewport.height));
+
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error(`Unable to create overview canvas context for sheet ${pageNumber}.`);
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvas, viewport }).promise;
+    const dataUrl = canvas.toDataURL('image/jpeg', TILE_JPEG_QUALITY);
+    const base64 = dataUrl.split(',')[1] ?? '';
+    return {
+      pageNumber,
+      mimeType: 'image/jpeg',
+      data: base64,
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+async function renderLoadedPdfPageAsFallbackImages(
+  pdf: Awaited<ReturnType<typeof pdfjsLib.getDocument>['promise']>,
+  pageNumber: number,
+): Promise<RenderedSheetImage[]> {
+  const overview = await renderSheetOverviewJpeg(pdf, pageNumber);
+  const tiles = await renderSheetTilesAsJpeg(pdf, pageNumber);
+  return [overview, ...tiles];
 }
 
 async function postAuditSessionRequest(
@@ -823,8 +939,8 @@ export async function analyzeDrawingPdf(
       });
     }
 
-    // Unified single-page path: send the PDF as-is only when strictly under 14 MB;
-    // otherwise rasterize page 1 at high DPI so both single-page cases share one upload flow.
+    // Unified single-page path: send the PDF as-is when strictly under 14 MB (plus 6 JPEG tiles for
+    // large sheets >= 2300 pt); otherwise fall back to a 3000 px overview JPEG plus the same 6 tiles.
     if (totalPages === 1) {
       const sendPdfDirectly = file.size < DIRECT_PDF_MAX_BYTES;
 
@@ -836,15 +952,39 @@ export async function analyzeDrawingPdf(
         stage: sendPdfDirectly ? 'preparing' : 'rendering',
         statusText: sendPdfDirectly
           ? 'Preparing sheet 1 of 1 and extracting PDF text layer...'
-          : 'Rendering sheet 1 of 1 at high resolution and extracting PDF text layer...',
+          : 'Rendering sheet 1 of 1 overview and high-resolution tiles...',
       });
 
       const page1TextLayer = await extractPageTextLayer(pdf, 1);
       throwIfAborted(signal);
 
-      const singlePageAttachment = sendPdfDirectly
-        ? { pdfBase64: bytesToBase64(rawBytes) }
-        : { pageImages: [await renderLoadedPdfPageAsImage(pdf, 1)] };
+      const page1IsLarge = isLargeSheet(
+        page1TextLayer.sheetInput.widthPt,
+        page1TextLayer.sheetInput.heightPt,
+      );
+
+      let singlePageAttachment: { pdfBase64?: string; pageImages?: RenderedSheetImage[] };
+      if (sendPdfDirectly) {
+        const pdfBase64 = bytesToBase64(rawBytes);
+        if (page1IsLarge) {
+          emitProgress({
+            totalPages: 1,
+            processedPages: 0,
+            currentPage: 1,
+            percent: 18,
+            stage: 'rendering',
+            statusText: 'Rendering zoomed JPEG tiles for large sheet 1 of 1...',
+          });
+          const tiles = await renderSheetTilesAsJpeg(pdf, 1);
+          singlePageAttachment = { pdfBase64, pageImages: tiles };
+        } else {
+          singlePageAttachment = { pdfBase64 };
+        }
+      } else {
+        singlePageAttachment = {
+          pageImages: await renderLoadedPdfPageAsFallbackImages(pdf, 1),
+        };
+      }
       throwIfAborted(signal);
 
       const { auditSessionToken } = await postAuditSessionRequest(
@@ -965,7 +1105,7 @@ export async function analyzeDrawingPdf(
 
     let sheet1TextLayer: ExtractedPageText | null = pageTextLayers.get(1) ?? null;
     let sheet1PdfBase64: string | null = null;
-    let sheet1RenderedPage: { pageNumber: number; mimeType: string; data: string } | null = null;
+    let sheet1FallbackImages: RenderedSheetImage[] | null = null;
     let sheet1Summary = '';
     let auditSessionToken: string | undefined;
     let aggregatedUsage = createEmptyAuditUsage();
@@ -1009,7 +1149,9 @@ export async function analyzeDrawingPdf(
       sheet1PdfBase64 = sourcePdfDoc ? await extractSinglePdfPageBase64(sourcePdfDoc, 1) : null;
       throwIfAborted(signal);
 
-      sheet1RenderedPage = sheet1PdfBase64 ? null : await renderLoadedPdfPageAsImage(pdf, 1);
+      sheet1FallbackImages = sheet1PdfBase64
+        ? null
+        : await renderLoadedPdfPageAsFallbackImages(pdf, 1);
       throwIfAborted(signal);
 
       const sheet1SummaryResult = await postSheet1SummaryRequest(
@@ -1019,7 +1161,7 @@ export async function analyzeDrawingPdf(
           ...(sheet1TextLayer.fullText ? { pageText: sheet1TextLayer.fullText } : {}),
           ...(sheet1PdfBase64
             ? { pdfBase64: sheet1PdfBase64 }
-            : { pageImages: sheet1RenderedPage ? [sheet1RenderedPage] : undefined }),
+            : { pageImages: sheet1FallbackImages ? [sheet1FallbackImages[0]] : undefined }),
           ...(mockReplay ? { mockReplay: true } : {}),
         },
         signal,
@@ -1116,12 +1258,26 @@ export async function analyzeDrawingPdf(
             : null;
       throwIfAborted(signal);
 
-      const renderedPage =
-        pageNum === 1 && sheet1RenderedPage
-          ? sheet1RenderedPage
-          : pagePdfBase64
-            ? null
-            : await renderLoadedPdfPageAsImage(pdf, pageNum);
+      const pageIsLarge = isLargeSheet(
+        pageTextLayer.sheetInput.widthPt,
+        pageTextLayer.sheetInput.heightPt,
+      );
+
+      let pageAttachment: { pdfBase64?: string; pageImages?: RenderedSheetImage[] };
+      if (pagePdfBase64) {
+        if (pageIsLarge) {
+          const pageTiles = await renderSheetTilesAsJpeg(pdf, pageNum);
+          pageAttachment = { pdfBase64: pagePdfBase64, pageImages: pageTiles };
+        } else {
+          pageAttachment = { pdfBase64: pagePdfBase64 };
+        }
+      } else {
+        const fallbackImages =
+          pageNum === 1 && sheet1FallbackImages
+            ? sheet1FallbackImages
+            : await renderLoadedPdfPageAsFallbackImages(pdf, pageNum);
+        pageAttachment = { pageImages: fallbackImages };
+      }
       throwIfAborted(signal);
 
       const auditStartPercent = Math.min(
@@ -1155,10 +1311,8 @@ export async function analyzeDrawingPdf(
             ? { titleBlockText: pageTextLayer.titleBlockText }
             : {}),
           sheetInput: pageTextLayer.sheetInput,
-          ...(pageNum === 1 ? { allSheetInputs } : {}),
-          ...(pagePdfBase64
-            ? { pdfBase64: pagePdfBase64 }
-            : { pageImages: renderedPage ? [renderedPage] : undefined }),
+          allSheetInputs,
+          ...pageAttachment,
           reasoningDepth,
           ...(mockReplay ? { mockReplay: true } : {}),
         },

@@ -420,3 +420,57 @@ test('applyReconcileGuard preserves text-layer findings even if the model omits 
   );
   assert.deepEqual(guard.restoredIds, ['text-p1-sheet-set', 'finding-p1-tb-1']);
 });
+
+test('sheet 2 inherits sheet 1 3D-model and units notes so 4.1(b) P0 lowers to P1 and unit-only 4.2.3 is removed', () => {
+  const sheet1Facts = extractSheetFacts({
+    pageNumber: 1,
+    widthPt: 2384,
+    heightPt: 1684,
+    items: [
+      ...makePadTokens(),
+      'PART NUMBER:',
+      '1340460',
+      'SHEET:',
+      '1 OF 2',
+      'UNLESS OTHERWISE SPECIFIED, ALL DIMENSIONS ARE IN MM.',
+      'ALL NOMINAL PART GEOMETRY IS DEFINED IN 3D MODEL 1340460 OF SAME PART NUMBER.',
+    ],
+  });
+  const sheet2Facts = extractSheetFacts({
+    pageNumber: 2,
+    widthPt: 2384,
+    heightPt: 1684,
+    items: [...makePadTokens(), 'SHEET:', '2 OF 2', 'SECTION A-A', 'SCALE:', '1:1'],
+  });
+
+  const [, mergedSheet2] = applyDocumentLevelFacts([sheet1Facts, sheet2Facts]);
+  const citations = new CitationIndex(['ASME-Y14.5-2018 4.1(b)', 'ASME-Y14.5-2018 4.2.3']);
+
+  const sheet2Findings = [
+    makeFinding({
+      id: 'finding-p2-p0-1',
+      priority: 'P0',
+      pageNumber: 2,
+      location: 'Sheet 2, Section A-A',
+      asmeCitation: 'ASME-Y14.5-2018 4.1(b)',
+      description: 'Rib height dimension is missing in Section A-A.',
+    }),
+    makeFinding({
+      id: 'finding-p2-p1-1',
+      priority: 'P1',
+      pageNumber: 2,
+      location: 'Sheet 2, General Notes',
+      asmeCitation: 'ASME-Y14.5-2018 4.2.3',
+      description: 'Units note is missing on sheet 2.',
+    }),
+  ];
+
+  const result = applyFindingPolicy(sheet2Findings, mergedSheet2, citations);
+  assert.equal(result.suppressed.length, 1);
+  assert.equal(result.suppressed[0].finding.id, 'finding-p2-p1-1');
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].id, 'finding-p2-p0-1');
+  assert.equal(result.findings[0].priority, 'P1');
+  assert.match(result.findings[0].policyNote ?? '', /^P0 → P1:.*3D model/);
+});
+

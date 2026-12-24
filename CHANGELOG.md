@@ -41,6 +41,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Large-Sheet Tiling & JPEG Fallback (`src/services/drawingAudit.ts`, `server.ts`)**
+  - Classified sheets with longer side `>= 2300 pt` (A1, A0, ANSI D, ANSI E) as large sheets; smaller sheets keep the existing single-sheet PDF upload path unchanged.
+  - For large sheets, continued sending the single-sheet PDF alongside 6 overlapping JPEG tiles (`3 x 2` grid with `10%` overlap, rendered via PDF.js at `150 dpi` and encoded at `image/jpeg` quality `0.9`), attaching normalized fractional `tileBounds` (`xMin`, `yMin`, `xMax`, `yMax`) to each tile entry in `pageImages`.
+  - Updated `POST /api/audit` in `server.ts` to accept `pdfBase64` and `pageImages` together, attach `mediaResolution: { level: 'MEDIA_RESOLUTION_HIGH' }` to each tile part, and append zoomed-tile reading and whole-sheet `box_2d` instructions to the audit prompt.
+  - Replaced the 64 MP PNG fallback (`renderLoadedPdfPageAsImage`) with a `3000 px` (longer side) overview JPEG plus the same 6 high-resolution JPEG tiles.
+- **Phase 1 Post-Port Fixes (`Dockerfile`, `src/services/drawingAudit.ts`, `server.ts`, `src/types/audit.ts`)**
+  - Copied `src/lib` into the Docker runtime image (`Dockerfile`), sent `allSheetInputs` on every sheet of multi-sheet audits so sheets 2+ inherit Sheet 1 document-level notes, appended the automatic text-layer policy adjustment sentence to `executive_summary` / `generalAssessment` / Markdown whenever findings are removed, lowered, or added, and updated displayed UI rule counts to `207` (ASME Y14.5-2018) and `182` (ISO 1101:2017).
 - **Rulebook Calibration & Cleanup (`src/data/*.json`)**
   - Removed non-drawing metadata rules (`Y145-01-004`, `ISO1101-01-001`, `ISO1101-01-009`), removed standard-figure projection wording from `Y145-01-005`, recalibrated severity/enforcement on `Y145-10-003`, `ISO1101-AA-002`, `AWSA24-15-002`, `ISO2553-03-001`/`03-005`/`03-006`, and `ISO-965-1-2013 11`, and corrected `ISO2553-01-002` citation ID.
 - **Modularized Review & Upload Components**

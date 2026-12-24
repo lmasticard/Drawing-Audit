@@ -20,13 +20,13 @@ export const AUDIT_STANDARDS: Record<
     id: 'ASME Y14.5-2018',
     label: 'ASME Y14.5-2018',
     rulebookFile: 'src/data/asme-y14.5-2018-audit-rulebook.json',
-    ruleCount: 227,
+    ruleCount: 207,
   },
   'ISO 1101:2017': {
     id: 'ISO 1101:2017',
     label: 'ISO 1101:2017',
     rulebookFile: 'src/data/iso-1101-2017-audit-rulebook.json',
-    ruleCount: 199,
+    ruleCount: 182,
   },
 };
 

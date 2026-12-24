@@ -4,7 +4,14 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
-import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
+import {
+  GoogleGenAI,
+  PartMediaResolutionLevel,
+  ThinkingLevel,
+  Type,
+  type Part,
+  type Schema,
+} from '@google/genai';
 import { DEFAULT_GEMINI_MODEL } from './src/constants/model.ts';
 import {
   createEmptyAuditUsage,
@@ -100,6 +107,20 @@ interface AuditFindingPayload {
   box_2d?: number[];
 }
 
+interface AuditPageImageTileBounds {
+  xMin: number;
+  yMin: number;
+  xMax: number;
+  yMax: number;
+}
+
+interface AuditPageImagePayload {
+  pageNumber: number;
+  mimeType: string;
+  data: string;
+  tileBounds?: AuditPageImageTileBounds;
+}
+
 interface AuditRequestBody {
   fileName?: string;
   pageCount?: number;
@@ -110,11 +131,7 @@ interface AuditRequestBody {
   isWelded?: boolean;
   weldingStandard?: string | null;
   pdfBase64?: string;
-  pageImages?: Array<{
-    pageNumber: number;
-    mimeType: string;
-    data: string;
-  }>;
+  pageImages?: AuditPageImagePayload[];
   reasoningDepth?: 'standard' | 'deep';
   sheet1Summary?: string;
   pageText?: string;
@@ -130,11 +147,7 @@ interface Sheet1SummaryRequestBody {
   pageText?: string;
   cachedSummaryText?: string;
   pdfBase64?: string;
-  pageImages?: Array<{
-    pageNumber: number;
-    mimeType: string;
-    data: string;
-  }>;
+  pageImages?: AuditPageImagePayload[];
   mockReplay?: boolean;
 }
 
@@ -784,6 +797,39 @@ function resolveRequestSheetFacts(
   return { facts: single, allFacts: [single] };
 }
 
+function appendTextPolicySummaryNote(
+  summary: string,
+  beforeFindings: Array<{ id: string; priority: AuditPriority }>,
+  afterPolicyFindings: Array<{ id: string; priority: AuditPriority }>,
+  suppressedCount: number,
+  addedCount: number,
+  finalFindings: Array<{ priority: AuditPriority }>,
+): string {
+  const beforePriorityById = new Map<string, AuditPriority>();
+  for (const f of beforeFindings) {
+    beforePriorityById.set(f.id, f.priority);
+  }
+  let loweredCount = 0;
+  for (const f of afterPolicyFindings) {
+    const prev = beforePriorityById.get(f.id);
+    if (prev && prev !== f.priority) {
+      loweredCount += 1;
+    }
+  }
+  if (suppressedCount === 0 && loweredCount === 0 && addedCount === 0) {
+    return summary;
+  }
+  const counts: Record<AuditPriority, number> = { P0: 0, P1: 0, P2: 0, P3: 0 };
+  for (const f of finalFindings) {
+    counts[f.priority] += 1;
+  }
+  const note = `Automatic text checks then removed ${suppressedCount}, lowered ${loweredCount} and added ${addedCount} findings; final count: P0 ${counts.P0}, P1 ${counts.P1}, P2 ${counts.P2}, P3 ${counts.P3}.`;
+  const trimmed = summary.trim();
+  if (!trimmed) return note;
+  const separator = /[.!?]$/.test(trimmed) ? ' ' : '. ';
+  return `${trimmed}${separator}${note}`;
+}
+
 const ASSEMBLY_BOM_AUDIT_INSTRUCTIONS = `=== ASSEMBLY DRAWING & BOM-TO-BALLOON VERIFICATION (ACTIVE) ===
 The user indicated that this drawing represents an ASSEMBLY. In addition to the base GD&T/GPS audit, you MUST thoroughly verify:
 - Bill of Materials (BOM) / Parts List vs. Drawing Balloons Quantity Parity:
@@ -1252,10 +1298,7 @@ function isTransientError(err: unknown): boolean {
 
 async function generateAuditWithRetry(
   ai: GoogleGenAI,
-  parts: Array<
-    | { inlineData: { mimeType: string; data: string } }
-    | { text: string }
-  >,
+  parts: Part[],
   thinkingLevel: ThinkingLevel,
   systemInstruction: string,
 ) {
@@ -2593,19 +2636,21 @@ async function startServer() {
           : 1,
       );
 
-      const parts: Array<
-        | { inlineData: { mimeType: string; data: string } }
-        | { text: string }
-      > = [];
+      const parts: Part[] = [];
+      const hasPdf = typeof body.pdfBase64 === 'string' && body.pdfBase64.trim().length > 0;
+      let tileCount = 0;
+      let overviewImageCount = 0;
 
-      if (typeof body.pdfBase64 === 'string' && body.pdfBase64.trim().length > 0) {
+      if (hasPdf) {
         parts.push({
           inlineData: {
             mimeType: 'application/pdf',
-            data: body.pdfBase64.trim(),
+            data: body.pdfBase64!.trim(),
           },
         });
-      } else if (Array.isArray(body.pageImages) && body.pageImages.length > 0) {
+      }
+
+      if (Array.isArray(body.pageImages) && body.pageImages.length > 0) {
         for (const pageImg of body.pageImages.slice(0, 12)) {
           if (
             pageImg &&
@@ -2613,12 +2658,30 @@ async function startServer() {
             pageImg.data.trim().length > 0 &&
             typeof pageImg.mimeType === 'string'
           ) {
-            parts.push({
-              inlineData: {
-                mimeType: pageImg.mimeType,
-                data: pageImg.data.trim(),
-              },
-            });
+            const isTile =
+              pageImg.tileBounds !== undefined &&
+              pageImg.tileBounds !== null &&
+              typeof pageImg.tileBounds === 'object';
+            if (isTile) {
+              tileCount += 1;
+              parts.push({
+                inlineData: {
+                  mimeType: pageImg.mimeType,
+                  data: pageImg.data.trim(),
+                },
+                mediaResolution: {
+                  level: PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH,
+                },
+              });
+            } else {
+              overviewImageCount += 1;
+              parts.push({
+                inlineData: {
+                  mimeType: pageImg.mimeType,
+                  data: pageImg.data.trim(),
+                },
+              });
+            }
           }
         }
       }
@@ -2693,10 +2756,18 @@ async function startServer() {
         );
 
         const replayModeTag = saved && savedFindingsForRequest.length > 0 ? 'dev-replay' : 'dev-mock';
-        const executiveSummary =
+        const baseReplaySummary =
           saved && savedFindingsForRequest.length > 0 && saved.executive_summary?.trim()
             ? normalizeSingleParagraph(saved.executive_summary)
             : `Dev mock/replay review of ${drawingName} (${effectiveRulebookVersion}) generated ${finalReplayFindings.length} local findings without using Gemini API credits.`;
+        const executiveSummary = appendTextPolicySummaryNote(
+          baseReplaySummary,
+          tbReplayFindings,
+          replayPolicyResult.findings,
+          replayPolicyResult.suppressed.length,
+          replayTextFindings.length,
+          finalReplayFindings,
+        );
 
         const markdown = formatMarkdownReport(
           drawingName,
@@ -2756,8 +2827,17 @@ async function startServer() {
         ? `\n\n${formatSheetFactsForPrompt(sheetFacts, totalPages)}`
         : '';
 
+      const tileInstructionsBlock =
+        tileCount > 0
+          ? hasPdf
+            ? '\n\nThe PDF is the whole sheet. The images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
+            : overviewImageCount > 0
+              ? '\n\nThe first image is the overview of the whole sheet. The remaining images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
+              : '\n\nThe PDF is the whole sheet. The images are zoomed tiles of it, left to right, top to bottom, with overlap. Read small text, basic dimensions, datum symbols and hole counts from the tiles. Report each issue once. box_2d is always relative to the whole sheet.'
+          : '';
+
       parts.push({
-        text: `${documentScopePrompt}${sheet1ContextText}${extractedTextBlock}${sheetFactsBlock}
+        text: `${documentScopePrompt}${tileInstructionsBlock}${sheet1ContextText}${extractedTextBlock}${sheetFactsBlock}
 
 Evaluate all visible views, sections, dimensions, tolerance indicators / feature control frames, datum references, general notes, tolerances, material/finish callouts, and title block information against the ${effectiveRulebookVersion} rulebook and practical manufacturing / cost-driver best practices. Explicitly verify that every datum referenced in any feature control frame is defined on the drawing (or Sheet 1 Context) and that every Position and Profile callout references enough datums to constrain the feature.
 ${assemblyScopeLine}
@@ -2878,17 +2958,26 @@ Return structured JSON in exact schema order: first drawingName, then definedDat
         return a.pageNumber - b.pageNumber;
       });
 
+      const finalExecutiveSummary = appendTextPolicySummaryNote(
+        executiveSummary,
+        checkedFindings,
+        policyResult.findings,
+        policyResult.suppressed.length,
+        deterministicTextFindings.length,
+        finalFindings,
+      );
+
       const markdown = formatMarkdownReport(
         drawingName,
-        executiveSummary,
+        finalExecutiveSummary,
         finalFindings,
         activeWelding?.standard ?? null,
       );
 
       res.json({
         drawingName,
-        executive_summary: executiveSummary,
-        generalAssessment: executiveSummary,
+        executive_summary: finalExecutiveSummary,
+        generalAssessment: finalExecutiveSummary,
         findings: finalFindings,
         ...(allSheetFacts ? { sheetFacts: allSheetFacts } : {}),
         suppressedFindings: policyResult.suppressed,
